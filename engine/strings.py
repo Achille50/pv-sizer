@@ -1,0 +1,67 @@
+import math
+
+
+def voc_at_temperature(voc_stc_v, temp_coeff_per_c, cell_temp_c):
+    """Module Voc at a given cell temperature, in V.
+
+    temp_coeff_per_c: fraction per deg C (e.g. -0.003), not percent.
+    """
+    if voc_stc_v <= 0:
+        raise ValueError("Voc must be > 0")
+    if not -0.01 <= temp_coeff_per_c < 0:
+        raise ValueError(
+            "Temperature coefficient must be a negative fraction per deg C, "
+            "e.g. -0.003 (not -0.3)"
+        )
+    return voc_stc_v * (1 + temp_coeff_per_c * (cell_temp_c - 25))
+
+
+def series_limits(module, controller, t_min_c=10, t_hot_c=65):
+    """Allowed number of modules in series for one string.
+
+    module: dict with voc, vmp, temp_coeff_voc
+    controller: dict with vmax (max PV input V), vmppt_min (min MPPT V)
+    Approximation: Vmp is assumed to follow the Voc temperature coefficient.
+    """
+    if controller["vmax"] <= 0 or controller["vmppt_min"] <= 0:
+        raise ValueError("Controller voltage limits must be > 0")
+    coeff = module["temp_coeff_voc"]
+    voc_cold = voc_at_temperature(module["voc"], coeff, t_min_c)
+    vmp_hot = module["vmp"] * (1 + coeff * (t_hot_c - 25))
+    if vmp_hot <= 0:
+        raise ValueError("Vmp at hot temperature is not positive; check inputs")
+    max_series = math.floor(round(controller["vmax"] / voc_cold, 6))
+    min_series = max(1, math.ceil(round(controller["vmppt_min"] / vmp_hot, 6)))
+    return {
+        "voc_cold_v": voc_cold,
+        "vmp_hot_v": vmp_hot,
+        "min_series": min_series,
+        "max_series": max_series,
+    }
+
+
+def array_configuration(modules_needed, module, controller, t_min_c=10, t_hot_c=65):
+    """Pick series/parallel layout with the fewest total modules."""
+    if modules_needed < 1:
+        raise ValueError("Modules needed must be >= 1")
+    lim = series_limits(module, controller, t_min_c, t_hot_c)
+    if lim["max_series"] < lim["min_series"]:
+        raise ValueError(
+            "No valid string length: this module and controller are incompatible"
+        )
+    best = None
+    for series in range(lim["min_series"], lim["max_series"] + 1):
+        parallel = math.ceil(round(modules_needed / series, 6))
+        total = series * parallel
+        if best is None or total < best[2] or (total == best[2] and series > best[0]):
+            best = (series, parallel, total)
+    series, parallel, total = best
+    return {
+        "series": series,
+        "parallel": parallel,
+        "total": total,
+        "installed_wp": total * module["wp"],
+        "string_voc_cold_v": series * lim["voc_cold_v"],
+        "string_vmp_hot_v": series * lim["vmp_hot_v"],
+        "array_isc_a": parallel * module["isc"],
+    }
