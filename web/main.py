@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from engine.offgrid import size_offgrid
-from web.forms import DEFAULT_VALUES, form_values, build_offgrid_inputs
+from web.forms import DEFAULT_VALUES, BLANK_ROW, form_values, build_offgrid_inputs
 
 BASE_DIR = Path(__file__).parent
 app = FastAPI()
@@ -20,6 +20,9 @@ def home(request: Request):
         request, "form.html", {"values": DEFAULT_VALUES, "error": None}
     )
 
+@app.get("/offgrid/row", response_class=HTMLResponse)
+def new_row(request: Request):
+    return templates.TemplateResponse(request, "_row.html", {"row": BLANK_ROW})
 
 @app.post("/offgrid", response_class=HTMLResponse)
 async def offgrid(request: Request):

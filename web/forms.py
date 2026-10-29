@@ -5,8 +5,10 @@ from web.defaults import (
     ILLUSTRATIVE_CONTROLLER, ILLUSTRATIVE_INVERTER,
 )
 
-ROWS = 6
 FIELDS = ("name", "watts", "hours", "quantity", "surge")
+
+# What a freshly added row looks like (quantity and surge pre-filled).
+BLANK_ROW = {"name": "", "watts": "", "hours": "", "quantity": "1", "surge": "1"}
 
 DEFAULT_VALUES = {
     "peak_sun_hours": "5",
@@ -17,23 +19,28 @@ DEFAULT_VALUES = {
         {"name": "Fan", "watts": "60", "hours": "5", "quantity": "1", "surge": "1"},
         {"name": "LED lamp", "watts": "9", "hours": "6", "quantity": "4", "surge": "1"},
         {"name": "Fridge", "watts": "100", "hours": "8", "quantity": "1", "surge": "4"},
-    ] + [{f: "" for f in FIELDS} for _ in range(ROWS - 3)],
+    ],
 }
 
 
 def form_values(form):
-    """Raw strings from the submitted form, so they can be shown again after an error."""
+    """Raw strings from the submitted form, so they can be shown again after an error.
+
+    The browser sends one list per column (row_name, row_watts, ...); the number
+    of rows is the longest list, and shorter lists are padded with empty strings.
+    """
     columns = {f: form.getlist(f"row_{f}") for f in FIELDS}
+    count = max(len(c) for c in columns.values())
     rows = [
         {f: (columns[f][i] if i < len(columns[f]) else "") for f in FIELDS}
-        for i in range(ROWS)
+        for i in range(count)
     ]
     return {
         "peak_sun_hours": form.get("peak_sun_hours", ""),
         "autonomy_days": form.get("autonomy_days", ""),
         "depth_of_discharge": form.get("depth_of_discharge", ""),
         "system_voltage_v": form.get("system_voltage_v", ""),
-        "rows": rows,
+        "rows": rows or [dict(BLANK_ROW)],   # always show at least one row
     }
 
 
@@ -48,8 +55,10 @@ def build_offgrid_inputs(values):
     """Turn raw form strings into the dict that size_offgrid() expects."""
     appliances = []
     for n, row in enumerate(values["rows"], start=1):
-        if not any(str(row[f]).strip() for f in FIELDS):
-            continue  # completely blank row
+        # Quantity and surge are pre-filled in new rows, so only these
+        # three fields decide whether the row is untouched.
+        if not any(str(row[f]).strip() for f in ("name", "watts", "hours")):
+            continue
         quantity = _num(row["quantity"] or "1", f"Row {n}: quantity")
         if quantity != int(quantity):
             raise ValueError(f"Row {n}: quantity must be a whole number")

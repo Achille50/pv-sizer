@@ -1,0 +1,9 @@
+<tr>
+  <td><input name="row_name" value="{{ row.name }}"></td>
+  <td><input name="row_watts" value="{{ row.watts }}" inputmode="decimal"></td>
+  <td><input name="row_hours" value="{{ row.hours }}" inputmode="decimal"></td>
+  <td><input name="row_quantity" value="{{ row.quantity }}" inputmode="numeric"></td>
+  <td><input name="row_surge" value="{{ row.surge }}" inputmode="decimal"></td>
+  <td><button type="button" class="remove" aria-label="Remove appliance"
+              onclick="this.closest('tr').remove()">✕</button></td>
+</tr>

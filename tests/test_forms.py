@@ -2,7 +2,8 @@ import copy
 import pytest
 from engine.offgrid import size_offgrid
 from web.forms import DEFAULT_VALUES, build_offgrid_inputs
-
+from starlette.datastructures import FormData
+from web.forms import BLANK_ROW, form_values
 
 def test_default_form_gives_the_hand_calculated_result():
     r = size_offgrid(build_offgrid_inputs(DEFAULT_VALUES))
@@ -42,3 +43,21 @@ def test_no_appliances_is_rejected():
     values["rows"] = [{f: "" for f in row} for row in values["rows"]]
     with pytest.raises(ValueError, match="at least one appliance"):
         build_offgrid_inputs(values)
+
+def test_form_values_reads_any_number_of_rows():
+    form = FormData([("row_name", "Fan"), ("row_watts", "60"),
+                     ("row_name", "Lamp"), ("row_watts", "9")])
+    values = form_values(form)
+    assert len(values["rows"]) == 2
+    assert values["rows"][1]["name"] == "Lamp"
+    assert values["rows"][1]["hours"] == ""   # missing columns are padded
+
+
+def test_empty_form_shows_one_blank_row():
+    assert len(form_values(FormData([]))["rows"]) == 1
+
+
+def test_untouched_added_row_is_ignored():
+    values = copy.deepcopy(DEFAULT_VALUES)
+    values["rows"].append(dict(BLANK_ROW))
+    assert len(build_offgrid_inputs(values)["appliances"]) == 3

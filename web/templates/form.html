@@ -6,18 +6,16 @@
   <h3>Appliances</h3>
   <div class="table-wrap">
   <table>
-    <tr><th>Name</th><th>Power (W)</th><th>Hours/day</th><th>Qty</th><th>Surge factor</th></tr>
-    {% for row in values.rows %}
-    <tr>
-      <td><input name="row_name" value="{{ row.name }}"></td>
-      <td><input name="row_watts" value="{{ row.watts }}" inputmode="decimal"></td>
-      <td><input name="row_hours" value="{{ row.hours }}" inputmode="decimal"></td>
-      <td><input name="row_quantity" value="{{ row.quantity }}" inputmode="numeric"></td>
-      <td><input name="row_surge" value="{{ row.surge }}" inputmode="decimal"></td>
-    </tr>
-    {% endfor %}
+    <thead>
+      <tr><th>Name</th><th>Power (W)</th><th>Hours/day</th><th>Qty</th><th>Surge factor</th><th></th></tr>
+    </thead>
+    <tbody id="rows">
+      {% for row in values.rows %}{% include "_row.html" %}{% endfor %}
+    </tbody>
   </table>
   </div>
+  <button type="button" class="secondary"
+          hx-get="/offgrid/row" hx-target="#rows" hx-swap="beforeend">+ Add appliance</button>
   <p class="hint">Surge factor: starting power / rated power (1 for most loads, 3 to 6 for motors).</p>
 
   <h3>System</h3>
