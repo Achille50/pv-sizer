@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Off-grid system</h2>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="/offgrid">
+  <h3>Appliances</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Name</th><th>Power (W)</th><th>Hours/day</th><th>Qty</th><th>Surge factor</th></tr>
+    {% for row in values.rows %}
+    <tr>
+      <td><input name="row_name" value="{{ row.name }}"></td>
+      <td><input name="row_watts" value="{{ row.watts }}" inputmode="decimal"></td>
+      <td><input name="row_hours" value="{{ row.hours }}" inputmode="decimal"></td>
+      <td><input name="row_quantity" value="{{ row.quantity }}" inputmode="numeric"></td>
+      <td><input name="row_surge" value="{{ row.surge }}" inputmode="decimal"></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="hint">Surge factor: starting power / rated power (1 for most loads, 3 to 6 for motors).</p>
+
+  <h3>System</h3>
+  <label>Peak sun hours, worst month (h/day)
+    <input name="peak_sun_hours" value="{{ values.peak_sun_hours }}" inputmode="decimal"></label>
+  <label>Autonomy (days)
+    <input name="autonomy_days" value="{{ values.autonomy_days }}" inputmode="decimal"></label>
+  <label>Depth of discharge (%)
+    <input name="depth_of_discharge" value="{{ values.depth_of_discharge }}" inputmode="decimal"></label>
+  <label>System voltage (V)
+    <select name="system_voltage_v">
+      {% for v in ["12", "24", "48"] %}
+      <option value="{{ v }}" {% if values.system_voltage_v == v %}selected{% endif %}>{{ v }}</option>
+      {% endfor %}
+    </select></label>
+  <button type="submit">Size the system</button>
+</form>
+{% endblock %}

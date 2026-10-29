@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Off-grid result</h2>
+<p class="overall {{ result.overall }}">Overall: {{ result.overall|upper }}</p>
+
+<h3>Summary</h3>
+<table>
+  <tr><td>Daily energy</td><td>{{ "%.0f"|format(result.load.daily_wh) }} Wh/day</td></tr>
+  <tr><td>Required PV power</td><td>{{ "%.0f"|format(result.pv.required_wp) }} Wp</td></tr>
+  <tr><td>PV array</td><td>{{ result.array.total }} modules
+      ({{ result.array.series }} in series x {{ result.array.parallel }} string(s)),
+      {{ result.array.installed_wp }} Wp</td></tr>
+  <tr><td>Battery bank</td><td>{{ result.battery.total }} batteries
+      ({{ result.battery.series }} series x {{ result.battery.parallel }} parallel),
+      {{ "%.0f"|format(result.battery.capacity_ah) }} Ah required at the system voltage</td></tr>
+  <tr><td>Inverter (minimum)</td><td>{{ "%.0f"|format(result.inverter_required.continuous_w) }} W continuous,
+      {{ "%.0f"|format(result.inverter_required.surge_w) }} W surge</td></tr>
+  <tr><td>Charge controller (minimum)</td><td>{{ "%.1f"|format(result.controller_required_current_a) }} A</td></tr>
+</table>
+
+<h3>Compatibility checks</h3>
+<ul class="checks">
+  {% for c in result.checks %}
+  <li class="check {{ c.status }}"><strong>{{ c.status|upper }}</strong> {{ c.message }}</li>
+  {% endfor %}
+</ul>
+
+<h3>Assumptions used</h3>
+<ul>
+  {% for key, value in result.assumptions.items() %}
+  <li>{{ key }}: {{ value }}</li>
+  {% endfor %}
+</ul>
+<p><a href="/">Change inputs</a></p>
+{% endblock %}
