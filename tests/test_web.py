@@ -13,7 +13,10 @@ VALID = {
     "row_surge": ["1", "1", "4", "", "", ""],
 }
 
-
+GRID_VALID = {
+    "consumption": ["300"] * 12, "psh": ["5"] * 12,
+    "self_consumption": "50", "export_allowed": "yes",
+}
 def test_home_page_loads():
     r = client.get("/")
     assert r.status_code == 200
@@ -57,3 +60,26 @@ def test_variable_number_of_rows():
     r = client.post("/offgrid", data=data)
     assert r.status_code == 200
     assert "1336" in r.text   # 1316 + 10 W x 2 h
+    GRID_VALID = {
+    "consumption": ["300"] * 12, "psh": ["5"] * 12,
+    "self_consumption": "50", "export_allowed": "yes",
+}
+
+
+def test_grid_page_loads():
+    r = client.get("/grid")
+    assert r.status_code == 200
+    assert "Grid-connected system" in r.text
+
+
+def test_grid_submission_shows_results():
+    r = client.post("/grid", data=GRID_VALID)
+    assert r.status_code == 200
+    assert "4088" in r.text
+    assert "2800" in r.text
+
+
+def test_grid_export_choice_required_shows_error():
+    r = client.post("/grid", data={**GRID_VALID, "export_allowed": ""})
+    assert r.status_code == 400
+    assert "Choose whether" in r.text

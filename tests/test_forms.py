@@ -4,7 +4,47 @@ from engine.offgrid import size_offgrid
 from web.forms import DEFAULT_VALUES, build_offgrid_inputs
 from starlette.datastructures import FormData
 from web.forms import BLANK_ROW, form_values
+from engine.gridtied import size_gridtied
+from web.forms import DEFAULT_GRID_VALUES, grid_form_values, build_gridtied_inputs
 
+
+def grid_values(**changes):
+    return {**copy.deepcopy(DEFAULT_GRID_VALUES), "export_allowed": "yes", **changes}
+
+
+def test_default_grid_form_gives_the_hand_calculated_result():
+    r = size_gridtied(build_gridtied_inputs(grid_values()))
+    assert r["array"]["installed_wp"] == 2800
+    assert r["balance"]["annual"]["production_kwh"] == pytest.approx(4088)
+    assert r["overall"] == "pass"
+
+
+def test_export_choice_is_required():
+    with pytest.raises(ValueError, match="Choose whether"):
+        build_gridtied_inputs(DEFAULT_GRID_VALUES)
+
+
+def test_self_consumption_percent_becomes_fraction():
+    assert build_gridtied_inputs(grid_values())["self_consumption_fraction"] == 0.5
+
+
+def test_self_consumption_over_100_percent_is_rejected():
+    with pytest.raises(ValueError, match="0 and 100"):
+        build_gridtied_inputs(grid_values(self_consumption="150"))
+
+
+def test_missing_month_is_named():
+    values = grid_values()
+    values["consumption"][2] = ""
+    with pytest.raises(ValueError, match="Mar"):
+        build_gridtied_inputs(values)
+
+
+def test_grid_form_values_pads_to_12_months():
+    form = FormData([("consumption", "300"), ("consumption", "310")])
+    values = grid_form_values(form)
+    assert len(values["consumption"]) == 12
+    assert values["consumption"][2] == ""
 def test_default_form_gives_the_hand_calculated_result():
     r = size_offgrid(build_offgrid_inputs(DEFAULT_VALUES))
     assert r["load"]["daily_wh"] == 1316

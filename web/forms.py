@@ -3,6 +3,7 @@ import copy
 from web.defaults import (
     ILLUSTRATIVE_MODULE, ILLUSTRATIVE_BATTERY,
     ILLUSTRATIVE_CONTROLLER, ILLUSTRATIVE_INVERTER,
+    ILLUSTRATIVE_GRID_MODULE, ILLUSTRATIVE_GRID_INVERTER,
 )
 
 FIELDS = ("name", "watts", "hours", "quantity", "surge")
@@ -83,4 +84,49 @@ def build_offgrid_inputs(values):
         "battery": copy.deepcopy(ILLUSTRATIVE_BATTERY),
         "controller": copy.deepcopy(ILLUSTRATIVE_CONTROLLER),
         "inverter": {**ILLUSTRATIVE_INVERTER, "dc_voltage_v": system_voltage},
+    }
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+DEFAULT_GRID_VALUES = {
+    "consumption": ["300"] * 12,
+    "psh": ["5"] * 12,
+    "self_consumption": "50",   # percent
+    "export_allowed": "",       # the user must choose
+}
+
+
+def _month_list(form, name):
+    values = form.getlist(name)[:12]
+    return values + [""] * (12 - len(values))   # pad missing months
+
+
+def grid_form_values(form):
+    """Raw strings from the grid-connected form."""
+    return {
+        "consumption": _month_list(form, "consumption"),
+        "psh": _month_list(form, "psh"),
+        "self_consumption": form.get("self_consumption", ""),
+        "export_allowed": form.get("export_allowed", ""),
+    }
+
+
+def build_gridtied_inputs(values):
+    """Turn raw form strings into the dict that size_gridtied() expects."""
+    if values["export_allowed"] not in ("yes", "no"):
+        raise ValueError("Choose whether exporting surplus energy to the grid is allowed")
+    consumption = [_num(v, f"Consumption for {MONTHS[i]}")
+                   for i, v in enumerate(values["consumption"])]
+    psh = [_num(v, f"Peak sun hours for {MONTHS[i]}")
+           for i, v in enumerate(values["psh"])]
+    percent = _num(values["self_consumption"], "Self-consumption")
+    if not 0 <= percent <= 100:
+        raise ValueError("Self-consumption must be between 0 and 100 %")
+    return {
+        "monthly_consumption_kwh": consumption,
+        "monthly_psh": psh,
+        "module": copy.deepcopy(ILLUSTRATIVE_GRID_MODULE),
+        "inverter": copy.deepcopy(ILLUSTRATIVE_GRID_INVERTER),
+        "self_consumption_fraction": percent / 100,
+        "export_allowed": values["export_allowed"] == "yes",
     }

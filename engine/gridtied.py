@@ -44,6 +44,7 @@ def energy_balance(production_kwh, consumption_kwh, self_consumption_fraction, e
     total_prod = sum(production_kwh)
     total_cons = sum(consumption_kwh)
     return {
+        "consumption_kwh": list(consumption_kwh),   # <- add this line
         "self_consumed_kwh": self_used,
         "imported_kwh": imported,
         "exported_kwh": exported,

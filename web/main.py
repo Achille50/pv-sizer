@@ -7,6 +7,11 @@ from fastapi.templating import Jinja2Templates
 
 from engine.offgrid import size_offgrid
 from web.forms import DEFAULT_VALUES, BLANK_ROW, form_values, build_offgrid_inputs
+from engine.gridtied import size_gridtied
+from web.forms import (
+    DEFAULT_VALUES, DEFAULT_GRID_VALUES, MONTHS, BLANK_ROW,
+    form_values, build_offgrid_inputs, grid_form_values, build_gridtied_inputs,
+)
 
 BASE_DIR = Path(__file__).parent
 app = FastAPI()
@@ -36,3 +41,27 @@ async def offgrid(request: Request):
             status_code=400,
         )
     return templates.TemplateResponse(request, "results.html", {"result": result})
+
+@app.get("/grid", response_class=HTMLResponse)
+def grid_home(request: Request):
+    return templates.TemplateResponse(
+        request, "grid_form.html",
+        {"values": DEFAULT_GRID_VALUES, "months": MONTHS, "error": None},
+    )
+
+
+@app.post("/grid", response_class=HTMLResponse)
+async def grid(request: Request):
+    form = await request.form()
+    values = grid_form_values(form)
+    try:
+        result = size_gridtied(build_gridtied_inputs(values))
+    except ValueError as exc:
+        return templates.TemplateResponse(
+            request, "grid_form.html",
+            {"values": values, "months": MONTHS, "error": str(exc)},
+            status_code=400,
+        )
+    return templates.TemplateResponse(
+        request, "grid_results.html", {"result": result, "months": MONTHS}
+    )
