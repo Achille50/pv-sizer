@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Open project</h2>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="/open" enctype="multipart/form-data">
+  <label>Project file (.json)
+    <input type="file" name="project_file" accept=".json,application/json"></label>
+  <button type="submit">Open</button>
+</form>
+<p class="hint">Projects are files on your computer. Nothing is stored on the server.</p>
+{% endblock %}

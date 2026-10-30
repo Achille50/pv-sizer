@@ -2,7 +2,10 @@
 {% block content %}
 <h2>Grid-connected system</h2>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
 <form method="post" action="/grid">
+    
+    <label>Project name <input name="project_name" value="{{ values.project_name }}"></label>
   <h3>Monthly data</h3>
   <div class="table-wrap">
   <table>
@@ -37,6 +40,7 @@
   <p class="hint">Export rules and compensation differ by country and utility. Check
   what applies to the installation before choosing.</p>
   <button type="submit">Size the system</button>
+  <button type="submit" class="secondary" formaction="/save/grid">Save project</button>
 </form>
 <script>
 function fillColumn(name) {

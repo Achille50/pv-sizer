@@ -16,3 +16,5 @@ button { padding: .7rem 1.2rem; font-size: 1rem; background: #1f6feb; color: #ff
 .overall { font-weight: 700; font-size: 1.1rem; }
 .overall.pass { color: #2e9e4f; } .overall.warn { color: #b88400; } .overall.fail { color: #d13b3b; }button.secondary { background: #fff; color: #1f6feb; border: 1px solid #1f6feb; margin: .6rem 0; }
 button.remove { padding: .3rem .6rem; background: #fff; color: #d13b3b; border: 1px solid #d13b3b; }
+.notice { background: #e8f5ec; border: 1px solid #2e9e4f; padding: .6rem; border-radius: 6px; }
+nav { margin-bottom: 1rem; }

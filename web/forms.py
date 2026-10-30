@@ -12,6 +12,7 @@ FIELDS = ("name", "watts", "hours", "quantity", "surge")
 BLANK_ROW = {"name": "", "watts": "", "hours": "", "quantity": "1", "surge": "1"}
 
 DEFAULT_VALUES = {
+    "project_name": "",
     "peak_sun_hours": "5",
     "autonomy_days": "2",
     "depth_of_discharge": "50",   # percent
@@ -37,6 +38,7 @@ def form_values(form):
         for i in range(count)
     ]
     return {
+        "project_name": form.get("project_name", ""),
         "peak_sun_hours": form.get("peak_sun_hours", ""),
         "autonomy_days": form.get("autonomy_days", ""),
         "depth_of_discharge": form.get("depth_of_discharge", ""),
@@ -89,6 +91,7 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 DEFAULT_GRID_VALUES = {
+    "project_name": "",
     "consumption": ["300"] * 12,
     "psh": ["5"] * 12,
     "self_consumption": "50",   # percent
@@ -104,6 +107,7 @@ def _month_list(form, name):
 def grid_form_values(form):
     """Raw strings from the grid-connected form."""
     return {
+        "project_name": form.get("project_name", ""),
         "consumption": _month_list(form, "consumption"),
         "psh": _month_list(form, "psh"),
         "self_consumption": form.get("self_consumption", ""),

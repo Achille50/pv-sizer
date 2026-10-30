@@ -83,3 +83,34 @@ def test_grid_export_choice_required_shows_error():
     r = client.post("/grid", data={**GRID_VALID, "export_allowed": ""})
     assert r.status_code == 400
     assert "Choose whether" in r.text
+
+def test_save_offgrid_downloads_a_project_file():
+    r = client.post("/save/offgrid", data={**VALID, "project_name": "Clinic"})
+    assert r.status_code == 200
+    assert 'filename="Clinic.json"' in r.headers["content-disposition"]
+    assert r.json()["type"] == "offgrid"
+    assert r.json()["values"]["project_name"] == "Clinic"
+
+
+def test_save_unknown_kind_is_404():
+    assert client.post("/save/other", data={}).status_code == 404
+
+
+def test_open_page_loads():
+    assert client.get("/open").status_code == 200
+
+
+def test_open_project_fills_the_form():
+    saved = client.post("/save/offgrid", data={**VALID, "project_name": "Clinic"})
+    files = {"project_file": ("clinic.json", saved.content, "application/json")}
+    r = client.post("/open", files=files)
+    assert r.status_code == 200
+    assert "Clinic" in r.text
+    assert "Project loaded" in r.text
+
+
+def test_open_invalid_file_shows_error():
+    files = {"project_file": ("x.json", b"not json", "application/json")}
+    r = client.post("/open", files=files)
+    assert r.status_code == 400
+    assert "not a valid" in r.text

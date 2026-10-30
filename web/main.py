@@ -4,6 +4,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, Response
+from web.projects import dump_project, load_project, project_filename
 
 from engine.offgrid import size_offgrid
 from web.forms import DEFAULT_VALUES, BLANK_ROW, form_values, build_offgrid_inputs
@@ -64,4 +67,48 @@ async def grid(request: Request):
         )
     return templates.TemplateResponse(
         request, "grid_results.html", {"result": result, "months": MONTHS}
+    )
+@app.post("/save/{kind}")
+async def save_project(kind: str, request: Request):
+    form = await request.form()
+    if kind == "offgrid":
+        values = form_values(form)
+    elif kind == "grid":
+        values = grid_form_values(form)
+    else:
+        raise HTTPException(status_code=404)
+    filename = project_filename(values["project_name"])
+    return Response(
+        content=dump_project(kind, values),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{filename}.json"'},
+    )
+
+
+@app.get("/open", response_class=HTMLResponse)
+def open_page(request: Request):
+    return templates.TemplateResponse(request, "open.html", {"error": None})
+
+
+@app.post("/open", response_class=HTMLResponse)
+async def open_project(request: Request):
+    form = await request.form()
+    upload = form.get("project_file")
+    try:
+        if not hasattr(upload, "read"):
+            raise ValueError("Choose a project file first")
+        project = load_project(await upload.read())
+    except ValueError as exc:
+        return templates.TemplateResponse(
+            request, "open.html", {"error": str(exc)}, status_code=400
+        )
+    if project["type"] == "offgrid":
+        return templates.TemplateResponse(
+            request, "form.html",
+            {"values": project["values"], "error": None, "notice": "Project loaded."},
+        )
+    return templates.TemplateResponse(
+        request, "grid_form.html",
+        {"values": project["values"], "months": MONTHS, "error": None,
+         "notice": "Project loaded."},
     )
