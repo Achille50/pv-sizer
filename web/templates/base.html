@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,10 +10,17 @@
 <body>
 <main>
   <h1>PV Sizer</h1>
-    <nav><a href="/">Off-grid</a> | <a href="/grid">Grid-connected</a> | <a href="/open">Open project</a></nav>
+  <nav>
+    <a href="/">{{ t("nav.offgrid") }}</a> |
+    <a href="/grid">{{ t("nav.grid") }}</a> |
+    <a href="/open">{{ t("nav.open") }}</a>
+    <span class="lang">
+      <a href="/lang/en?next={{ current_path }}">EN</a> |
+      <a href="/lang/fr?next={{ current_path }}">FR</a>
+    </span>
+  </nav>
   {% block content %}{% endblock %}
-  <p class="note">Preliminary estimate. It does not replace a site-specific
-  design by a qualified professional. Equipment values are illustrative.</p>
+  <p class="note">{{ t("disclaimer") }}</p>
 </main>
 </body>
 </html>

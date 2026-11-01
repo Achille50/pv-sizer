@@ -68,3 +68,8 @@ def test_inputs_are_not_modified():
     before = copy.deepcopy(INPUTS)
     size_gridtied(INPUTS)
     assert INPUTS == before
+
+def test_grid_checks_have_their_own_message_keys():
+    keys = {c["key"] for c in size_gridtied(INPUTS)["checks"]}
+    assert "check.grid_array_isc.ok" in keys
+    assert "check.dc_ac_ratio.ok" in keys

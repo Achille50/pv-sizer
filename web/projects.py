@@ -2,25 +2,25 @@ import json
 import re
 
 from web.forms import FIELDS
+from engine.errors import UserError
 
 FORMAT = "pv-sizer-project"
 VERSION = 1
 MAX_BYTES = 1_000_000
 MAX_ROWS = 100
 MAX_TEXT = 200
-BAD_FILE = "This file is not a valid PV Sizer project"
 
 
 def _text(value):
     if not isinstance(value, str) or len(value) > MAX_TEXT:
-        raise ValueError(BAD_FILE)
+        raise UserError("err.bad_project_file")
     return value
 
 
 def _clean_offgrid(values):
     rows = values["rows"]
     if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
-        raise ValueError(BAD_FILE)
+        raise UserError("err.bad_project_file")
     return {
         "project_name": _text(values.get("project_name", "")),
         "peak_sun_hours": _text(values["peak_sun_hours"]),
@@ -36,12 +36,12 @@ def _clean_grid(values):
     for key in ("consumption", "psh"):
         column = values[key]
         if not isinstance(column, list) or len(column) != 12:
-            raise ValueError(BAD_FILE)
+            raise UserError("err.bad_project_file")
         cleaned[key] = [_text(v) for v in column]
     cleaned["self_consumption"] = _text(values["self_consumption"])
     export = _text(values["export_allowed"])
     if export not in ("", "yes", "no"):
-        raise ValueError(BAD_FILE)
+        raise UserError("err.bad_project_file")
     cleaned["export_allowed"] = export
     return cleaned
 
@@ -63,17 +63,17 @@ def load_project(raw):
     Returns {"type": ..., "values": ...}; raises ValueError with a friendly message.
     """
     if len(raw) > MAX_BYTES:
-        raise ValueError("The file is too large to be a project")
+        raise UserError("err.project_too_large")
     try:
         data = json.loads(raw.decode("utf-8"))
         if data["format"] != FORMAT or data["version"] != VERSION:
-            raise ValueError(BAD_FILE)
+            UserError("err.bad_project_file")
         kind = data["type"]
         if kind not in CLEANERS:
-            raise ValueError(BAD_FILE)
+            UserError("err.bad_project_file")
         return {"type": kind, "values": CLEANERS[kind](data["values"])}
     except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, AttributeError):
-        raise ValueError(BAD_FILE) from None
+        raise UserError("err.bad_project_file") from None
 
 
 def project_filename(name):

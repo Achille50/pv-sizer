@@ -1,4 +1,5 @@
 from engine.compatibility import check_offgrid, overall_status
+from engine.messages import MESSAGES
 
 ARRAY = {"installed_wp": 600, "string_voc_cold_v": 68.97,
          "string_vmp_hot_v": 47.52, "array_isc_a": 12}
@@ -61,3 +62,14 @@ def test_inverter_too_small_fails():
 def test_inverter_wrong_dc_voltage_fails():
     results = run(inverter=dict(INVERTER, dc_voltage_v=12))
     assert status_of(results, "inverter_dc_voltage") == "fail"
+
+def test_every_result_has_key_params_and_english_message():
+    for r in run():
+        assert r["key"] in MESSAGES
+        assert r["message"] == MESSAGES[r["key"]].format(**r["params"])
+
+
+def test_failed_check_uses_the_bad_key():
+    results = run(array=dict(ARRAY, string_voc_cold_v=120))
+    failed = next(r for r in results if r["name"] == "string_voc_cold")
+    assert failed["key"] == "check.string_voc_cold.bad"

@@ -18,3 +18,4 @@ button { padding: .7rem 1.2rem; font-size: 1rem; background: #1f6feb; color: #ff
 button.remove { padding: .3rem .6rem; background: #fff; color: #d13b3b; border: 1px solid #d13b3b; }
 .notice { background: #e8f5ec; border: 1px solid #2e9e4f; padding: .6rem; border-radius: 6px; }
 nav { margin-bottom: 1rem; }
+.lang { float: right; }

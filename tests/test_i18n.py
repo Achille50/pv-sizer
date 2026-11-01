@@ -1,0 +1,101 @@
+import re
+from pathlib import Path
+
+from engine.errors import UserError
+from engine.gridtied import DEFAULTS as GRID_DEFAULTS
+from engine.messages import MESSAGES
+from engine.offgrid import DEFAULTS
+from engine.validation import MONTH_NAMES
+from web.i18n import (LANGUAGES, TRANSLATIONS, format_number, translate,
+                      translate_error)
+
+ROOT = Path(__file__).parent.parent
+TEMPLATES = ROOT / "web" / "templates"
+PLACEHOLDER = re.compile(r"\{(\w+)(?::[^}]*)?\}")
+
+
+def test_both_languages_have_the_same_keys():
+    en, fr = set(TRANSLATIONS["en"]), set(TRANSLATIONS["fr"])
+    assert en == fr, f"missing in fr: {en - fr}; missing in en: {fr - en}"
+
+
+def test_no_empty_translations():
+    for lang in LANGUAGES:
+        assert all(text.strip() for text in TRANSLATIONS[lang].values())
+
+
+def test_placeholders_match_between_languages():
+    for key, text in TRANSLATIONS["en"].items():
+        fr_text = TRANSLATIONS["fr"][key]
+        assert set(PLACEHOLDER.findall(text)) == set(PLACEHOLDER.findall(fr_text)), key
+
+
+def test_every_key_used_in_templates_exists():
+    used = set()
+    for path in TEMPLATES.glob("*.html"):
+        source = path.read_text(encoding="utf-8")
+        used |= set(re.findall(r"""\bt\(\s*["']([\w.]+)["']\s*[,)]""", source))
+    assert used, "no translation keys found in templates"
+    assert not used - set(TRANSLATIONS["en"]), used - set(TRANSLATIONS["en"])
+
+
+def test_dynamic_keys_exist():
+    en = TRANSLATIONS["en"]
+    for status in ("pass", "warn", "fail"):
+        assert f"status.{status}" in en
+    names = {**DEFAULTS, **GRID_DEFAULTS}
+    names.update(self_consumption_fraction=0, export_allowed=0)
+    for name in names:
+        assert f"assumption.{name}" in en, name
+    for month in MONTH_NAMES:
+        assert f"month.{month.lower()}" in en, month
+
+
+def test_error_keys_used_in_code_exist():
+    used = set()
+    for folder in ("engine", "web"):
+        for path in (ROOT / folder).glob("*.py"):
+            if path.name == "messages.py":
+                continue
+            used |= set(re.findall(r'"(err\.\w+)"', path.read_text(encoding="utf-8")))
+    assert used
+    assert not used - set(MESSAGES), used - set(MESSAGES)
+
+
+def test_translate_with_placeholders():
+    params = dict(total=4, series=4, parallel=1, wp=400)
+    assert translate("en", "results.array_value", **params).startswith("4 modules (4 in series")
+    assert "en série" in translate("fr", "results.array_value", **params)
+
+
+def test_unknown_language_falls_back_to_english():
+    assert translate("de", "nav.grid") == translate("en", "nav.grid")
+
+
+def test_unknown_key_returns_the_key():
+    assert translate("en", "does.not.exist") == "does.not.exist"
+
+
+def test_french_numbers_use_a_decimal_comma():
+    assert format_number(20.833, "fr", 1) == "20,8"
+    assert format_number(20.833, "en", 1) == "20.8"
+
+
+def test_floats_inside_french_messages_use_a_decimal_comma():
+    text = translate("fr", "check.controller_current.ok", rating=40, needed=20.833)
+    assert "20,8 A" in text
+    assert "20,8" not in translate("en", "check.controller_current.ok", rating=40, needed=20.833)
+
+
+def test_translate_error_in_french():
+    exc = UserError("err.hours_range", name="Fan")
+    assert translate_error("fr", exc) == "Fan : les heures par jour doivent être comprises entre 0 et 24"
+
+
+def test_month_in_error_is_translated():
+    assert "mars" in translate_error("fr", UserError("err.consumption_nan", month="Mar"))
+
+
+def test_plain_value_error_gets_a_generic_message():
+    assert "boom" in translate_error("fr", ValueError("boom"))
+    assert "boom" in translate_error("en", ValueError("boom"))

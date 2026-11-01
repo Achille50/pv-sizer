@@ -1,60 +1,66 @@
 {% extends "base.html" %}
 {% block content %}
 {% set a = result.balance.annual %}
-<h2>Grid-connected result</h2>
-<p class="overall {{ result.overall }}">Overall: {{ result.overall|upper }}</p>
+<h2>{{ t("grid_results.title") }}</h2>
+<p class="overall {{ result.overall }}">{{ t("results.overall_line", status=t("status." ~ result.overall)) }}</p>
 
-<h3>Summary</h3>
+<h3>{{ t("results.summary") }}</h3>
 <table>
-  <tr><td>Annual consumption</td><td>{{ "%.0f"|format(result.consumption.annual_kwh) }} kWh</td></tr>
-  <tr><td>Specific yield</td><td>{{ "%.0f"|format(result.specific_yield_kwh_per_kwp) }} kWh/kWp/year</td></tr>
-  <tr><td>Required PV power</td><td>{{ "%.0f"|format(result.pv.required_wp) }} Wp</td></tr>
-  <tr><td>PV array</td><td>{{ result.array.total }} modules
-      ({{ result.array.series }} in series x {{ result.array.parallel }} string(s)),
-      {{ result.array.installed_wp }} Wp</td></tr>
-  <tr><td>DC/AC ratio</td><td>{{ "%.2f"|format(result.dc_ac_ratio) }}</td></tr>
-  <tr><td>Estimated annual production</td><td>{{ "%.0f"|format(a.production_kwh) }} kWh
-      ({{ "%.0f"|format(a.production_ratio * 100) }} % of consumption)</td></tr>
-  <tr><td>Used on site</td><td>{{ "%.0f"|format(a.self_consumed_kwh) }} kWh</td></tr>
-  <tr><td>Imported from the grid</td><td>{{ "%.0f"|format(a.imported_kwh) }} kWh</td></tr>
-  <tr><td>Exported to the grid</td><td>{{ "%.0f"|format(a.exported_kwh) }} kWh</td></tr>
-  <tr><td>Self-sufficiency</td><td>{{ "%.0f"|format(a.self_sufficiency * 100) }} %</td></tr>
+  <tr><td>{{ t("grid_results.annual_consumption") }}</td><td>{{ n(result.consumption.annual_kwh) }} kWh</td></tr>
+  <tr><td>{{ t("grid_results.specific_yield") }}</td>
+      <td>{{ t("grid_results.specific_yield_value", value=n(result.specific_yield_kwh_per_kwp)) }}</td></tr>
+  <tr><td>{{ t("results.required_pv") }}</td><td>{{ n(result.pv.required_wp) }} Wp</td></tr>
+  <tr><td>{{ t("results.pv_array") }}</td>
+      <td>{{ t("results.array_value", total=result.array.total, series=result.array.series,
+                parallel=result.array.parallel, wp=n(result.array.installed_wp)) }}</td></tr>
+  <tr><td>{{ t("grid_results.dc_ac_ratio") }}</td><td>{{ n(result.dc_ac_ratio, 2) }}</td></tr>
+  <tr><td>{{ t("grid_results.annual_production") }}</td>
+      <td>{{ t("grid_results.production_value", kwh=n(a.production_kwh), pct=n(a.production_ratio * 100)) }}</td></tr>
+  <tr><td>{{ t("grid_results.self_consumed") }}</td><td>{{ n(a.self_consumed_kwh) }} kWh</td></tr>
+  <tr><td>{{ t("grid_results.imported") }}</td><td>{{ n(a.imported_kwh) }} kWh</td></tr>
+  <tr><td>{{ t("grid_results.exported") }}</td><td>{{ n(a.exported_kwh) }} kWh</td></tr>
+  <tr><td>{{ t("grid_results.self_sufficiency") }}</td><td>{{ n(a.self_sufficiency * 100) }} %</td></tr>
 </table>
 
-<h3>Monthly estimate (kWh)</h3>
+<h3>{{ t("grid_results.monthly") }}</h3>
 <div class="table-wrap">
 <table>
   <thead>
-    <tr><th>Month</th><th>Production</th><th>Consumption</th><th>Used on site</th><th>Imported</th><th>Exported</th></tr>
+    <tr>
+      <th>{{ t("grid.col.month") }}</th><th>{{ t("grid_results.col.production") }}</th>
+      <th>{{ t("grid_results.col.consumption") }}</th><th>{{ t("grid_results.col.used") }}</th>
+      <th>{{ t("grid_results.col.imported") }}</th><th>{{ t("grid_results.col.exported") }}</th>
+    </tr>
   </thead>
   <tbody>
     {% for month in months %}
     {% set i = loop.index0 %}
     <tr>
-      <td>{{ month }}</td>
-      <td>{{ "%.0f"|format(result.production_kwh[i]) }}</td>
-      <td>{{ "%.0f"|format(result.balance.consumption_kwh[i]) }}</td>
-      <td>{{ "%.0f"|format(result.balance.self_consumed_kwh[i]) }}</td>
-      <td>{{ "%.0f"|format(result.balance.imported_kwh[i]) }}</td>
-      <td>{{ "%.0f"|format(result.balance.exported_kwh[i]) }}</td>
+      <td>{{ t("month." ~ month|lower) }}</td>
+      <td>{{ n(result.production_kwh[i]) }}</td>
+      <td>{{ n(result.balance.consumption_kwh[i]) }}</td>
+      <td>{{ n(result.balance.self_consumed_kwh[i]) }}</td>
+      <td>{{ n(result.balance.imported_kwh[i]) }}</td>
+      <td>{{ n(result.balance.exported_kwh[i]) }}</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
 </div>
 
-<h3>Compatibility checks</h3>
+<h3>{{ t("results.checks") }}</h3>
 <ul class="checks">
   {% for c in result.checks %}
-  <li class="check {{ c.status }}"><strong>{{ c.status|upper }}</strong> {{ c.message }}</li>
+  <li class="check {{ c.status }}"><strong>{{ t("status." ~ c.status) }}</strong> {{ t(c.key, **c.params) }}</li>
   {% endfor %}
 </ul>
 
-<h3>Assumptions used</h3>
+<h3>{{ t("results.assumptions") }}</h3>
 <ul>
   {% for key, value in result.assumptions.items() %}
-  <li>{{ key }}: {{ value }}</li>
+  <li>{{ t("assumption." ~ key) }} :
+    {% if value is boolean %}{{ t("yes") if value else t("no") }}{% else %}{{ g(value) }}{% endif %}</li>
   {% endfor %}
 </ul>
-<p><a href="/grid">Change inputs</a></p>
+<p><a href="/grid">{{ t("results.change_inputs") }}</a></p>
 {% endblock %}

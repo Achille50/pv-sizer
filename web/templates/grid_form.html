@@ -1,21 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Grid-connected system</h2>
+<h2>{{ t("grid.title") }}</h2>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
 <form method="post" action="/grid">
-    
-    <label>Project name <input name="project_name" value="{{ values.project_name }}"></label>
-  <h3>Monthly data</h3>
+  <label>{{ t("form.project_name") }}
+    <input name="project_name" value="{{ values.project_name }}"></label>
+
+  <h3>{{ t("grid.monthly_data") }}</h3>
   <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>Month</th><th>Consumption (kWh)</th><th>Peak sun hours (h/day)</th></tr>
+      <tr><th>{{ t("grid.col.month") }}</th><th>{{ t("grid.col.consumption") }}</th><th>{{ t("grid.col.psh") }}</th></tr>
     </thead>
     <tbody>
       {% for month in months %}
       <tr>
-        <td>{{ month }}</td>
+        <td>{{ t("month." ~ month|lower) }}</td>
         <td><input name="consumption" value="{{ values.consumption[loop.index0] }}" inputmode="decimal"></td>
         <td><input name="psh" value="{{ values.psh[loop.index0] }}" inputmode="decimal"></td>
       </tr>
@@ -24,23 +25,22 @@
   </table>
   </div>
   <p>
-    <button type="button" class="secondary" onclick="fillColumn('consumption')">Copy January consumption to all months</button>
-    <button type="button" class="secondary" onclick="fillColumn('psh')">Copy January sun hours to all months</button>
+    <button type="button" class="secondary" onclick="fillColumn('consumption')">{{ t("grid.copy_consumption") }}</button>
+    <button type="button" class="secondary" onclick="fillColumn('psh')">{{ t("grid.copy_psh") }}</button>
   </p>
 
-  <h3>Assumptions</h3>
-  <label>Share of production used on site (%)
+  <h3>{{ t("grid.assumptions") }}</h3>
+  <label>{{ t("grid.self_consumption") }}
     <input name="self_consumption" value="{{ values.self_consumption }}" inputmode="decimal"></label>
-  <label>Export surplus to the grid
+  <label>{{ t("grid.export") }}
     <select name="export_allowed">
-      <option value="" {% if not values.export_allowed %}selected{% endif %}>Choose...</option>
-      <option value="yes" {% if values.export_allowed == "yes" %}selected{% endif %}>Allowed</option>
-      <option value="no" {% if values.export_allowed == "no" %}selected{% endif %}>Not allowed</option>
+      <option value="" {% if not values.export_allowed %}selected{% endif %}>{{ t("grid.export.choose") }}</option>
+      <option value="yes" {% if values.export_allowed == "yes" %}selected{% endif %}>{{ t("grid.export.yes") }}</option>
+      <option value="no" {% if values.export_allowed == "no" %}selected{% endif %}>{{ t("grid.export.no") }}</option>
     </select></label>
-  <p class="hint">Export rules and compensation differ by country and utility. Check
-  what applies to the installation before choosing.</p>
-  <button type="submit">Size the system</button>
-  <button type="submit" class="secondary" formaction="/save/grid">Save project</button>
+  <p class="hint">{{ t("grid.export_hint") }}</p>
+  <button type="submit">{{ t("form.submit") }}</button>
+  <button type="submit" class="secondary" formaction="/save/grid">{{ t("form.save") }}</button>
 </form>
 <script>
 function fillColumn(name) {

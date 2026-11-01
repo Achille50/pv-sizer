@@ -9,6 +9,7 @@ from engine.inverter import inverter_requirements
 from engine.charge_controller import mppt_min_current_a
 from engine.strings import array_configuration
 from engine.compatibility import check_offgrid, overall_status
+from engine.validation import validate_offgrid
 
 DEFAULTS = {
     "performance_ratio": 0.70,
@@ -30,7 +31,7 @@ def size_offgrid(inputs):
     missing = [k for k in REQUIRED_INPUTS if k not in inputs]
     if missing:
         raise ValueError(f"Missing inputs: {', '.join(missing)}")
-
+    validate_offgrid(inputs)
     p = {**DEFAULTS, **inputs}  # new dict: the caller's inputs are not modified
 
     daily_wh = total_daily_wh(p["appliances"])

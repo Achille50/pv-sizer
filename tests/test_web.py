@@ -114,3 +114,57 @@ def test_open_invalid_file_shows_error():
     r = client.post("/open", files=files)
     assert r.status_code == 400
     assert "not a valid" in r.text
+
+def test_default_language_is_english():
+    r = TestClient(app).get("/")
+    assert 'lang="en"' in r.text
+    assert "Size the system" in r.text
+
+
+def test_switching_to_french():
+    french = TestClient(app)
+    r = french.get("/lang/fr?next=/", follow_redirects=True)
+    assert r.status_code == 200
+    assert 'lang="fr"' in r.text
+    assert "Dimensionner le système" in r.text
+
+
+def test_french_results_use_decimal_comma():
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/offgrid", data=VALID)
+    assert "20,8 A" in r.text
+    assert "CONFORME" in r.text
+
+
+def test_unknown_language_is_404():
+    assert TestClient(app).get("/lang/xx", follow_redirects=False).status_code == 404
+
+
+def test_language_switch_ignores_unsafe_redirect_target():
+    r = TestClient(app).get("/lang/fr?next=https://other.example", follow_redirects=False)
+    assert r.headers["location"] == "/"
+
+def test_french_grid_page_is_translated():
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.get("/grid")
+    assert "Système raccordé au réseau" in r.text
+    assert "Données mensuelles" in r.text
+
+
+def test_french_grid_results_and_checks():
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/grid", data=GRID_VALID)
+    assert "Résultat : système raccordé au réseau" in r.text
+    assert "CONFORME" in r.text
+    assert "Autosuffisance" in r.text
+
+
+def test_french_error_message():
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/offgrid", data={**VALID, "row_hours": ["25", "6", "8", "", "", ""]})
+    assert r.status_code == 400
+    assert "comprises entre 0 et 24" in r.text

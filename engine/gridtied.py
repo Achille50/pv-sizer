@@ -2,6 +2,7 @@ from engine.production import specific_yield_kwh_per_kwp, monthly_production_kwh
 from engine.pv_array import modules_needed
 from engine.strings import array_configuration
 from engine.compatibility import check_gridtied, overall_status
+from engine.validation import validate_gridtied
 
 DEFAULTS = {
     "performance_ratio": 0.80,
@@ -67,6 +68,7 @@ def size_gridtied(inputs):
     missing = [k for k in REQUIRED_INPUTS if k not in inputs]
     if missing:
         raise ValueError(f"Missing inputs: {', '.join(missing)}")
+    validate_gridtied
     p = {**DEFAULTS, **inputs}
     inv = p["inverter"]
 

@@ -1,11 +1,14 @@
 import copy
 
+from engine.errors import UserError
+from engine.validation import MONTH_NAMES
 from web.defaults import (
     ILLUSTRATIVE_MODULE, ILLUSTRATIVE_BATTERY,
     ILLUSTRATIVE_CONTROLLER, ILLUSTRATIVE_INVERTER,
     ILLUSTRATIVE_GRID_MODULE, ILLUSTRATIVE_GRID_INVERTER,
 )
 
+MONTHS = MONTH_NAMES
 FIELDS = ("name", "watts", "hours", "quantity", "surge")
 
 # What a freshly added row looks like (quantity and surge pre-filled).
@@ -47,11 +50,12 @@ def form_values(form):
     }
 
 
-def _num(text, label):
+def _num(text, key, **params):
+    """Text to number (accepts 4,5 as 4.5); raises a translatable error."""
     try:
-        return float(str(text).strip().replace(",", "."))   # accept 4,5 as 4.5
+        return float(str(text).strip().replace(",", "."))
     except ValueError:
-        raise ValueError(f"{label} must be a number")
+        raise UserError(key, **params) from None
 
 
 def build_offgrid_inputs(values):
@@ -62,33 +66,32 @@ def build_offgrid_inputs(values):
         # three fields decide whether the row is untouched.
         if not any(str(row[f]).strip() for f in ("name", "watts", "hours")):
             continue
-        quantity = _num(row["quantity"] or "1", f"Row {n}: quantity")
+        quantity = _num(row["quantity"] or "1", "err.row_quantity_nan", row=n)
         if quantity != int(quantity):
-            raise ValueError(f"Row {n}: quantity must be a whole number")
+            raise UserError("err.row_quantity_whole", row=n)
         appliances.append({
             "name": row["name"].strip() or f"Appliance {n}",
-            "watts": _num(row["watts"], f"Row {n}: watts"),
-            "hours": _num(row["hours"], f"Row {n}: hours per day"),
+            "watts": _num(row["watts"], "err.row_watts_nan", row=n),
+            "hours": _num(row["hours"], "err.row_hours_nan", row=n),
             "quantity": int(quantity),
-            "surge_factor": _num(row["surge"] or "1", f"Row {n}: surge factor"),
+            "surge_factor": _num(row["surge"] or "1", "err.row_surge_nan", row=n),
         })
     if not appliances:
-        raise ValueError("Add at least one appliance")
+        raise UserError("err.no_appliances")
 
-    system_voltage = int(_num(values["system_voltage_v"], "System voltage"))
+    system_voltage = int(_num(values["system_voltage_v"], "err.voltage_nan"))
     return {
         "appliances": appliances,
-        "peak_sun_hours": _num(values["peak_sun_hours"], "Peak sun hours"),
-        "autonomy_days": _num(values["autonomy_days"], "Autonomy days"),
-        "depth_of_discharge": _num(values["depth_of_discharge"], "Depth of discharge") / 100,
+        "peak_sun_hours": _num(values["peak_sun_hours"], "err.psh_nan"),
+        "autonomy_days": _num(values["autonomy_days"], "err.autonomy_nan"),
+        "depth_of_discharge": _num(values["depth_of_discharge"], "err.dod_nan") / 100,
         "system_voltage_v": system_voltage,
         "module": copy.deepcopy(ILLUSTRATIVE_MODULE),
         "battery": copy.deepcopy(ILLUSTRATIVE_BATTERY),
         "controller": copy.deepcopy(ILLUSTRATIVE_CONTROLLER),
         "inverter": {**ILLUSTRATIVE_INVERTER, "dc_voltage_v": system_voltage},
     }
-MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
-          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
 
 DEFAULT_GRID_VALUES = {
     "project_name": "",
@@ -118,14 +121,14 @@ def grid_form_values(form):
 def build_gridtied_inputs(values):
     """Turn raw form strings into the dict that size_gridtied() expects."""
     if values["export_allowed"] not in ("yes", "no"):
-        raise ValueError("Choose whether exporting surplus energy to the grid is allowed")
-    consumption = [_num(v, f"Consumption for {MONTHS[i]}")
+        raise UserError("err.export_required")
+    consumption = [_num(v, "err.consumption_nan", month=MONTHS[i])
                    for i, v in enumerate(values["consumption"])]
-    psh = [_num(v, f"Peak sun hours for {MONTHS[i]}")
+    psh = [_num(v, "err.psh_month_nan", month=MONTHS[i])
            for i, v in enumerate(values["psh"])]
-    percent = _num(values["self_consumption"], "Self-consumption")
+    percent = _num(values["self_consumption"], "err.self_consumption_nan")
     if not 0 <= percent <= 100:
-        raise ValueError("Self-consumption must be between 0 and 100 %")
+        raise UserError("err.self_consumption_range")
     return {
         "monthly_consumption_kwh": consumption,
         "monthly_psh": psh,
