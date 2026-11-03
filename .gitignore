@@ -1,1 +1,3 @@
 tests/fixtures/pvgis_v6_*
+data/cache/
+tests/fixtures/nasa_power_*
