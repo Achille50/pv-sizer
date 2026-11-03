@@ -1,0 +1,18 @@
+{
+  "photovoltaic_performance": {
+    "elevation": {"value": 5.0, "unit": "meters"},
+    "start_time": "2021-01-01 00:06",
+    "end_time": "2021-12-31 23:06"
+  },
+  "statistics": {
+    "yearly_average_global_inclined_irradiance_before_reflectivity": {"value": 1825.0, "units": "kWh/m\u00b2"},
+    "monthly_global_inclined_irradiance_before_reflectivity_summary": {
+      "value": [155.0, 140.0, 155.0, 150.0, 155.0, 150.0, 155.0, 155.0, 150.0, 155.0, 150.0, 155.0],
+      "units": "kWh/m\u00b2"
+    },
+    "average_temperature_per_month": {
+      "value": [26.0, 27.0, 27.5, 27.5, 27.0, 26.0, 25.0, 24.5, 25.0, 26.0, 26.5, 26.0],
+      "units": "C"
+    }
+  }
+}

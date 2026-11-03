@@ -3,6 +3,7 @@ from engine.pv_array import modules_needed
 from engine.strings import array_configuration
 from engine.compatibility import check_gridtied, overall_status
 from engine.validation import validate_gridtied
+from engine.validation import validate_gridtied
 
 DEFAULTS = {
     "performance_ratio": 0.80,
@@ -68,7 +69,7 @@ def size_gridtied(inputs):
     missing = [k for k in REQUIRED_INPUTS if k not in inputs]
     if missing:
         raise ValueError(f"Missing inputs: {', '.join(missing)}")
-    validate_gridtied
+    validate_gridtied(inputs)
     p = {**DEFAULTS, **inputs}
     inv = p["inverter"]
 
@@ -106,3 +107,4 @@ def size_gridtied(inputs):
         "checks": checks,
         "overall": overall_status(checks),
     }
+

@@ -168,3 +168,11 @@ def test_french_error_message():
     r = french.post("/offgrid", data={**VALID, "row_hours": ["25", "6", "8", "", "", ""]})
     assert r.status_code == 400
     assert "comprises entre 0 et 24" in r.text
+
+def test_french_grid_sun_hours_error():
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    data = {**GRID_VALID, "psh": ["5"] * 5 + ["13"] + ["5"] * 6}
+    r = french.post("/grid", data=data)
+    assert r.status_code == 400
+    assert "doivent être supérieures à 0" in r.text

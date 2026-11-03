@@ -1,0 +1,7 @@
+{
+  "err.coordinates_range": "La latitude doit être comprise entre -90 et 90 et la longitude entre -180 et 180",
+  "err.surface_range": "L'inclinaison doit être comprise entre 0 et 90 degrés et l'orientation entre 0 et 360 degrés",
+  "err.solar_unreachable": "Les données solaires n'ont pas pu être récupérées auprès de {provider} ({detail})",
+  "err.solar_bad_response": "{provider} a renvoyé des données solaires dans un format inattendu",
+  "err.solar_no_coverage": "{provider} ne dispose pas de données d'irradiation adaptées pour ce lieu"
+}

@@ -60,3 +60,10 @@ MESSAGES = {
     "check.export_surplus.ok": "No surplus energy is left unexported.",
     "check.export_surplus.bad": "{lost:.0f} kWh/year of surplus cannot be exported under the stated assumption. Consider a smaller array or storage.",
 }
+MESSAGES.update({
+    "err.coordinates_range": "Latitude must be between -90 and 90 and longitude between -180 and 180",
+    "err.surface_range": "Tilt must be between 0 and 90 degrees and orientation between 0 and 360 degrees",
+    "err.solar_unreachable": "Solar data could not be retrieved from {provider} ({detail})",
+    "err.solar_bad_response": "{provider} returned solar data in an unexpected format",
+    "err.solar_no_coverage": "{provider} has no suitable solar irradiation data for this location",
+})

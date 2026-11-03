@@ -1,6 +1,7 @@
 import copy
 import pytest
 from engine.offgrid import size_offgrid
+from engine.errors import UserError
 
 INPUTS = {
     "appliances": [
@@ -63,3 +64,9 @@ def test_inputs_are_not_modified():
     before = copy.deepcopy(INPUTS)
     size_offgrid(INPUTS)
     assert INPUTS == before
+
+def test_bad_hours_gives_a_translatable_error():
+    bad = {**INPUTS, "appliances": [{**INPUTS["appliances"][0], "hours": 25}]}
+    with pytest.raises(UserError) as info:
+        size_offgrid(bad)
+    assert info.value.key == "err.hours_range"

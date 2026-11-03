@@ -1,6 +1,7 @@
 import copy
 import pytest
 from engine.gridtied import size_gridtied, energy_balance
+from engine.errors import UserError
 
 INPUTS = {
     "monthly_consumption_kwh": [300] * 12,
@@ -73,3 +74,10 @@ def test_grid_checks_have_their_own_message_keys():
     keys = {c["key"] for c in size_gridtied(INPUTS)["checks"]}
     assert "check.grid_array_isc.ok" in keys
     assert "check.dc_ac_ratio.ok" in keys
+
+def test_bad_sun_hours_gives_a_translatable_error():
+    psh = [5.0] * 12
+    psh[5] = 13
+    with pytest.raises(UserError) as info:
+        size_gridtied({**INPUTS, "monthly_psh": psh})
+    assert info.value.key == "err.psh_month_range"
