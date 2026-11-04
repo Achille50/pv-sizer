@@ -1,0 +1,26 @@
+{
+  "type": "Feature",
+  "geometry": {"type": "Point", "coordinates": [2.43, 6.37, 30.0]},
+  "properties": {
+    "parameter": {
+      "ALLSKY_SFC_SW_DWN": {
+        "JAN": 5.0, "FEB": 5.0, "MAR": 5.0, "APR": 5.0, "MAY": 5.0, "JUN": 5.0,
+        "JUL": 5.0, "AUG": 5.0, "SEP": 5.0, "OCT": 5.0, "NOV": 5.0, "DEC": 5.0, "ANN": 5.0
+      },
+      "T2M": {
+        "JAN": 26.0, "FEB": 26.0, "MAR": 26.0, "APR": 26.0, "MAY": 26.0, "JUN": 26.0,
+        "JUL": 26.0, "AUG": 26.0, "SEP": 26.0, "OCT": 26.0, "NOV": 26.0, "DEC": 26.0, "ANN": 26.0
+      }
+    }
+  },
+  "header": {
+    "api": {"version": "v2.10.1", "name": "POWER Climatology API"},
+    "sources": ["MERRA2", "SYN1DEG"],
+    "fill_value": -999.0,
+    "range": "25-year Meteorological and Solar Monthly & Annual Climatologies (January 2001 - December 2025)"
+  },
+  "parameters": {
+    "ALLSKY_SFC_SW_DWN": {"units": "kW-hr/m^2/day", "longname": "All Sky Surface Shortwave Downward Irradiance"},
+    "T2M": {"units": "C", "longname": "Temperature at 2 Meters"}
+  }
+}

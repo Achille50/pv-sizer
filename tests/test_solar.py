@@ -2,7 +2,7 @@ import copy
 import json
 import urllib.error
 from pathlib import Path
-
+import http.client
 import pytest
 
 from engine.errors import UserError
@@ -216,3 +216,29 @@ def test_http_does_not_retry_a_rejected_request():
     with pytest.raises(UserError):
         http_get_json("x", {}, opener=opener, sleep=lambda s: None)
     assert len(attempts) == 1
+
+def test_http_retries_when_the_server_drops_the_connection():
+    attempts = []
+
+    def opener(request, timeout):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise http.client.RemoteDisconnected(
+                "Remote end closed connection without response")
+        return FakeResponse(b'{"ok": true}')
+
+    assert http_get_json("x", {}, opener=opener, sleep=lambda s: None) == {"ok": True}
+    assert len(attempts) == 2
+
+
+def test_http_reports_unreadable_responses():
+    def opener(request, timeout):
+        return FakeResponse(b"not json")
+
+    with pytest.raises(UserError) as info:
+        http_get_json("x", {}, attempts=2, opener=opener, sleep=lambda s: None)
+    assert info.value.key == "err.solar_unreachable"
+
+
+def test_pvgis_data_is_marked_as_tilted_plane():
+    assert parse()["plane"] == "tilted"

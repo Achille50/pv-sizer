@@ -69,6 +69,8 @@ def parse_pvgis_performance(data, *, latitude, longitude, tilt, orientation,
         "provider": PROVIDER_NAME,
         "api_version": "v6",
         "database": database,
+        "plane": "tilted",
+        "license": None,
         "latitude": latitude,
         "longitude": longitude,
         "elevation_m": elevation,
@@ -98,6 +100,8 @@ def manual_resource(monthly_psh):
         "annual_irradiation_kwh_m2": None,
         "monthly_psh_h_per_day": [float(h) for h in monthly_psh],
         "monthly_temperature_c": None,
+        "plane": None,
+        "license": None
     }
 
 

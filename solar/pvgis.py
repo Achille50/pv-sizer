@@ -1,46 +1,17 @@
-import json
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import datetime, timezone
+from functools import partial
 
 from engine.errors import UserError
+from solar.http import get_json
 from solar.resource import PROVIDER_NAME, parse_pvgis_performance
 
 BASE_URL = "https://photovoltaic-geographic-information-system.ec.europa.eu/api/v6"
+http_get_json = partial(get_json, base_url=BASE_URL, provider=PROVIDER_NAME)
 
 # Real-irradiance sources in order of preference. CLEAR-SKY is a model without
 # clouds, so it is never used for sizing.
 PREFERRED_SOURCES = ("SARAH-3", "ERA5")
 YEARS = (2014, 2024)   # period used for the multi-year averages
-
-
-def http_get_json(path, params, timeout=120, attempts=3,
-                  opener=urllib.request.urlopen, sleep=time.sleep):
-    """GET a PVGIS endpoint and return parsed JSON.
-
-    Retries slow or broken connections and server-side errors, but not
-    requests that PVGIS rejected (retrying cannot fix those).
-    """
-    url = f"{BASE_URL}/{path}?{urllib.parse.urlencode(params)}"
-    request = urllib.request.Request(
-        url, headers={"Accept": "application/json", "User-Agent": "Solvion/0.1"})
-    last_error = "unknown error"
-    for attempt in range(1, attempts + 1):
-        try:
-            with opener(request, timeout=timeout) as response:
-                return json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as err:
-            last_error = f"HTTP {err.code}"
-            if err.code != 429 and err.code < 500:
-                break
-        except (urllib.error.URLError, TimeoutError,
-                json.JSONDecodeError, UnicodeDecodeError) as err:
-            last_error = str(getattr(err, "reason", err))
-        if attempt < attempts:
-            sleep(2 * attempt)
-    raise UserError("err.solar_unreachable", provider=PROVIDER_NAME, detail=last_error)
 
 
 def fetch_monthly_resource(latitude, longitude, tilt=10.0, orientation=180.0, *,
