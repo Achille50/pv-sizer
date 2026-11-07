@@ -67,3 +67,7 @@ MESSAGES.update({
     "err.solar_bad_response": "{provider} returned solar data in an unexpected format",
     "err.solar_no_coverage": "{provider} has no suitable solar irradiation data for this location",
 })
+
+MESSAGES.update({
+    "err.solar_unavailable": "No solar data could be retrieved for this location. Try again later or enter peak sun hours manually (Engineering Mode)",
+})
