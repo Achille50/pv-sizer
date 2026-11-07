@@ -1,0 +1,7 @@
+{
+  "err.location_required": "Saisissez la latitude et la longitude du site",
+  "err.lat_nan": "La latitude doit être un nombre",
+  "err.lon_nan": "La longitude doit être un nombre",
+  "err.tilt_nan": "L'inclinaison doit être un nombre",
+  "err.orientation_nan": "L'orientation doit être un nombre"
+}

@@ -56,7 +56,7 @@ def _num(text, key, **params):
         return float(str(text).strip().replace(",", "."))
     except ValueError:
         raise UserError(key, **params) from None
-
+parse_number = _num   # public name for other modules
 
 def build_offgrid_inputs(values):
     """Turn raw form strings into the dict that size_offgrid() expects."""

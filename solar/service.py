@@ -5,7 +5,7 @@ from engine.errors import UserError
 from solar import nasa_power, pvgis
 from solar.cache import cache_key
 from solar.resource import PROVIDER_NAME as PVGIS_NAME
-
+from functools import partial
 
 @dataclass(frozen=True)
 class Provider:
@@ -80,3 +80,19 @@ def get_solar_resource(latitude, longitude, tilt=10.0, orientation=180.0, *,
         attempts.append({"provider": providers[index].name, "outcome": "stale_cache"})
         return _outcome(resource, "stale_cache", index, attempts)
     raise SolarUnavailable(attempts)
+
+# For web requests, where a person is waiting: shorter timeouts, fewer retries.
+INTERACTIVE_PROVIDERS = (
+    Provider(
+        PVGIS_NAME,
+        partial(pvgis.fetch_monthly_resource,
+                fetch_json=partial(pvgis.http_get_json, timeout=45, attempts=2)),
+        True,
+    ),
+    Provider(
+        nasa_power.PROVIDER,
+        partial(nasa_power.fetch_monthly_resource,
+                fetch_json=partial(nasa_power.http_get_json, timeout=45, attempts=2)),
+        False,
+    ),
+)

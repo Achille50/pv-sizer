@@ -71,3 +71,10 @@ MESSAGES.update({
 MESSAGES.update({
     "err.solar_unavailable": "No solar data could be retrieved for this location. Try again later or enter peak sun hours manually (Engineering Mode)",
 })
+MESSAGES.update({
+    "err.location_required": "Enter the latitude and longitude of the site",
+    "err.lat_nan": "Latitude must be a number",
+    "err.lon_nan": "Longitude must be a number",
+    "err.tilt_nan": "Tilt must be a number",
+    "err.orientation_nan": "Orientation must be a number",
+})
