@@ -1,24 +1,35 @@
-<h3>{{ t("solar.section") }}</h3>
-<label>{{ t("solar.latitude") }}
-  <input name="latitude" value="{{ values.latitude }}" inputmode="decimal"></label>
-<label>{{ t("solar.longitude") }}
-  <input name="longitude" value="{{ values.longitude }}" inputmode="decimal"></label>
-<label>{{ t("solar.tilt") }}
-  <input name="tilt" value="{{ values.tilt }}" inputmode="decimal"></label>
-<label>{{ t("solar.orientation") }}
-  <input name="orientation" value="{{ values.orientation }}" inputmode="decimal"></label>
-<p class="hint">{{ t("solar.defaults_hint") }}</p>
-<button type="button" class="secondary"
-        hx-post="/solar/preview" hx-target="#solar-box">{{ t("solar.fetch") }}</button>
-<div id="solar-box"></div>
+{% if mode == "engineering" %}
+<label class="manual-toggle">
+  <input type="checkbox" name="manual_solar" value="on" id="manual-solar-toggle"
+         {% if values.manual_solar == "on" %}checked{% endif %}
+         onchange="document.getElementById('automatic-solar').hidden = this.checked;
+                   document.getElementById('manual-solar').hidden = !this.checked;">
+  {{ t("solar.manual.use") }}
+</label>
+<p class="hint">{{ t("solar.manual.hint") }}</p>
+{% elif values.manual_solar == "on" %}
+<p class="notice">{{ t("solar.manual.guided_notice") }}</p>
+{% endif %}
 
-{% if mode == "engineering" or values.manual_solar == "on" %}
-<fieldset class="manual-solar">
+<div id="automatic-solar" {% if mode == "engineering" and values.manual_solar == "on" %}hidden{% endif %}>
+  <h3>{{ t("solar.section") }}</h3>
+  <label>{{ t("solar.latitude") }}
+    <input name="latitude" value="{{ values.latitude }}" inputmode="decimal"></label>
+  <label>{{ t("solar.longitude") }}
+    <input name="longitude" value="{{ values.longitude }}" inputmode="decimal"></label>
+  <label>{{ t("solar.tilt") }}
+    <input name="tilt" value="{{ values.tilt }}" inputmode="decimal"></label>
+  <label>{{ t("solar.orientation") }}
+    <input name="orientation" value="{{ values.orientation }}" inputmode="decimal"></label>
+  <p class="hint">{{ t("solar.defaults_hint") }}</p>
+  <button type="button" class="secondary"
+          hx-post="/solar/preview" hx-target="#solar-box">{{ t("solar.fetch") }}</button>
+  <div id="solar-box"></div>
+</div>
+
+{% if mode == "engineering" %}
+<fieldset id="manual-solar" {% if values.manual_solar != "on" %}hidden{% endif %}>
   <legend>{{ t("solar.manual.title") }}</legend>
-  {% if mode != "engineering" %}<p class="notice">{{ t("solar.manual.guided_notice") }}</p>{% endif %}
-  <label><input type="checkbox" name="manual_solar" value="on"
-         {% if values.manual_solar == "on" %}checked{% endif %}> {{ t("solar.manual.use") }}</label>
-  <p class="hint">{{ t("solar.manual.hint") }}</p>
   <div class="table-wrap">
   <table>
     <thead><tr><th>{{ t("grid.col.month") }}</th><th>{{ t("grid.col.psh") }}</th></tr></thead>

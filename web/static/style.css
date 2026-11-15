@@ -26,3 +26,4 @@ fieldset.manual-solar { margin: 1rem 0; padding: .6rem; border: 1px solid #d5d9e
 input[type="checkbox"] { width: auto; }
 nav .mode { margin-left: 1rem; }
 nav .current { font-weight: 700; }
+.manual-toggle { font-weight: 600; }
