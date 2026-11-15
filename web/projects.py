@@ -17,6 +17,19 @@ def _text(value):
     return value
 
 
+SOLAR_TEXT_FIELDS = ("latitude", "longitude", "tilt", "orientation", "manual_solar")
+
+
+def _clean_solar(values):
+    """Solar-data fields; project files made before this feature do not have them."""
+    cleaned = {f: _text(values.get(f, "")) for f in SOLAR_TEXT_FIELDS}
+    psh = values.get("psh", [""] * 12)
+    if not isinstance(psh, list) or len(psh) != 12:
+        raise UserError("err.bad_project_file")
+    cleaned["psh"] = [_text(v) for v in psh]
+    return cleaned
+
+
 def _clean_offgrid(values):
     rows = values["rows"]
     if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
@@ -28,6 +41,7 @@ def _clean_offgrid(values):
         "depth_of_discharge": _text(values["depth_of_discharge"]),
         "system_voltage_v": _text(values["system_voltage_v"]),
         "rows": [{f: _text(row[f]) for f in FIELDS} for row in rows],
+        **_clean_solar(values),
     }
 
 
@@ -43,8 +57,8 @@ def _clean_grid(values):
     if export not in ("", "yes", "no"):
         raise UserError("err.bad_project_file")
     cleaned["export_allowed"] = export
+    cleaned.update({f: _text(values.get(f, "")) for f in SOLAR_TEXT_FIELDS})
     return cleaned
-
 
 CLEANERS = {"offgrid": _clean_offgrid, "grid": _clean_grid}
 

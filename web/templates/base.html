@@ -18,6 +18,10 @@
       <a href="/lang/en?next={{ current_path }}">EN</a> |
       <a href="/lang/fr?next={{ current_path }}">FR</a>
     </span>
+        <span class="mode">{{ t("nav.mode") }} :
+      <a href="/mode/guided?next={{ current_path }}"{% if mode == "guided" %} class="current"{% endif %}>{{ t("nav.mode.guided") }}</a> |
+      <a href="/mode/engineering?next={{ current_path }}"{% if mode == "engineering" %} class="current"{% endif %}>{{ t("nav.mode.engineering") }}</a>
+    </span>
   </nav>
   {% block content %}{% endblock %}
   <p class="note">{{ t("disclaimer") }}</p>

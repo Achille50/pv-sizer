@@ -7,6 +7,8 @@
 <table>
   <tr><td>{{ t("results.daily_energy") }}</td>
       <td>{{ t("results.daily_energy_value", value=n(result.load.daily_wh)) }}</td></tr>
+  <tr><td>{{ t("results.design_basis") }}</td>
+      <td>{{ t("solar.worst", month=t("month." ~ months[solar.design_month]|lower), psh=n(solar.design_psh, 2)) }}</td></tr>
   <tr><td>{{ t("results.required_pv") }}</td><td>{{ n(result.pv.required_wp) }} Wp</td></tr>
   <tr><td>{{ t("results.pv_array") }}</td>
       <td>{{ t("results.array_value", total=result.array.total, series=result.array.series,
@@ -19,7 +21,7 @@
                 surge=n(result.inverter_required.surge_w)) }}</td></tr>
   <tr><td>{{ t("results.controller") }}</td><td>{{ n(result.controller_required_current_a, 1) }} A</td></tr>
 </table>
-
+{% include "_solar_box.html" %}
 <h3>{{ t("results.checks") }}</h3>
 <ul class="checks">
   {% for c in result.checks %}

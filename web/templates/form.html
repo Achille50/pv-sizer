@@ -7,6 +7,8 @@
   <label>{{ t("form.project_name") }}
     <input name="project_name" value="{{ values.project_name }}"></label>
 
+  {% include "_solar_fields.html" %}
+
   <h3>{{ t("form.appliances") }}</h3>
   <div class="table-wrap">
   <table>
@@ -27,8 +29,6 @@
   <p class="hint">{{ t("form.surge_hint") }}</p>
 
   <h3>{{ t("form.system") }}</h3>
-  <label>{{ t("form.psh") }}
-    <input name="peak_sun_hours" value="{{ values.peak_sun_hours }}" inputmode="decimal"></label>
   <label>{{ t("form.autonomy") }}
     <input name="autonomy_days" value="{{ values.autonomy_days }}" inputmode="decimal"></label>
   <label>{{ t("form.dod") }}
@@ -39,6 +39,7 @@
       <option value="{{ v }}" {% if values.system_voltage_v == v %}selected{% endif %}>{{ v }}</option>
       {% endfor %}
     </select></label>
+  <input type="hidden" name="peak_sun_hours" value="{{ values.peak_sun_hours }}">
   <button type="submit">{{ t("form.submit") }}</button>
   <button type="submit" class="secondary" formaction="/save/offgrid">{{ t("form.save") }}</button>
 </form>

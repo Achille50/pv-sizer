@@ -21,7 +21,7 @@
   <tr><td>{{ t("grid_results.exported") }}</td><td>{{ n(a.exported_kwh) }} kWh</td></tr>
   <tr><td>{{ t("grid_results.self_sufficiency") }}</td><td>{{ n(a.self_sufficiency * 100) }} %</td></tr>
 </table>
-
+{% include "_solar_box.html" %}
 <h3>{{ t("grid_results.monthly") }}</h3>
 <div class="table-wrap">
 <table>

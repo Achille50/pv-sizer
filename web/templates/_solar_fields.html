@@ -1,0 +1,45 @@
+<h3>{{ t("solar.section") }}</h3>
+<label>{{ t("solar.latitude") }}
+  <input name="latitude" value="{{ values.latitude }}" inputmode="decimal"></label>
+<label>{{ t("solar.longitude") }}
+  <input name="longitude" value="{{ values.longitude }}" inputmode="decimal"></label>
+<label>{{ t("solar.tilt") }}
+  <input name="tilt" value="{{ values.tilt }}" inputmode="decimal"></label>
+<label>{{ t("solar.orientation") }}
+  <input name="orientation" value="{{ values.orientation }}" inputmode="decimal"></label>
+<p class="hint">{{ t("solar.defaults_hint") }}</p>
+<button type="button" class="secondary"
+        hx-post="/solar/preview" hx-target="#solar-box">{{ t("solar.fetch") }}</button>
+<div id="solar-box"></div>
+
+{% if mode == "engineering" or values.manual_solar == "on" %}
+<fieldset class="manual-solar">
+  <legend>{{ t("solar.manual.title") }}</legend>
+  {% if mode != "engineering" %}<p class="notice">{{ t("solar.manual.guided_notice") }}</p>{% endif %}
+  <label><input type="checkbox" name="manual_solar" value="on"
+         {% if values.manual_solar == "on" %}checked{% endif %}> {{ t("solar.manual.use") }}</label>
+  <p class="hint">{{ t("solar.manual.hint") }}</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>{{ t("grid.col.month") }}</th><th>{{ t("grid.col.psh") }}</th></tr></thead>
+    <tbody>
+      {% for month in months %}
+      <tr>
+        <td>{{ t("month." ~ month|lower) }}</td>
+        <td><input name="psh" value="{{ values.psh[loop.index0] }}" inputmode="decimal"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <button type="button" class="secondary" onclick="fillColumn('psh')">{{ t("grid.copy_psh") }}</button>
+</fieldset>
+{% else %}
+  {% for v in values.psh %}<input type="hidden" name="psh" value="{{ v }}">{% endfor %}
+{% endif %}
+<script>
+function fillColumn(name) {
+  const inputs = document.getElementsByName(name);
+  for (let i = 1; i < inputs.length; i++) inputs[i].value = inputs[0].value;
+}
+</script>

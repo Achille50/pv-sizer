@@ -4,7 +4,7 @@ from engine.errors import UserError
 from solar.resource import manual_resource
 from solar.service import Provider
 from web.solar_input import (default_surface, parse_location, parse_manual_psh,
-                             resolve_solar, solar_warnings)
+                             resolve_solar, solar_warnings, solar_view)
 
 
 def resource(name="PVGIS", plane="tilted"):
@@ -152,3 +152,10 @@ def test_stale_data_is_flagged():
 
 def test_manual_data_is_flagged():
     assert solar_warnings(outcome_of(manual_resource([5.0] * 12), origin="manual")) == ["manual"]
+
+def test_solar_view_exposes_the_design_month():
+    psh = [5.0] * 12
+    psh[5] = 3.0
+    view = solar_view(outcome_of(manual_resource(psh), origin="manual"))
+    assert view["design_month"] == 5 and view["design_psh"] == 3.0
+    assert view["warnings"] == ["manual"]

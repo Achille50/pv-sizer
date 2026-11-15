@@ -1,0 +1,62 @@
+<div class="solar-box">
+{% if solar_error %}
+  <p class="error">{{ solar_error }}</p>
+{% elif solar %}
+  {% set r = solar.resource %}
+  <h3>{{ t("solar.title") }}</h3>
+  {% for w in solar.warnings %}
+  <p class="notice warn">
+    {% if w == "fallback" %}{{ t("solar.warning.fallback", provider=r.provider) }}
+    {% else %}{{ t("solar.warning." ~ w) }}{% endif %}
+  </p>
+  {% endfor %}
+  {% for a in solar.outcome.attempts %}{% if a.outcome == "failed" %}
+  <p class="hint">{{ t("solar.attempt_failed", provider=a.provider, reason=t(a.key, **a.params)) }}</p>
+  {% endif %}{% endfor %}
+  <table>
+    <tr><td>{{ t("solar.provider") }}</td>
+        <td>{% if r.source_kind == "manual" %}{{ t("solar.provider.user") }}{% else %}{{ r.provider }}{% endif %}</td></tr>
+    {% if r.database %}<tr><td>{{ t("solar.database") }}</td><td>{{ r.database }}</td></tr>{% endif %}
+    {% if r.latitude is not none %}
+    <tr><td>{{ t("solar.location") }}</td>
+        <td>{{ t("solar.location_value", lat=g(r.latitude), lon=g(r.longitude)) }}</td></tr>
+    {% endif %}
+    {% if r.elevation_m is not none %}
+    <tr><td>{{ t("solar.elevation") }}</td><td>{{ n(r.elevation_m) }} m</td></tr>
+    {% endif %}
+    {% if r.plane == "horizontal" %}
+    <tr><td>{{ t("solar.plane") }}</td><td>{{ t("solar.plane.horizontal") }}</td></tr>
+    {% elif r.plane == "tilted" %}
+    <tr><td>{{ t("solar.plane") }}</td>
+        <td>{{ t("solar.plane.tilted", tilt=n(r.surface_tilt_deg), orientation=n(r.surface_orientation_deg)) }}</td></tr>
+    {% endif %}
+    {% if r.period %}
+    <tr><td>{{ t("solar.period") }}</td>
+        <td>{{ t("solar.period_value", start=r.period.start_year, end=r.period.end_year) }}</td></tr>
+    {% endif %}
+    {% if r.retrieved_at %}
+    <tr><td>{{ t("solar.retrieved") }}</td><td>{{ r.retrieved_at[:10] }}</td></tr>
+    {% endif %}
+    <tr><td>{{ t("solar.status") }}</td><td>{{ t("solar.origin." ~ solar.outcome.origin) }}</td></tr>
+    {% if r.annual_irradiation_kwh_m2 %}
+    <tr><td>{{ t("solar.annual") }}</td>
+        <td>{{ t("solar.annual_value", value=n(r.annual_irradiation_kwh_m2)) }}</td></tr>
+    {% endif %}
+  </table>
+
+  <h4>{{ t("solar.monthly") }}</h4>
+  <div class="table-wrap">
+  <table>
+    <thead><tr>
+      {% for m in months %}<th class="{{ 'design' if loop.index0 == solar.design_month else '' }}">{{ t("month." ~ m|lower) }}</th>{% endfor %}
+    </tr></thead>
+    <tbody><tr>
+      {% for v in r.monthly_psh_h_per_day %}<td class="{{ 'design' if loop.index0 == solar.design_month else '' }}">{{ n(v, 2) }}</td>{% endfor %}
+    </tr></tbody>
+  </table>
+  </div>
+  <p>{{ t("solar.worst", month=t("month." ~ months[solar.design_month]|lower), psh=n(solar.design_psh, 2)) }}</p>
+  {% if r.license %}<p class="hint">{{ t("solar.license", license=r.license, provider=r.provider) }}</p>{% endif %}
+  <p class="hint">{{ t("solar.units_note") }}</p>
+{% endif %}
+</div>

@@ -99,3 +99,12 @@ def test_month_in_error_is_translated():
 def test_plain_value_error_gets_a_generic_message():
     assert "boom" in translate_error("fr", ValueError("boom"))
     assert "boom" in translate_error("en", ValueError("boom"))
+
+def test_solar_dynamic_keys_exist():
+    en = TRANSLATIONS["en"]
+    for origin in ("live", "cache", "stale_cache", "manual"):
+        assert f"solar.origin.{origin}" in en
+    for warning in ("manual", "fallback", "horizontal_plane", "stale"):
+        assert f"solar.warning.{warning}" in en
+    for mode in ("guided", "engineering"):
+        assert f"nav.mode.{mode}" in en

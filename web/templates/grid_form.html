@@ -7,18 +7,19 @@
   <label>{{ t("form.project_name") }}
     <input name="project_name" value="{{ values.project_name }}"></label>
 
+  {% include "_solar_fields.html" %}
+
   <h3>{{ t("grid.monthly_data") }}</h3>
   <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>{{ t("grid.col.month") }}</th><th>{{ t("grid.col.consumption") }}</th><th>{{ t("grid.col.psh") }}</th></tr>
+      <tr><th>{{ t("grid.col.month") }}</th><th>{{ t("grid.col.consumption") }}</th></tr>
     </thead>
     <tbody>
       {% for month in months %}
       <tr>
         <td>{{ t("month." ~ month|lower) }}</td>
         <td><input name="consumption" value="{{ values.consumption[loop.index0] }}" inputmode="decimal"></td>
-        <td><input name="psh" value="{{ values.psh[loop.index0] }}" inputmode="decimal"></td>
       </tr>
       {% endfor %}
     </tbody>
@@ -26,7 +27,6 @@
   </div>
   <p>
     <button type="button" class="secondary" onclick="fillColumn('consumption')">{{ t("grid.copy_consumption") }}</button>
-    <button type="button" class="secondary" onclick="fillColumn('psh')">{{ t("grid.copy_psh") }}</button>
   </p>
 
   <h3>{{ t("grid.assumptions") }}</h3>
@@ -42,10 +42,4 @@
   <button type="submit">{{ t("form.submit") }}</button>
   <button type="submit" class="secondary" formaction="/save/grid">{{ t("form.save") }}</button>
 </form>
-<script>
-function fillColumn(name) {
-  const inputs = document.getElementsByName(name);
-  for (let i = 1; i < inputs.length; i++) inputs[i].value = inputs[0].value;
-}
-</script>
 {% endblock %}

@@ -19,3 +19,10 @@ button.remove { padding: .3rem .6rem; background: #fff; color: #d13b3b; border: 
 .notice { background: #e8f5ec; border: 1px solid #2e9e4f; padding: .6rem; border-radius: 6px; }
 nav { margin-bottom: 1rem; }
 .lang { float: right; }
+.solar-box { margin: 1rem 0; }
+.notice.warn { background: #fff6e0; border-color: #e0a100; }
+th.design, td.design { background: #fff6e0; font-weight: 700; }
+fieldset.manual-solar { margin: 1rem 0; padding: .6rem; border: 1px solid #d5d9e0; border-radius: 6px; }
+input[type="checkbox"] { width: auto; }
+nav .mode { margin-left: 1rem; }
+nav .current { font-weight: 700; }

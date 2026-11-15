@@ -1,29 +1,39 @@
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from engine.errors import UserError
 from engine.gridtied import size_gridtied
 from engine.offgrid import size_offgrid
+from solar.cache import SolarCache
+from solar.resource import worst_month
+from solar.service import INTERACTIVE_PROVIDERS
 from web.forms import (
-    DEFAULT_VALUES, DEFAULT_GRID_VALUES, MONTHS, BLANK_ROW,
-    form_values, build_offgrid_inputs, grid_form_values, build_gridtied_inputs,
+    BLANK_ROW, FORM_DEFAULTS, GRID_FORM_DEFAULTS, MONTHS,
+    build_gridtied_inputs, build_offgrid_inputs, form_values, grid_form_values,
 )
 from web.i18n import (
     LANGUAGES, DEFAULT_LANGUAGE, translate, translate_error,
     translator, number_formatter, value_formatter,
 )
 from web.projects import dump_project, load_project, project_filename
-from engine.errors import UserError
+from web.solar_input import resolve_solar, solar_view
 
 BASE_DIR = Path(__file__).parent
 app = FastAPI()
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
-LANG_NEXT_PAGES = {"/", "/grid", "/open"}   # pages the language link may return to
+SOLAR_CACHE = SolarCache(BASE_DIR.parent / "data" / "cache" / "solar")
+SOLAR_PROVIDERS = INTERACTIVE_PROVIDERS   # tests replace these two
+
+MODES = ("guided", "engineering")
+DEFAULT_MODE = "guided"
+NEXT_PAGES = {"/", "/grid", "/open"}   # pages the language and mode links may return to
 
 
 def get_language(request):
@@ -31,33 +41,51 @@ def get_language(request):
     return lang if lang in LANGUAGES else DEFAULT_LANGUAGE
 
 
+def get_mode(request):
+    mode = request.cookies.get("mode", DEFAULT_MODE)
+    return mode if mode in MODES else DEFAULT_MODE
+
+
 def render(request, name, context=None, status_code=200):
-    """Render a template with the language tools available as t() and n()."""
+    """Render a template with the language tools available as t(), n() and g()."""
     lang = get_language(request)
     context = {
+        "months": MONTHS,
         **(context or {}),
         "t": translator(lang),
         "n": number_formatter(lang),
         "g": value_formatter(lang),
         "lang": lang,
+        "mode": get_mode(request),
         "current_path": request.url.path,
     }
     return templates.TemplateResponse(request, name, context, status_code=status_code)
+
+
+def _cookie_redirect(name, value, next_page):
+    target = next_page if next_page in NEXT_PAGES else "/"
+    response = RedirectResponse(target, status_code=303)
+    response.set_cookie(name, value, max_age=365 * 24 * 3600, samesite="lax")
+    return response
 
 
 @app.get("/lang/{code}")
 def set_language(code: str, next_page: str = Query("/", alias="next")):
     if code not in LANGUAGES:
         raise HTTPException(status_code=404)
-    target = next_page if next_page in LANG_NEXT_PAGES else "/"
-    response = RedirectResponse(target, status_code=303)
-    response.set_cookie("lang", code, max_age=365 * 24 * 3600, samesite="lax")
-    return response
+    return _cookie_redirect("lang", code, next_page)
+
+
+@app.get("/mode/{code}")
+def set_mode(code: str, next_page: str = Query("/", alias="next")):
+    if code not in MODES:
+        raise HTTPException(status_code=404)
+    return _cookie_redirect("mode", code, next_page)
 
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return render(request, "form.html", {"values": DEFAULT_VALUES, "error": None})
+    return render(request, "form.html", {"values": FORM_DEFAULTS, "error": None})
 
 
 @app.get("/offgrid/row", response_class=HTMLResponse)
@@ -65,21 +93,42 @@ def new_row(request: Request):
     return render(request, "_row.html", {"row": BLANK_ROW})
 
 
+@app.post("/solar/preview", response_class=HTMLResponse)
+async def solar_preview(request: Request):
+    """Show the solar data for a location without sizing anything (always HTTP 200)."""
+    form = await request.form()
+    values = {name: form.get(name, "")
+              for name in ("latitude", "longitude", "tilt", "orientation")}
+    try:
+        outcome = await run_in_threadpool(
+            resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
+    except ValueError as exc:
+        error = translate_error(get_language(request), exc)
+        return render(request, "_solar_box.html", {"solar": None, "solar_error": error})
+    return render(request, "_solar_box.html",
+                  {"solar": solar_view(outcome), "solar_error": None})
+
+
 @app.post("/offgrid", response_class=HTMLResponse)
 async def offgrid(request: Request):
     form = await request.form()
     values = form_values(form)
     try:
-        result = size_offgrid(build_offgrid_inputs(values))
+        outcome = await run_in_threadpool(
+            resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
+        design_psh = worst_month(outcome["resource"])[1]
+        result = size_offgrid(build_offgrid_inputs(values, peak_sun_hours=design_psh))
     except ValueError as exc:
-        return render(request, "form.html", {"values": values, "error": translate_error(get_language(request), exc)}, 400)
-    return render(request, "results.html", {"result": result})
+        error = translate_error(get_language(request), exc)
+        return render(request, "form.html", {"values": values, "error": error}, 400)
+    return render(request, "results.html",
+                  {"result": result, "solar": solar_view(outcome)})
 
 
 @app.get("/grid", response_class=HTMLResponse)
 def grid_home(request: Request):
     return render(request, "grid_form.html",
-                  {"values": DEFAULT_GRID_VALUES, "months": MONTHS, "error": None})
+                  {"values": GRID_FORM_DEFAULTS, "months": MONTHS, "error": None})
 
 
 @app.post("/grid", response_class=HTMLResponse)
@@ -87,11 +136,16 @@ async def grid(request: Request):
     form = await request.form()
     values = grid_form_values(form)
     try:
-        result = size_gridtied(build_gridtied_inputs(values))
+        outcome = await run_in_threadpool(
+            resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
+        monthly_psh = outcome["resource"]["monthly_psh_h_per_day"]
+        result = size_gridtied(build_gridtied_inputs(values, monthly_psh=monthly_psh))
     except ValueError as exc:
+        error = translate_error(get_language(request), exc)
         return render(request, "grid_form.html",
-                      {"values": values, "months": MONTHS, "error": translate_error(get_language(request), exc)}, 400)
-    return render(request, "grid_results.html", {"result": result, "months": MONTHS})
+                      {"values": values, "months": MONTHS, "error": error}, 400)
+    return render(request, "grid_results.html",
+                  {"result": result, "months": MONTHS, "solar": solar_view(outcome)})
 
 
 @app.post("/save/{kind}")
@@ -125,7 +179,8 @@ async def open_project(request: Request):
             raise UserError("err.choose_file")
         project = load_project(await upload.read())
     except ValueError as exc:
-        return render(request, "open.html", {"error": translate_error(get_language(request), exc)}, 400)
+        error = translate_error(get_language(request), exc)
+        return render(request, "open.html", {"error": error}, 400)
     notice = translate(get_language(request), "project.loaded")
     if project["type"] == "offgrid":
         return render(request, "form.html",

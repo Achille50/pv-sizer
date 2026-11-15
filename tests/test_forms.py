@@ -5,7 +5,7 @@ from web.forms import DEFAULT_VALUES, build_offgrid_inputs
 from starlette.datastructures import FormData
 from web.forms import BLANK_ROW, form_values
 from engine.gridtied import size_gridtied
-from web.forms import DEFAULT_GRID_VALUES, grid_form_values, build_gridtied_inputs
+from web.forms import DEFAULT_GRID_VALUES, FORM_DEFAULTS, GRID_FORM_DEFAULTS, grid_form_values, build_gridtied_inputs
 
 
 def grid_values(**changes):
@@ -101,3 +101,26 @@ def test_untouched_added_row_is_ignored():
     values = copy.deepcopy(DEFAULT_VALUES)
     values["rows"].append(dict(BLANK_ROW))
     assert len(build_offgrid_inputs(values)["appliances"]) == 3
+
+def test_form_defaults_ask_for_a_location_not_sun_hours():
+    assert FORM_DEFAULTS["peak_sun_hours"] == "" and FORM_DEFAULTS["latitude"] == ""
+    assert GRID_FORM_DEFAULTS["psh"] == [""] * 12
+
+
+def test_form_values_reads_the_solar_fields():
+    form = FormData([("latitude", "6.37"), ("longitude", "2.43"),
+                     ("manual_solar", "on"), ("psh", "4.5"), ("row_name", "Fan")])
+    values = form_values(form)
+    assert (values["latitude"], values["manual_solar"]) == ("6.37", "on")
+    assert len(values["psh"]) == 12 and values["psh"][0] == "4.5"
+
+
+def test_offgrid_inputs_can_take_the_design_sun_hours():
+    values = copy.deepcopy(DEFAULT_VALUES)
+    values["peak_sun_hours"] = ""
+    assert build_offgrid_inputs(values, peak_sun_hours=4.3)["peak_sun_hours"] == 4.3
+
+
+def test_grid_inputs_can_take_monthly_sun_hours():
+    values = grid_values(psh=[""] * 12)
+    assert build_gridtied_inputs(values, monthly_psh=[4.0] * 12)["monthly_psh"] == [4.0] * 12

@@ -69,3 +69,17 @@ def test_filename_is_made_safe():
     assert project_filename("Village clinic!") == "Village-clinic"
     assert project_filename("") == "pv-project"
     assert "/" not in project_filename("../../etc")
+
+def test_solar_fields_round_trip():
+    values = {**DEFAULT_VALUES, "latitude": "6.37", "longitude": "2.43",
+              "manual_solar": "on", "psh": ["4.5"] * 12}
+    project = load_project(dump_project("offgrid", values).encode("utf-8"))
+    assert project["values"] == values
+
+
+def test_old_project_files_without_solar_fields_still_load():
+    new_keys = ("latitude", "longitude", "tilt", "orientation", "manual_solar", "psh")
+    old = {k: v for k, v in DEFAULT_VALUES.items() if k not in new_keys}
+    project = load_project(make("offgrid", old))
+    assert project["values"]["latitude"] == ""
+    assert project["values"]["psh"] == [""] * 12

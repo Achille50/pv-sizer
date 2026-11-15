@@ -1,5 +1,5 @@
 from engine.errors import UserError
-from solar.resource import manual_resource
+from solar.resource import manual_resource, worst_month
 from solar.service import INTERACTIVE_PROVIDERS, get_solar_resource
 from web.forms import MONTHS, parse_number
 
@@ -93,3 +93,15 @@ def solar_warnings(outcome):
     if outcome["origin"] == "stale_cache":
         warnings.append("stale")
     return warnings
+
+def solar_view(outcome):
+    """Everything the templates need to show the data source box."""
+    resource = outcome["resource"]
+    index, psh = worst_month(resource)
+    return {
+        "outcome": outcome,
+        "resource": resource,
+        "warnings": solar_warnings(outcome),
+        "design_month": index,
+        "design_psh": psh,
+    }

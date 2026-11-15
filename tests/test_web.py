@@ -1,5 +1,12 @@
 from fastapi.testclient import TestClient
 from web.main import app
+import json
+from pathlib import Path
+from engine.errors import UserError
+from solar.nasa_power import parse_climatology
+from solar.resource import parse_pvgis_performance 
+from solar.service import Provider
+
 
 client = TestClient(app)
 
@@ -176,3 +183,104 @@ def test_french_grid_sun_hours_error():
     r = french.post("/grid", data=data)
     assert r.status_code == 400
     assert "doivent être supérieures à 0" in r.text
+
+FIXTURES = Path(__file__).parent / "fixtures"
+LOCATION = {**{k: v for k, v in VALID.items() if k != "peak_sun_hours"},
+            "latitude": "6.37", "longitude": "2.43"}
+
+
+def synthetic_pvgis():
+    data = json.loads((FIXTURES / "synthetic_pvgis_v6_response.json").read_text(encoding="utf-8"))
+    return parse_pvgis_performance(
+        data, latitude=6.37, longitude=2.43, tilt=10, orientation=180,
+        database="SARAH-3", retrieved_at="2026-11-05T12:00:00+00:00")
+
+
+def synthetic_nasa():
+    data = json.loads(
+        (FIXTURES / "synthetic_nasa_power_climatology.json").read_text(encoding="utf-8"))
+    return parse_climatology(data, latitude=6.37, longitude=2.43,
+                             retrieved_at="2026-11-05T12:00:00+00:00")
+
+
+def fake_provider(name, result, uses_tilt=True):
+    def fetch(latitude, longitude, tilt, orientation):
+        if isinstance(result, Exception):
+            raise result
+        return result
+    return Provider(name, fetch, uses_tilt)
+
+
+def use_providers(monkeypatch, *providers):
+    monkeypatch.setattr("web.main.SOLAR_PROVIDERS", providers)
+    monkeypatch.setattr("web.main.SOLAR_CACHE", None)
+
+
+def down(name):
+    return UserError("err.solar_unreachable", provider=name, detail="timed out")
+
+
+def test_location_fetches_solar_data_and_shows_the_source(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 200
+    assert "1316" in r.text and "PVGIS" in r.text and "SARAH-3" in r.text
+    assert "2021" in r.text                      # the data period
+
+
+def test_fallback_provider_is_named_with_warnings(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", down("PVGIS")),
+                  fake_provider("NASA POWER", synthetic_nasa(), False))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 200
+    assert "NASA POWER" in r.text and "was used instead" in r.text
+    assert "horizontal plane" in r.text.lower() and "CC BY 4.0" in r.text
+
+
+def test_all_providers_failing_shows_a_clear_error_and_keeps_the_form(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", down("PVGIS")),
+                  fake_provider("NASA POWER", down("NASA POWER"), False))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 400
+    assert "No solar data could be retrieved" in r.text
+    assert "Fridge" in r.text
+
+
+def test_preview_shows_the_data_source_without_sizing(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/solar/preview", data={"latitude": "6.37", "longitude": "2.43"})
+    assert r.status_code == 200
+    assert "SARAH-3" in r.text and "1316" not in r.text
+
+
+def test_preview_without_a_location_explains_what_is_missing(monkeypatch):
+    use_providers(monkeypatch)
+    r = TestClient(app).post("/solar/preview", data={})
+    assert r.status_code == 200 and "latitude and longitude" in r.text
+
+
+def test_guided_mode_hides_the_manual_override_and_engineering_shows_it():
+    assert "Manual solar data" not in TestClient(app).get("/").text
+    engineering = TestClient(app)
+    engineering.get("/mode/engineering", follow_redirects=True)
+    assert "Manual solar data" in engineering.get("/").text
+
+
+def test_manual_override_is_labelled_in_the_results():
+    r = TestClient(app).post("/offgrid", data={**VALID, "manual_solar": "on", "psh": ["4.5"] * 12})
+    assert r.status_code == 200
+    assert "Manual data" in r.text and "User-provided" in r.text
+
+
+def test_french_solar_box(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/offgrid", data=LOCATION)
+    assert "Ressource solaire" in r.text and "Fournisseur de données" in r.text
+
+
+def test_mode_switch_rejects_unknown_modes_and_unsafe_targets():
+    assert TestClient(app).get("/mode/expert", follow_redirects=False).status_code == 404
+    r = TestClient(app).get("/mode/guided?next=https://other.example", follow_redirects=False)
+    assert r.headers["location"] == "/"
