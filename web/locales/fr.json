@@ -14,7 +14,7 @@
   "form.col.surge": "Facteur de démarrage",
   "form.add_appliance": "+ Ajouter un appareil",
   "form.remove_appliance": "Supprimer l'appareil",
-  "form.surge_hint": "Facteur de démarrage : puissance au démarrage / puissance nominale (1 pour la plupart des charges, 3 à 6 pour les moteurs).",
+  "form.surge_hint": "Puissance de démarrage : puissance au démarrage / puissance nominale (1 pour la plupart des charges, 3 à 6 pour les moteurs).",
   "form.system": "Système",
   "form.psh": "Heures de plein soleil, mois le plus défavorable (h/jour)",
   "form.autonomy": "Autonomie (jours)",

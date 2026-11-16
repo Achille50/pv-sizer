@@ -1,0 +1,22 @@
+{
+  "err.equip_item_invalid": "L'entrée d'équipement n'est pas valide",
+  "err.equip_category": "Catégorie d'équipement inconnue",
+  "err.equip_status": "Le statut des données doit être vérifié, illustratif ou saisi par l'utilisateur",
+  "err.equip_verified_needs_datasheet": "Des données vérifiées exigent une référence de fiche technique",
+  "err.equip_illustrative_branded": "Des données illustratives ne doivent pas nommer de fabricant ni de modèle",
+  "err.equip_field_missing": "La caractéristique {field} est manquante",
+  "err.equip_field_not_number": "La caractéristique {field} doit être un nombre",
+  "err.equip_field_range": "La caractéristique {field} doit être comprise entre {low} et {high}",
+  "err.equip_field_unknown": "Caractéristique inconnue : {field}",
+  "err.equip_text_invalid": "{field} doit être un texte de 200 caractères au plus",
+  "err.equip_vmp_voc": "Vmp doit être inférieure à Voc",
+  "err.equip_imp_isc": "Imp doit être inférieure à Isc",
+  "err.equip_power_mismatch": "La puissance nominale ({wp:.0f} W) ne correspond pas à Vmp x Imp ({product:.0f} W) à 5 % près",
+  "err.equip_chemistry": "La technologie de batterie doit être l'une des suivantes : {allowed}",
+  "err.equip_battery_voltage": "La tension nominale de la batterie doit être l'une des valeurs suivantes : {allowed} V",
+  "err.equip_mppt_window": "La tension MPPT minimale doit être inférieure à la tension d'entrée maximale",
+  "err.equip_voltage_list": "Les tensions de batterie prises en charge doivent être choisies parmi {allowed} V",
+  "err.equip_power_table": "La puissance PV maximale doit être indiquée pour chaque tension de batterie prise en charge",
+  "err.equip_surge_below_continuous": "La puissance de pointe ne doit pas être inférieure à la puissance continue",
+  "err.equip_dc_voltage": "La tension continue de l'onduleur doit être l'une des valeurs suivantes : {allowed} V"
+}

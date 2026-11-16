@@ -53,7 +53,7 @@ def test_dynamic_keys_exist():
 
 def test_error_keys_used_in_code_exist():
     used = set()
-    for folder in ("engine", "web",'solar'):
+    for folder in ("engine", "web", "solar", "catalog"):
         for path in (ROOT / folder).glob("*.py"):
             if path.name == "messages.py":
                 continue

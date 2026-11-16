@@ -78,3 +78,26 @@ MESSAGES.update({
     "err.tilt_nan": "Tilt must be a number",
     "err.orientation_nan": "Orientation must be a number",
 })
+
+MESSAGES.update({
+    "err.equip_item_invalid": "The equipment entry is not valid",
+    "err.equip_category": "Unknown equipment category",
+    "err.equip_status": "Data status must be verified, illustrative or user-entered",
+    "err.equip_verified_needs_datasheet": "Verified data requires a datasheet reference",
+    "err.equip_illustrative_branded": "Illustrative data must not name a manufacturer or model",
+    "err.equip_field_missing": "Specification {field} is missing",
+    "err.equip_field_not_number": "Specification {field} must be a number",
+    "err.equip_field_range": "Specification {field} must be between {low} and {high}",
+    "err.equip_field_unknown": "Unknown specification {field}",
+    "err.equip_text_invalid": "{field} must be text of at most 200 characters",
+    "err.equip_vmp_voc": "Vmp must be lower than Voc",
+    "err.equip_imp_isc": "Imp must be lower than Isc",
+    "err.equip_power_mismatch": "Rated power ({wp:.0f} W) does not match Vmp x Imp ({product:.0f} W) within 5 %",
+    "err.equip_chemistry": "Battery chemistry must be one of {allowed}",
+    "err.equip_battery_voltage": "Battery nominal voltage must be one of {allowed} V",
+    "err.equip_mppt_window": "The minimum MPPT voltage must be lower than the maximum input voltage",
+    "err.equip_voltage_list": "Supported battery voltages must be chosen among {allowed} V",
+    "err.equip_power_table": "Maximum PV power must be given for each supported battery voltage",
+    "err.equip_surge_below_continuous": "Surge power must not be lower than continuous power",
+    "err.equip_dc_voltage": "Inverter DC voltage must be one of {allowed} V",
+})
