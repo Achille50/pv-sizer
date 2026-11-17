@@ -101,3 +101,6 @@ MESSAGES.update({
     "err.equip_surge_below_continuous": "Surge power must not be lower than continuous power",
     "err.equip_dc_voltage": "Inverter DC voltage must be one of {allowed} V",
 })
+MESSAGES.update({
+    "err.string_layout_impossible": "No valid string length: this module and controller are incompatible",
+})

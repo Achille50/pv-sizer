@@ -1,5 +1,5 @@
 import math
-
+from engine.errors import UserError
 
 def voc_at_temperature(voc_stc_v, temp_coeff_per_c, cell_temp_c):
     """Module Voc at a given cell temperature, in V.
@@ -46,9 +46,7 @@ def array_configuration(modules_needed, module, controller, t_min_c=10, t_hot_c=
         raise ValueError("Modules needed must be >= 1")
     lim = series_limits(module, controller, t_min_c, t_hot_c)
     if lim["max_series"] < lim["min_series"]:
-        raise ValueError(
-            "No valid string length: this module and controller are incompatible"
-        )
+        raise UserError("err.string_layout_impossible")
     best = None
     for series in range(lim["min_series"], lim["max_series"] + 1):
         parallel = math.ceil(round(modules_needed / series, 6))
