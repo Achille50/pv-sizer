@@ -1,0 +1,27 @@
+<h3>{{ t("equip.section") }}</h3>
+{% if mode == "engineering" %}
+<label>{{ t("equip.mode") }}
+  <select name="equipment_mode"
+          onchange="document.getElementById('manual-equipment').hidden = (this.value !== 'manual');">
+    <option value="auto" {% if values.equipment_mode != "manual" %}selected{% endif %}>{{ t("equip.mode.auto") }}</option>
+    <option value="manual" {% if values.equipment_mode == "manual" %}selected{% endif %}>{{ t("equip.mode.manual") }}</option>
+  </select></label>
+<p class="hint">{{ t("equip.mode.hint") }}</p>
+<fieldset id="manual-equipment" {% if values.equipment_mode != "manual" %}hidden{% endif %}>
+  {% for category, field in equipment_slots %}
+  <label>{{ t("equip.category." ~ category) }}
+    <select name="{{ field }}">
+      <option value="">{{ t("equip.select.none") }}</option>
+      {% for item in catalog.list(category) %}
+      <option value="{{ item.id }}" {% if values[field] == item.id %}selected{% endif %}>{{ item.name }} ({{ t("equip.status." ~ item.data_status) }})</option>
+      {% endfor %}
+    </select></label>
+  {% endfor %}
+</fieldset>
+{% else %}
+  {% if values.equipment_mode == "manual" %}<p class="notice">{{ t("equip.manual_notice") }}</p>{% endif %}
+  <input type="hidden" name="equipment_mode" value="{{ values.equipment_mode }}">
+  {% for category, field in equipment_slots %}
+  <input type="hidden" name="{{ field }}" value="{{ values[field] }}">
+  {% endfor %}
+{% endif %}

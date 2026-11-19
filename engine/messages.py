@@ -104,3 +104,9 @@ MESSAGES.update({
 MESSAGES.update({
     "err.string_layout_impossible": "No valid string length: this module and controller are incompatible",
 })
+MESSAGES.update({
+    "err.equip_not_selected": "Select a {category} from the catalog",
+    "err.equip_unknown": "The selected equipment is not in the catalog",
+    "err.equip_battery_voltage_mismatch": "A {cell} V battery does not fit a {voltage} V system",
+    "err.no_recommendation": "No combination in the catalog fits this project ({reasons}). Review the loads and the system voltage, or choose equipment in Engineering Mode.",
+})

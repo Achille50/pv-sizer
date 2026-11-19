@@ -139,3 +139,4 @@ def test_grid_requirements_are_validated():
     with pytest.raises(UserError) as info:
         recommend_gridtied({**GRID_REQ, "monthly_psh": [5.0] * 11 + [13]}, load_catalog())
     assert info.value.key == "err.psh_month_range"
+

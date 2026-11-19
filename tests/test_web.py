@@ -24,6 +24,57 @@ GRID_VALID = {
     "consumption": ["300"] * 12, "psh": ["5"] * 12,
     "self_consumption": "50", "export_allowed": "yes",
 }
+
+MANUAL_FORM = {"equipment_mode": "manual", "eq_module": "mod-100",
+               "eq_battery": "bat-lead-12-100", "eq_controller": "mppt-100-30",
+               "eq_inverter": "inv-off-1500-24"}
+
+
+def test_automatic_equipment_is_shown_with_status_badges(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 200
+    assert "Selected equipment" in r.text and "Illustrative sample data" in r.text
+    assert "400 Wp" in r.text and "Other combinations that pass the checks" in r.text
+
+
+def test_manual_selection_controls_are_for_engineering_mode_only():
+    assert "Choose from the catalog" not in TestClient(app).get("/").text
+    engineering = TestClient(app)
+    engineering.get("/mode/engineering", follow_redirects=True)
+    assert "Choose from the catalog" in engineering.get("/").text
+
+
+def test_manual_equipment_in_engineering_mode(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    engineering = TestClient(app)
+    engineering.get("/mode/engineering", follow_redirects=True)
+    r = engineering.post("/offgrid", data={**LOCATION, **MANUAL_FORM})
+    assert r.status_code == 200
+    assert "Equipment chosen by the user" in r.text
+    assert "Other combinations that pass the checks" not in r.text
+
+
+def test_manual_mode_without_choices_shows_a_clear_error(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data={**LOCATION, "equipment_mode": "manual"})
+    assert r.status_code == 400
+    assert "Select a PV module from the catalog" in r.text
+
+
+def test_french_equipment_panel(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/offgrid", data=LOCATION)
+    assert "Équipement retenu" in r.text and "Données illustratives (exemple)" in r.text
+
+
+def test_grid_results_show_the_equipment_too(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/grid", data={**GRID_VALID, "latitude": "6.37", "longitude": "2.43"})
+    assert r.status_code == 200
+    assert "Selected equipment" in r.text and "100 Wp" in r.text
 def test_home_page_loads():
     r = client.get("/")
     assert r.status_code == 200
@@ -82,8 +133,8 @@ def test_grid_page_loads():
 def test_grid_submission_shows_results():
     r = client.post("/grid", data=GRID_VALID)
     assert r.status_code == 200
-    assert "4088" in r.text
-    assert "2800" in r.text
+    assert "3650" in r.text    # 2500 Wp (25 x 100 Wp, the best catalog match) x 1460 kWh/kWp
+    assert "2500" in r.text
 
 
 def test_grid_export_choice_required_shows_error():

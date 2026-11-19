@@ -31,14 +31,20 @@
   <h3>{{ t("form.system") }}</h3>
   <label>{{ t("form.autonomy") }}
     <input name="autonomy_days" value="{{ values.autonomy_days }}" inputmode="decimal"></label>
-  <label>{{ t("form.dod") }}
+  <label>{{ t("form.dod_auto") }}
     <input name="depth_of_discharge" value="{{ values.depth_of_discharge }}" inputmode="decimal"></label>
   <label>{{ t("form.voltage") }}
     <select name="system_voltage_v">
+      <option value="" {% if not values.system_voltage_v %}selected{% endif %}>{{ t("form.voltage.auto") }}</option>
       {% for v in ["12", "24", "48"] %}
       <option value="{{ v }}" {% if values.system_voltage_v == v %}selected{% endif %}>{{ v }}</option>
       {% endfor %}
     </select></label>
+
+  {% set equipment_slots = [("pv_module", "eq_module"), ("battery", "eq_battery"),
+                            ("charge_controller", "eq_controller"), ("inverter_offgrid", "eq_inverter")] %}
+  {% include "_equipment_fields.html" %}
+
   <input type="hidden" name="peak_sun_hours" value="{{ values.peak_sun_hours }}">
   <button type="submit">{{ t("form.submit") }}</button>
   <button type="submit" class="secondary" formaction="/save/offgrid">{{ t("form.save") }}</button>

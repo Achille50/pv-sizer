@@ -11,6 +11,7 @@ from web.defaults import (
 MONTHS = MONTH_NAMES
 FIELDS = ("name", "watts", "hours", "quantity", "surge")
 SOLAR_FIELDS = ("latitude", "longitude", "tilt", "orientation", "manual_solar")
+EQUIPMENT_FIELDS = ("equipment_mode", "eq_module", "eq_battery", "eq_controller", "eq_inverter")
 
 # What a freshly added row looks like (quantity and surge pre-filled).
 BLANK_ROW = {"name": "", "watts": "", "hours": "", "quantity": "1", "surge": "1"}
@@ -23,6 +24,11 @@ DEFAULT_VALUES = {
     "system_voltage_v": "24",
     "latitude": "", "longitude": "", "tilt": "", "orientation": "",
     "manual_solar": "", "psh": [""] * 12,
+    "equipment_mode": "",
+    "eq_module": "", 
+    "eq_battery": "", 
+    "eq_controller": "", 
+    "eq_inverter": "",
     "rows": [
         {"name": "Fan", "watts": "60", "hours": "5", "quantity": "1", "surge": "1"},
         {"name": "LED lamp", "watts": "9", "hours": "6", "quantity": "4", "surge": "1"},
@@ -31,7 +37,7 @@ DEFAULT_VALUES = {
 }
 
 # What the browser form starts with: a location to fill in, no sun hours to type.
-FORM_DEFAULTS = {**copy.deepcopy(DEFAULT_VALUES), "peak_sun_hours": ""}
+FORM_DEFAULTS = {**copy.deepcopy(DEFAULT_VALUES), "peak_sun_hours": "", "depth_of_discharge": "", "system_voltage_v": ""}
 
 
 def form_values(form):
@@ -53,6 +59,7 @@ def form_values(form):
         "depth_of_discharge": form.get("depth_of_discharge", ""),
         "system_voltage_v": form.get("system_voltage_v", ""),
         **{f: form.get(f, "") for f in SOLAR_FIELDS},
+        **{f: form.get(f, "") for f in EQUIPMENT_FIELDS},
         "psh": _month_list(form, "psh"),
         "rows": rows or [dict(BLANK_ROW)],   # always show at least one row
     }
@@ -69,12 +76,7 @@ def _num(text, key, **params):
 parse_number = _num   # public name for other modules
 
 
-def build_offgrid_inputs(values, peak_sun_hours=None):
-    """Turn raw form strings into the dict that size_offgrid() expects.
-
-    peak_sun_hours: the design value from the solar resource. When omitted,
-    it is read from the form's legacy field.
-    """
+def _parse_appliances(values):
     appliances = []
     for n, row in enumerate(values["rows"], start=1):
         # Quantity and surge are pre-filled in new rows, so only these
@@ -93,20 +95,43 @@ def build_offgrid_inputs(values, peak_sun_hours=None):
         })
     if not appliances:
         raise UserError("err.no_appliances")
+    return appliances
 
-    system_voltage = int(_num(values["system_voltage_v"], "err.voltage_nan"))
-    if peak_sun_hours is None:
-        peak_sun_hours = _num(values["peak_sun_hours"], "err.psh_nan")
+
+def build_offgrid_requirements(values, peak_sun_hours):
+    """What the project needs, without any equipment.
+
+    depth_of_discharge and system_voltage_v are None when left blank (automatic).
+    """
+    dod_text = str(values.get("depth_of_discharge") or "").strip()
+    voltage_text = str(values.get("system_voltage_v") or "").strip()
     return {
-        "appliances": appliances,
+        "appliances": _parse_appliances(values),
         "peak_sun_hours": peak_sun_hours,
         "autonomy_days": _num(values["autonomy_days"], "err.autonomy_nan"),
-        "depth_of_discharge": _num(values["depth_of_discharge"], "err.dod_nan") / 100,
-        "system_voltage_v": system_voltage,
+        "depth_of_discharge": _num(dod_text, "err.dod_nan") / 100 if dod_text else None,
+        "system_voltage_v": int(_num(voltage_text, "err.voltage_nan")) if voltage_text else None,
+    }
+
+
+def build_offgrid_inputs(values, peak_sun_hours=None):
+    """Requirements plus the illustrative stand-in equipment.
+
+    Kept for the reference examples in the tests; the pages use catalog equipment.
+    """
+    if peak_sun_hours is None:
+        peak_sun_hours = _num(values["peak_sun_hours"], "err.psh_nan")
+    requirements = build_offgrid_requirements(values, peak_sun_hours)
+    voltage = requirements["system_voltage_v"] or 24
+    dod = 0.5 if requirements["depth_of_discharge"] is None else requirements["depth_of_discharge"]
+    return {
+        **requirements,
+        "depth_of_discharge": dod,
+        "system_voltage_v": voltage,
         "module": copy.deepcopy(ILLUSTRATIVE_MODULE),
         "battery": copy.deepcopy(ILLUSTRATIVE_BATTERY),
         "controller": copy.deepcopy(ILLUSTRATIVE_CONTROLLER),
-        "inverter": {**ILLUSTRATIVE_INVERTER, "dc_voltage_v": system_voltage},
+        "inverter": {**ILLUSTRATIVE_INVERTER, "dc_voltage_v": voltage},
     }
 
 
@@ -117,6 +142,11 @@ DEFAULT_GRID_VALUES = {
     "latitude": "", "longitude": "", "tilt": "", "orientation": "", "manual_solar": "",
     "self_consumption": "50",   # percent
     "export_allowed": "",       # the user must choose
+    "equipment_mode": "", 
+    "eq_module": "", 
+    "eq_battery": "", 
+    "eq_controller": "", 
+    "eq_inverter": "",
 }
 
 GRID_FORM_DEFAULTS = {**copy.deepcopy(DEFAULT_GRID_VALUES), "psh": [""] * 12}
@@ -136,15 +166,12 @@ def grid_form_values(form):
         **{f: form.get(f, "") for f in SOLAR_FIELDS},
         "self_consumption": form.get("self_consumption", ""),
         "export_allowed": form.get("export_allowed", ""),
+        **{f: form.get(f, "") for f in EQUIPMENT_FIELDS},
     }
 
 
-def build_gridtied_inputs(values, monthly_psh=None):
-    """Turn raw form strings into the dict that size_gridtied() expects.
-
-    monthly_psh: the 12 monthly values from the solar resource. When omitted,
-    they are read from the form's monthly fields.
-    """
+def build_gridtied_requirements(values, monthly_psh=None):
+    """What a grid-connected project needs, without any equipment."""
     if values["export_allowed"] not in ("yes", "no"):
         raise UserError("err.export_required")
     consumption = [_num(v, "err.consumption_nan", month=MONTHS[i])
@@ -158,8 +185,16 @@ def build_gridtied_inputs(values, monthly_psh=None):
     return {
         "monthly_consumption_kwh": consumption,
         "monthly_psh": monthly_psh,
-        "module": copy.deepcopy(ILLUSTRATIVE_GRID_MODULE),
-        "inverter": copy.deepcopy(ILLUSTRATIVE_GRID_INVERTER),
         "self_consumption_fraction": percent / 100,
         "export_allowed": values["export_allowed"] == "yes",
     }
+
+
+def build_gridtied_inputs(values, monthly_psh=None):
+    """Requirements plus the illustrative stand-in equipment (used by the tests)."""
+    return {
+        **build_gridtied_requirements(values, monthly_psh),
+        "module": copy.deepcopy(ILLUSTRATIVE_GRID_MODULE),
+        "inverter": copy.deepcopy(ILLUSTRATIVE_GRID_INVERTER),
+    }
+

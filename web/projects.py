@@ -1,7 +1,7 @@
 import json
 import re
 
-from web.forms import FIELDS
+from web.forms import EQUIPMENT_FIELDS, FIELDS
 from engine.errors import UserError
 
 FORMAT = "pv-sizer-project"
@@ -29,6 +29,11 @@ def _clean_solar(values):
     cleaned["psh"] = [_text(v) for v in psh]
     return cleaned
 
+def _clean_equipment(values):
+    cleaned = {f: _text(values.get(f, "")) for f in EQUIPMENT_FIELDS}
+    if cleaned["equipment_mode"] not in ("", "auto", "manual"):
+        raise UserError("err.bad_project_file")
+    return cleaned
 
 def _clean_offgrid(values):
     rows = values["rows"]
@@ -42,6 +47,7 @@ def _clean_offgrid(values):
         "system_voltage_v": _text(values["system_voltage_v"]),
         "rows": [{f: _text(row[f]) for f in FIELDS} for row in rows],
         **_clean_solar(values),
+        **_clean_equipment(values),
     }
 
 
@@ -58,6 +64,7 @@ def _clean_grid(values):
         raise UserError("err.bad_project_file")
     cleaned["export_allowed"] = export
     cleaned.update({f: _text(values.get(f, "")) for f in SOLAR_TEXT_FIELDS})
+    cleaned.update(_clean_equipment(values))
     return cleaned
 
 CLEANERS = {"offgrid": _clean_offgrid, "grid": _clean_grid}

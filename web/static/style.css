@@ -27,3 +27,8 @@ input[type="checkbox"] { width: auto; }
 nav .mode { margin-left: 1rem; }
 nav .current { font-weight: 700; }
 .manual-toggle { font-weight: 600; }
+.equipment-panel { margin: 1rem 0; }
+.badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.badge.verified { background: #e1f3e8; color: #1c6b3a; }
+.badge.illustrative { background: #fff1d6; color: #8a5a00; }
+.badge.user_entered { background: #e3ecfb; color: #1d4f9c; }

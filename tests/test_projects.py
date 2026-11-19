@@ -4,7 +4,7 @@ import pytest
 from web.forms import DEFAULT_VALUES, DEFAULT_GRID_VALUES, BLANK_ROW
 from web.projects import (dump_project, load_project, project_filename,
                           FORMAT, VERSION, MAX_BYTES, MAX_ROWS)
-
+from engine.errors import UserError
 
 def make(kind, values):
     return json.dumps({"format": FORMAT, "version": VERSION,
@@ -83,3 +83,15 @@ def test_old_project_files_without_solar_fields_still_load():
     project = load_project(make("offgrid", old))
     assert project["values"]["latitude"] == ""
     assert project["values"]["psh"] == [""] * 12
+
+def test_equipment_fields_round_trip():
+    values = {**DEFAULT_VALUES, "equipment_mode": "manual", "eq_module": "mod-100",
+              "eq_battery": "bat-lead-12-100", "eq_controller": "mppt-100-30",
+              "eq_inverter": "inv-off-1500-24"}
+    project = load_project(dump_project("offgrid", values).encode("utf-8"))
+    assert project["values"] == values
+
+
+def test_unknown_equipment_mode_is_rejected():
+    with pytest.raises(UserError):
+        load_project(make("offgrid", {**DEFAULT_VALUES, "equipment_mode": "magic"}))

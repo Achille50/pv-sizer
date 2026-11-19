@@ -12,9 +12,11 @@ from engine.offgrid import size_offgrid
 from solar.cache import SolarCache
 from solar.resource import worst_month
 from solar.service import INTERACTIVE_PROVIDERS
+from web.equipment import CATALOG, run_gridtied, run_offgrid
 from web.forms import (
     BLANK_ROW, FORM_DEFAULTS, GRID_FORM_DEFAULTS, MONTHS,
-    build_gridtied_inputs, build_offgrid_inputs, form_values, grid_form_values,
+    build_gridtied_requirements, build_offgrid_requirements,
+    form_values, grid_form_values,
 )
 from web.i18n import (
     LANGUAGES, DEFAULT_LANGUAGE, translate, translate_error,
@@ -58,6 +60,8 @@ def render(request, name, context=None, status_code=200):
         "lang": lang,
         "mode": get_mode(request),
         "current_path": request.url.path,
+        "catalog": CATALOG,
+        "months": MONTHS,
     }
     return templates.TemplateResponse(request, name, context, status_code=status_code)
 
@@ -108,45 +112,47 @@ async def solar_preview(request: Request):
     return render(request, "_solar_box.html",
                   {"solar": solar_view(outcome), "solar_error": None})
 
-
-@app.post("/offgrid", response_class=HTMLResponse)
-async def offgrid(request: Request):
-    form = await request.form()
-    values = form_values(form)
-    try:
-        outcome = await run_in_threadpool(
-            resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
-        design_psh = worst_month(outcome["resource"])[1]
-        result = size_offgrid(build_offgrid_inputs(values, peak_sun_hours=design_psh))
-    except ValueError as exc:
-        error = translate_error(get_language(request), exc)
-        return render(request, "form.html", {"values": values, "error": error}, 400)
-    return render(request, "results.html",
-                  {"result": result, "solar": solar_view(outcome)})
-
-
 @app.get("/grid", response_class=HTMLResponse)
 def grid_home(request: Request):
     return render(request, "grid_form.html",
                   {"values": GRID_FORM_DEFAULTS, "months": MONTHS, "error": None})
 
+@app.post("/offgrid", response_class=HTMLResponse)
+async def offgrid(request: Request):
+    form = await request.form()
+    values = form_values(form)
+    lang = get_language(request)
+    try:
+        outcome = await run_in_threadpool(
+            resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
+        design_psh = worst_month(outcome["resource"])[1]
+        requirements = build_offgrid_requirements(values, design_psh)
+        run = run_offgrid(values, requirements, CATALOG, translator(lang))
+    except ValueError as exc:
+        error = translate_error(lang, exc)
+        return render(request, "form.html", {"values": values, "error": error}, 400)
+    return render(request, "results.html", {
+        "result": run["result"], "solar": solar_view(outcome),
+        "selection": run["selection"]})
 
 @app.post("/grid", response_class=HTMLResponse)
 async def grid(request: Request):
     form = await request.form()
     values = grid_form_values(form)
+    lang = get_language(request)
     try:
         outcome = await run_in_threadpool(
             resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
         monthly_psh = outcome["resource"]["monthly_psh_h_per_day"]
-        result = size_gridtied(build_gridtied_inputs(values, monthly_psh=monthly_psh))
+        requirements = build_gridtied_requirements(values, monthly_psh=monthly_psh)
+        run = run_gridtied(values, requirements, CATALOG, translator(lang))
     except ValueError as exc:
-        error = translate_error(get_language(request), exc)
+        error = translate_error(lang, exc)
         return render(request, "grid_form.html",
                       {"values": values, "months": MONTHS, "error": error}, 400)
-    return render(request, "grid_results.html",
-                  {"result": result, "months": MONTHS, "solar": solar_view(outcome)})
-
+    return render(request, "grid_results.html", {
+        "result": run["result"], "months": MONTHS, "solar": solar_view(outcome),
+        "selection": run["selection"]})
 
 @app.post("/save/{kind}")
 async def save_project(kind: str, request: Request):

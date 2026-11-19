@@ -46,13 +46,15 @@ def _finish(candidates, tested, rejected, limit, tie_break):
 def recommend_offgrid(requirements, catalog, *, assumptions=None, statuses=None, limit=5):
     """Rank the catalog combinations that can serve an off-grid project.
 
-    requirements: appliances, peak_sun_hours, autonomy_days, and
-        depth_of_discharge (None = use each battery's own limit).
+    requirements: appliances, peak_sun_hours, autonomy_days, and optionally
+        depth_of_discharge (None = use each battery's own limit) and
+        system_voltage_v (None = any voltage).
     statuses: data statuses to consider (None = all).
     Returns {"recommendations", "candidates_tested", "candidates_qualified", "rejected"}.
     Only sizing fit is ranked: prices, availability, cables and protection are not.
     """
-    probe = {**requirements, "system_voltage_v": 24}
+    wanted_voltage = requirements.get("system_voltage_v")   # None = any voltage
+    probe = {**requirements, "system_voltage_v": wanted_voltage or 24}
     if probe.get("depth_of_discharge") is None:
         probe["depth_of_discharge"] = 0.5
     validate_offgrid(probe)   # bad requirements raise here, not once per combination
@@ -61,6 +63,9 @@ def recommend_offgrid(requirements, catalog, *, assumptions=None, statuses=None,
     batteries = catalog.list("battery", statuses)
     controllers = catalog.list("charge_controller", statuses)
     inverters = catalog.list("inverter_offgrid", statuses)
+    if wanted_voltage is not None:
+        inverters = [i for i in inverters
+                     if int(i["specs"]["dc_voltage_v"]) == wanted_voltage]
 
     candidates, rejected, tested = [], {}, 0
     for inverter in inverters:
@@ -170,3 +175,6 @@ def recommend_gridtied(requirements, catalog, *, assumptions=None, statuses=None
             })
     return _finish(candidates, tested, rejected, limit,
                    lambda c: (c["ac_power_w"], c["item_count"]))
+
+
+depth_of_discharge_for = _depth_of_discharge   # public name for other modules

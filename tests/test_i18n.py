@@ -8,6 +8,7 @@ from engine.offgrid import DEFAULTS
 from engine.validation import MONTH_NAMES
 from web.i18n import (LANGUAGES, TRANSLATIONS, format_number, translate,
                       translate_error)
+from catalog.schema import CATEGORIES, CHEMISTRIES, STATUSES
 
 ROOT = Path(__file__).parent.parent
 TEMPLATES = ROOT / "web" / "templates"
@@ -108,3 +109,16 @@ def test_solar_dynamic_keys_exist():
         assert f"solar.warning.{warning}" in en
     for mode in ("guided", "engineering"):
         assert f"nav.mode.{mode}" in en
+
+def test_equipment_dynamic_keys_exist():
+    en = TRANSLATIONS["en"]
+    for category in CATEGORIES:
+        assert f"equip.category.{category}" in en
+    for status in STATUSES:
+        assert f"equip.status.{status}" in en
+    for chemistry in CHEMISTRIES:
+        assert f"equip.chemistry.{chemistry}" in en
+    for reason in ("none", "string_voc_cold", "string_vmp_hot", "array_isc", "controller_power",
+                   "controller_current", "inverter_dc_voltage", "inverter_continuous",
+                   "inverter_surge", "no_string_layout"):
+        assert f"reject.{reason}" in en
