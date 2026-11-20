@@ -110,3 +110,8 @@ MESSAGES.update({
     "err.equip_battery_voltage_mismatch": "A {cell} V battery does not fit a {voltage} V system",
     "err.no_recommendation": "No combination in the catalog fits this project ({reasons}). Review the loads and the system voltage, or choose equipment in Engineering Mode.",
 })
+MESSAGES.update({
+    "err.equip_custom_invalid": "The custom equipment data is not valid",
+    "err.equip_custom_limit": "At most {limit} custom equipment items can be added",
+    "err.equip_choose_category": "Choose the type of equipment first",
+})

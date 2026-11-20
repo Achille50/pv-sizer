@@ -6,7 +6,7 @@ from engine.errors import UserError
 from solar.nasa_power import parse_climatology
 from solar.resource import parse_pvgis_performance 
 from solar.service import Provider
-
+from catalog.custom import build_item, dump_custom
 
 client = TestClient(app)
 
@@ -35,7 +35,7 @@ def test_automatic_equipment_is_shown_with_status_badges(monkeypatch):
     r = TestClient(app).post("/offgrid", data=LOCATION)
     assert r.status_code == 200
     assert "Selected equipment" in r.text and "Illustrative sample data" in r.text
-    assert "400 Wp" in r.text and "Other combinations that pass the checks" in r.text
+    assert "400 Wp" in r.text and "Next best combinations that pass the checks" in r.text
 
 
 def test_manual_selection_controls_are_for_engineering_mode_only():
@@ -52,7 +52,7 @@ def test_manual_equipment_in_engineering_mode(monkeypatch):
     r = engineering.post("/offgrid", data={**LOCATION, **MANUAL_FORM})
     assert r.status_code == 200
     assert "Equipment chosen by the user" in r.text
-    assert "Other combinations that pass the checks" not in r.text
+    assert "Next best combinations that pass the checks" not in r.text
 
 
 def test_manual_mode_without_choices_shows_a_clear_error(monkeypatch):
@@ -335,3 +335,76 @@ def test_mode_switch_rejects_unknown_modes_and_unsafe_targets():
     assert TestClient(app).get("/mode/expert", follow_redirects=False).status_code == 404
     r = TestClient(app).get("/mode/guided?next=https://other.example", follow_redirects=False)
     assert r.headers["location"] == "/"
+
+CUSTOM_100 = {"name": "Test 100 Wp", "spec_wp": "100", "spec_voc": "22", "spec_vmp": "18",
+              "spec_isc": "6", "spec_imp": "5.55", "spec_temp_coeff_voc": "-0.3"}
+ADD_MODULE = {"equipment_kind": "offgrid", "custom_equipment": "", "equipment_mode": "auto",
+              "new_category": "pv_module", "new_name": "My 250 Wp panel", "spec_wp": "250",
+              "spec_voc": "37.8", "spec_vmp": "31", "spec_isc": "8.9", "spec_imp": "8.1",
+              "spec_temp_coeff_voc": "-0.29"}
+
+
+def engineering_client():
+    client = TestClient(app)
+    client.get("/mode/engineering", follow_redirects=True)
+    return client
+
+
+def custom_100_json():
+    return dump_custom([build_item("pv_module", CUSTOM_100, set())])
+
+
+def test_adding_custom_equipment_updates_the_equipment_block():
+    r = engineering_client().post("/equipment/add", data=ADD_MODULE)
+    assert r.status_code == 200
+    assert 'id="equipment-block"' in r.text
+    assert "My 250 Wp panel" in r.text and "User-entered data" in r.text
+    assert "custom-1" in r.text
+
+
+def test_an_invalid_custom_entry_shows_a_translated_error_and_keeps_the_typing():
+    r = engineering_client().post("/equipment/add", data={**ADD_MODULE, "spec_wp": ""})
+    assert r.status_code == 200
+    assert "Specification rated power is missing" in r.text
+    assert "My 250 Wp panel" in r.text
+    assert "custom-1" not in r.text
+
+
+def test_removing_custom_equipment():
+    data = {"equipment_kind": "offgrid", "custom_equipment": custom_100_json(),
+            "equipment_mode": "auto", "remove_id": "custom-1"}
+    r = engineering_client().post("/equipment/remove", data=data)
+    assert r.status_code == 200
+    assert "Test 100 Wp" not in r.text
+    assert 'name="custom_equipment" value=""' in r.text
+
+
+def test_the_entry_fields_follow_the_chosen_category():
+    client = engineering_client()
+    assert "spec_chemistry" in client.get("/equipment/fields?new_category=battery").text
+    assert "spec_pvpower_24" in client.get(
+        "/equipment/fields?new_category=charge_controller").text
+    assert "spec_" not in client.get("/equipment/fields?new_category=nonsense").text
+
+
+def test_guided_mode_hides_the_custom_controls_but_keeps_the_data():
+    home = TestClient(app).get("/").text
+    assert "Add this equipment" not in home and 'name="custom_equipment"' in home
+    assert "Add this equipment" in engineering_client().get("/").text
+
+
+def test_sizing_with_custom_equipment(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    data = {**LOCATION, **MANUAL_FORM, "eq_module": "custom-1",
+            "custom_equipment": custom_100_json()}
+    r = engineering_client().post("/offgrid", data=data)
+    assert r.status_code == 200
+    assert "Test 100 Wp" in r.text
+    assert "Some equipment values were entered by the user" in r.text
+
+
+def test_tampered_custom_data_is_rejected_when_sizing(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data={**LOCATION, "custom_equipment": "{ not json"})
+    assert r.status_code == 400
+    assert "custom equipment data is not valid" in r.text

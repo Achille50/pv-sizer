@@ -29,6 +29,7 @@ DEFAULT_VALUES = {
     "eq_battery": "", 
     "eq_controller": "", 
     "eq_inverter": "",
+    "custom_equipment": "",
     "rows": [
         {"name": "Fan", "watts": "60", "hours": "5", "quantity": "1", "surge": "1"},
         {"name": "LED lamp", "watts": "9", "hours": "6", "quantity": "4", "surge": "1"},
@@ -62,6 +63,7 @@ def form_values(form):
         **{f: form.get(f, "") for f in EQUIPMENT_FIELDS},
         "psh": _month_list(form, "psh"),
         "rows": rows or [dict(BLANK_ROW)],   # always show at least one row
+        "custom_equipment": form.get("custom_equipment", ""),
     }
 
 
@@ -147,6 +149,7 @@ DEFAULT_GRID_VALUES = {
     "eq_battery": "", 
     "eq_controller": "", 
     "eq_inverter": "",
+    "custom_equipment": "",
 }
 
 GRID_FORM_DEFAULTS = {**copy.deepcopy(DEFAULT_GRID_VALUES), "psh": [""] * 12}
@@ -167,6 +170,7 @@ def grid_form_values(form):
         "self_consumption": form.get("self_consumption", ""),
         "export_allowed": form.get("export_allowed", ""),
         **{f: form.get(f, "") for f in EQUIPMENT_FIELDS},
+        "custom_equipment": form.get("custom_equipment", ""),
     }
 
 

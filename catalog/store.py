@@ -24,7 +24,11 @@ class Catalog:
         return [i for i in self._items.values()
                 if i["category"] == category
                 and (statuses is None or i["data_status"] in statuses)]
-
+    
+    def with_items(self, items):
+        """A new catalog with extra entries (their ids must not clash)."""
+        return Catalog([*self._items.values(), *items])
+    
     def __len__(self):
         return len(self._items)
 

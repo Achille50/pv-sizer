@@ -140,3 +140,7 @@ def test_grid_requirements_are_validated():
         recommend_gridtied({**GRID_REQ, "monthly_psh": [5.0] * 11 + [13]}, load_catalog())
     assert info.value.key == "err.psh_month_range"
 
+def test_a_smaller_adequate_controller_is_preferred():
+    best = recommend_offgrid(OFFGRID_REQ, load_catalog())["recommendations"][0]
+    assert best["equipment"]["controller"]["id"] == "mppt-100-30"
+    assert best["oversizing"]["controller"] == pytest.approx(30 / 20.8333, rel=1e-3)

@@ -12,9 +12,13 @@ from engine.offgrid import size_offgrid
 from solar.cache import SolarCache
 from solar.resource import worst_month
 from solar.service import INTERACTIVE_PROVIDERS
-from web.equipment import CATALOG, run_gridtied, run_offgrid
+from catalog.custom import FORM_FIELDS, MAX_ITEMS, build_item, dump_custom, load_custom
+from catalog.schema import CHEMISTRIES
+from engine.battery import ALLOWED_SYSTEM_VOLTAGES
+from web.equipment import (GRID_SLOTS, OFFGRID_SLOTS, catalog_for, run_gridtied,
+                           run_offgrid, safe_custom_items)
 from web.forms import (
-    BLANK_ROW, FORM_DEFAULTS, GRID_FORM_DEFAULTS, MONTHS,
+    BLANK_ROW, FORM_DEFAULTS, GRID_FORM_DEFAULTS, MONTHS, EQUIPMENT_FIELDS,
     build_gridtied_requirements, build_offgrid_requirements,
     form_values, grid_form_values,
 )
@@ -51,8 +55,19 @@ def get_mode(request):
 def render(request, name, context=None, status_code=200):
     """Render a template with the language tools available as t(), n() and g()."""
     lang = get_language(request)
+    values = (context or {}).get("values") or {}
+    custom_json = values.get("custom_equipment", "")
     context = {
         "months": MONTHS,
+        "catalog": catalog_for(values),
+        "custom_json": custom_json,
+        "custom_items": safe_custom_items(custom_json),
+        "custom_error": None,
+        "new_category": "",
+        "new_values": {},
+        "form_fields": FORM_FIELDS,
+        "voltages": ALLOWED_SYSTEM_VOLTAGES,
+        "chemistries": CHEMISTRIES,
         **(context or {}),
         "t": translator(lang),
         "n": number_formatter(lang),
@@ -60,8 +75,6 @@ def render(request, name, context=None, status_code=200):
         "lang": lang,
         "mode": get_mode(request),
         "current_path": request.url.path,
-        "catalog": CATALOG,
-        "months": MONTHS,
     }
     return templates.TemplateResponse(request, name, context, status_code=status_code)
 
@@ -127,7 +140,7 @@ async def offgrid(request: Request):
             resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
         design_psh = worst_month(outcome["resource"])[1]
         requirements = build_offgrid_requirements(values, design_psh)
-        run = run_offgrid(values, requirements, CATALOG, translator(lang))
+        run = run_offgrid(values, requirements, catalog_for(values, strict=True), translator(lang))
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "form.html", {"values": values, "error": error}, 400)
@@ -145,7 +158,7 @@ async def grid(request: Request):
             resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
         monthly_psh = outcome["resource"]["monthly_psh_h_per_day"]
         requirements = build_gridtied_requirements(values, monthly_psh=monthly_psh)
-        run = run_gridtied(values, requirements, CATALOG, translator(lang))
+        run = run_gridtied(values, requirements, catalog_for(values, strict=True), translator(lang))
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "grid_form.html",
@@ -194,3 +207,60 @@ async def open_project(request: Request):
     return render(request, "grid_form.html",
                   {"values": project["values"], "months": MONTHS,
                    "error": None, "notice": notice})
+
+def _equipment_block(request, values, kind, *, error=None, new_category="", new_values=None):
+    kind = "grid" if kind == "grid" else "offgrid"
+    return render(request, "_equipment_fields.html", {
+        "values": values,
+        "equipment_kind": kind,
+        "equipment_slots": GRID_SLOTS if kind == "grid" else OFFGRID_SLOTS,
+        "custom_error": error,
+        "new_category": new_category,
+        "new_values": new_values or {},
+    })
+
+
+def _block_values(form):
+    return {f: form.get(f, "") for f in (*EQUIPMENT_FIELDS, "custom_equipment")}
+
+
+@app.get("/equipment/fields", response_class=HTMLResponse)
+def custom_fields(request: Request, new_category: str = ""):
+    category = new_category if new_category in FORM_FIELDS else ""
+    return render(request, "_custom_fields.html",
+                  {"new_category": category, "new_values": {}})
+
+
+@app.post("/equipment/add", response_class=HTMLResponse)
+async def custom_add(request: Request):
+    form = await request.form()
+    values = _block_values(form)
+    kind = form.get("equipment_kind", "offgrid")
+    category = form.get("new_category", "")
+    typed = {k: v for k, v in form.items() if k.startswith(("new_", "spec_"))}
+    fields = {"name": form.get("new_name", ""),
+              "manufacturer": form.get("new_manufacturer", ""),
+              "model": form.get("new_model", ""),
+              "datasheet": form.get("new_datasheet", ""),
+              **{k: v for k, v in typed.items() if k.startswith("spec_")}}
+    try:
+        items = load_custom(values["custom_equipment"])
+        if len(items) >= MAX_ITEMS:
+            raise UserError("err.equip_custom_limit", limit=MAX_ITEMS)
+        items.append(build_item(category, fields, {i["id"] for i in items}))
+    except ValueError as exc:   # always HTTP 200 so the page swaps in the message
+        error = translate_error(get_language(request), exc)
+        return _equipment_block(request, values, kind, error=error,
+                                new_category=category, new_values=typed)
+    values["custom_equipment"] = dump_custom(items)
+    return _equipment_block(request, values, kind)
+
+
+@app.post("/equipment/remove", response_class=HTMLResponse)
+async def custom_remove(request: Request):
+    form = await request.form()
+    values = _block_values(form)
+    remove_id = form.get("remove_id", "")
+    items = [i for i in safe_custom_items(values["custom_equipment"]) if i["id"] != remove_id]
+    values["custom_equipment"] = dump_custom(items) if items else ""
+    return _equipment_block(request, values, form.get("equipment_kind", "offgrid"))

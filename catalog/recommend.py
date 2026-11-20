@@ -109,13 +109,16 @@ def recommend_offgrid(requirements, catalog, *, assumptions=None, statuses=None,
                         "battery": installed_wh / bank["energy_wh"],
                         "inverter": (inverter["specs"]["continuous_w"]
                                      / result["inverter_required"]["continuous_w"]),
+                        "controller": (controller["specs"]["max_output_a"]
+                                       / result["controller_required_current_a"]),
                     }
                     equipment = {"module": _summary(module), "battery": _summary(battery),
                                  "controller": _summary(controller),
                                  "inverter": _summary(inverter)}
                     candidates.append({
                         "overall": result["overall"],
-                        "score": oversizing["array"] * oversizing["battery"] * oversizing["inverter"],
+                        "score": (oversizing["array"] * oversizing["battery"]
+                                * oversizing["inverter"] * oversizing["controller"]),                      
                         "item_count": result["array"]["total"] + bank["total"],
                         "ids": tuple(item["id"] for item in equipment.values()),
                         "equipment": equipment,

@@ -32,3 +32,5 @@ nav .current { font-weight: 700; }
 .badge.verified { background: #e1f3e8; color: #1c6b3a; }
 .badge.illustrative { background: #fff1d6; color: #8a5a00; }
 .badge.user_entered { background: #e3ecfb; color: #1d4f9c; }
+.custom-list { list-style: none; padding: 0; }
+.custom-list li { margin: .4rem 0; }

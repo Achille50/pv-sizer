@@ -25,7 +25,7 @@
   "equip.panel.voltage": "System voltage: {value} V",
   "equip.warning.illustrative": "Illustrative data: the equipment values come from sample entries, not from manufacturer datasheets. Replace them with verified or user-entered specifications before relying on the result.",
   "equip.warning.user_entered": "Some equipment values were entered by the user and have not been verified.",
-  "equip.alternatives.title": "Other combinations that pass the checks",
+  "equip.alternatives.title": "Next best combinations that pass the checks(the selected one is rank 1)",
   "equip.alternatives.col.rank": "Rank",
   "equip.alternatives.col.equipment": "Equipment",
   "equip.alternatives.col.checks": "Checks",

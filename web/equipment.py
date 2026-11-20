@@ -4,11 +4,37 @@ from catalog.store import engine_specs, load_catalog
 from engine.errors import UserError
 from engine.gridtied import size_gridtied
 from engine.offgrid import size_offgrid
+from catalog.custom import load_custom
 
 CATALOG = load_catalog()
 OFFGRID_KEYS = ("module", "battery", "controller", "inverter")
 GRID_KEYS = ("module", "inverter")
+OFFGRID_SLOTS = (("pv_module", "eq_module"), ("battery", "eq_battery"),
+                 ("charge_controller", "eq_controller"), ("inverter_offgrid", "eq_inverter"))
+GRID_SLOTS = (("pv_module", "eq_module"), ("inverter_grid", "eq_inverter"))
 
+
+def catalog_for(values, strict=False):
+    """The built-in catalog plus the user's own equipment.
+
+    strict=False (for showing a page) ignores damaged custom data;
+    strict=True (for sizing) raises a translatable error instead.
+    """
+    try:
+        custom = load_custom(values.get("custom_equipment", ""))
+    except UserError:
+        if strict:
+            raise
+        return CATALOG
+    return CATALOG.with_items(custom) if custom else CATALOG
+
+
+def safe_custom_items(text):
+    """The custom items to display; damaged data shows as no items."""
+    try:
+        return load_custom(text)
+    except UserError:
+        return []
 
 def _summary(item):
     summary = {key: item[key] for key in ("id", "category", "name", "manufacturer",

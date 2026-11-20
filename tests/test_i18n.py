@@ -9,6 +9,7 @@ from engine.validation import MONTH_NAMES
 from web.i18n import (LANGUAGES, TRANSLATIONS, format_number, translate,
                       translate_error)
 from catalog.schema import CATEGORIES, CHEMISTRIES, STATUSES
+from catalog.custom import FORM_FIELDS
 
 ROOT = Path(__file__).parent.parent
 TEMPLATES = ROOT / "web" / "templates"
@@ -122,3 +123,17 @@ def test_equipment_dynamic_keys_exist():
                    "controller_current", "inverter_dc_voltage", "inverter_continuous",
                    "inverter_surge", "no_string_layout"):
         assert f"reject.{reason}" in en
+
+def test_custom_equipment_dynamic_keys_exist():
+    en = TRANSLATIONS["en"]
+    for fields in FORM_FIELDS.values():
+        for spec, *_ in fields:
+            assert f"custom.field.{spec}" in en, spec
+    for spec in ("name", "chemistry", "battery_voltages", "max_pv_power_w", "dc_voltage_v"):
+        assert f"custom.field.{spec}" in en, spec
+
+
+def test_specification_names_in_errors_are_translated():
+    error = UserError("err.equip_field_missing", field="wp")
+    assert translate_error("en", error) == "Specification rated power is missing"
+    assert "puissance nominale" in translate_error("fr", error)

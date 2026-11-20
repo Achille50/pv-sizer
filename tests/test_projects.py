@@ -5,6 +5,7 @@ from web.forms import DEFAULT_VALUES, DEFAULT_GRID_VALUES, BLANK_ROW
 from web.projects import (dump_project, load_project, project_filename,
                           FORMAT, VERSION, MAX_BYTES, MAX_ROWS)
 from engine.errors import UserError
+from catalog.custom import build_item, dump_custom
 
 def make(kind, values):
     return json.dumps({"format": FORMAT, "version": VERSION,
@@ -95,3 +96,20 @@ def test_equipment_fields_round_trip():
 def test_unknown_equipment_mode_is_rejected():
     with pytest.raises(UserError):
         load_project(make("offgrid", {**DEFAULT_VALUES, "equipment_mode": "magic"}))
+
+CUSTOM_TEXT = dump_custom([build_item("pv_module", {
+    "name": "Test 100 Wp", "spec_wp": "100", "spec_voc": "22", "spec_vmp": "18",
+    "spec_isc": "6", "spec_imp": "5.55", "spec_temp_coeff_voc": "-0.3"}, set())])
+
+
+def test_custom_equipment_round_trips_in_project_files():
+    values = {**DEFAULT_VALUES, "custom_equipment": CUSTOM_TEXT}
+    project = load_project(dump_project("offgrid", values).encode("utf-8"))
+    assert project["values"]["custom_equipment"] == CUSTOM_TEXT
+
+
+@pytest.mark.parametrize("bad", ["{ not json", "[1]"])
+def test_tampered_custom_equipment_in_a_project_file_is_rejected(bad):
+    with pytest.raises(UserError) as info:
+        load_project(make("offgrid", {**DEFAULT_VALUES, "custom_equipment": bad}))
+    assert info.value.key == "err.bad_project_file"

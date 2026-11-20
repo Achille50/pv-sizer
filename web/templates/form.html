@@ -40,11 +40,10 @@
       <option value="{{ v }}" {% if values.system_voltage_v == v %}selected{% endif %}>{{ v }}</option>
       {% endfor %}
     </select></label>
-
   {% set equipment_slots = [("pv_module", "eq_module"), ("battery", "eq_battery"),
                             ("charge_controller", "eq_controller"), ("inverter_offgrid", "eq_inverter")] %}
+  {% set equipment_kind = "offgrid" %}
   {% include "_equipment_fields.html" %}
-
   <input type="hidden" name="peak_sun_hours" value="{{ values.peak_sun_hours }}">
   <button type="submit">{{ t("form.submit") }}</button>
   <button type="submit" class="secondary" formaction="/save/offgrid">{{ t("form.save") }}</button>

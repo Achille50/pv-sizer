@@ -1,0 +1,41 @@
+{% if new_category %}
+<label>{{ t("custom.name") }}
+  <input name="new_name" value="{{ new_values.new_name }}"></label>
+<label>{{ t("custom.manufacturer") }}
+  <input name="new_manufacturer" value="{{ new_values.new_manufacturer }}"></label>
+<label>{{ t("custom.model") }}
+  <input name="new_model" value="{{ new_values.new_model }}"></label>
+<label>{{ t("custom.datasheet") }}
+  <input name="new_datasheet" value="{{ new_values.new_datasheet }}"></label>
+<p class="hint">{{ t("custom.reference_hint") }}</p>
+{% for spec, unit, scale, required in form_fields[new_category] %}
+<label>{{ t("custom.field." ~ spec) }} ({{ unit }}){% if not required %}, {{ t("custom.optional") }}{% endif %}
+  <input name="spec_{{ spec }}" value="{{ new_values['spec_' ~ spec] }}" inputmode="decimal"></label>
+{% endfor %}
+{% if new_category == "pv_module" %}<p class="hint">{{ t("custom.hint.temp_coeff") }}</p>{% endif %}
+{% if new_category == "battery" %}
+<label>{{ t("custom.field.chemistry") }}
+  <select name="spec_chemistry">
+    {% for c in chemistries %}
+    <option value="{{ c }}" {% if new_values.spec_chemistry == c %}selected{% endif %}>{{ t("equip.chemistry." ~ c) }}</option>
+    {% endfor %}
+  </select></label>
+{% elif new_category == "inverter_offgrid" %}
+<label>{{ t("custom.field.dc_voltage_v") }} (V)
+  <select name="spec_dc_voltage_v">
+    {% for v in voltages %}
+    <option value="{{ v }}" {% if new_values.spec_dc_voltage_v == v|string %}selected{% endif %}>{{ v }}</option>
+    {% endfor %}
+  </select></label>
+{% elif new_category == "charge_controller" %}
+<fieldset>
+  <legend>{{ t("custom.field.battery_voltages") }}</legend>
+  {% for v in voltages %}
+  <label><input type="checkbox" name="spec_voltage_{{ v }}" value="on"
+         {% if new_values['spec_voltage_' ~ v] == "on" %}checked{% endif %}> {{ v }} V</label>
+  <label>{{ t("custom.pvpower_at", voltage=v) }} (W)
+    <input name="spec_pvpower_{{ v }}" value="{{ new_values['spec_pvpower_' ~ v] }}" inputmode="decimal"></label>
+  {% endfor %}
+</fieldset>
+{% endif %}
+{% endif %}

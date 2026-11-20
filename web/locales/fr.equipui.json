@@ -25,7 +25,7 @@
   "equip.panel.voltage": "Tension du système : {value} V",
   "equip.warning.illustrative": "Données illustratives : les valeurs de l'équipement proviennent d'exemples et non de fiches techniques de constructeurs. Remplacez-les par des caractéristiques vérifiées ou saisies par l'utilisateur avant de vous fier au résultat.",
   "equip.warning.user_entered": "Certaines valeurs d'équipement ont été saisies par l'utilisateur et n'ont pas été vérifiées.",
-  "equip.alternatives.title": "Autres combinaisons qui réussissent les contrôles",
+  "equip.alternatives.title": "Combinaisons suivantes qui réussissent les contrôles (celle retenue est de rang 1)",
   "equip.alternatives.col.rank": "Rang",
   "equip.alternatives.col.equipment": "Équipement",
   "equip.alternatives.col.checks": "Contrôles",

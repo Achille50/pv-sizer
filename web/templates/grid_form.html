@@ -39,7 +39,8 @@
       <option value="no" {% if values.export_allowed == "no" %}selected{% endif %}>{{ t("grid.export.no") }}</option>
     </select></label>
   <p class="hint">{{ t("grid.export_hint") }}</p>
-    {% set equipment_slots = [("pv_module", "eq_module"), ("inverter_grid", "eq_inverter")] %}
+  {% set equipment_slots = [("pv_module", "eq_module"), ("inverter_grid", "eq_inverter")] %}
+  {% set equipment_kind = "grid" %}
   {% include "_equipment_fields.html" %}
   <button type="submit">{{ t("form.submit") }}</button>
   <button type="submit" class="secondary" formaction="/save/grid">{{ t("form.save") }}</button>

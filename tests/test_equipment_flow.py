@@ -8,6 +8,8 @@ from web.equipment import pick_item, rejection_text, run_gridtied, run_offgrid
 from web.forms import (DEFAULT_GRID_VALUES, DEFAULT_VALUES,
                        build_gridtied_requirements, build_offgrid_requirements)
 from web.i18n import translator
+from catalog.custom import build_item, dump_custom
+from web.equipment import CATALOG as APP_CATALOG, catalog_for
 
 CATALOG = load_catalog()
 t = translator("en")
@@ -163,3 +165,33 @@ def test_rejection_text_names_the_most_common_reasons():
     rejected = {"check:controller_current": 5, "no_string_layout": 2}
     assert rejection_text(rejected, 7, t) == "controller current too low (5), no valid string layout (2)"
     assert rejection_text({}, 0, t) == "no equipment of the required kind is available"
+
+CUSTOM_100 = {"name": "Test 100 Wp", "spec_wp": "100", "spec_voc": "22", "spec_vmp": "18",
+              "spec_isc": "6", "spec_imp": "5.55", "spec_temp_coeff_voc": "-0.3"}
+
+
+def custom_json():
+    return dump_custom([build_item("pv_module", CUSTOM_100, set())])
+
+
+def test_catalog_for_adds_the_users_equipment():
+    assert catalog_for({"custom_equipment": custom_json()}).get("custom-1")["name"] == "Test 100 Wp"
+    assert catalog_for({}) is APP_CATALOG
+
+
+def test_damaged_custom_data_is_ignored_for_display_but_rejected_for_sizing():
+    values = {"custom_equipment": "{ broken"}
+    assert catalog_for(values) is APP_CATALOG
+    with pytest.raises(UserError) as info:
+        catalog_for(values, strict=True)
+    assert info.value.key == "err.equip_custom_invalid"
+
+
+def test_manual_sizing_with_a_custom_module():
+    values = offgrid_values(**{**MANUAL, "eq_module": "custom-1",
+                               "custom_equipment": custom_json()})
+    requirements = build_offgrid_requirements(values, 5.0)
+    run = run_offgrid(values, requirements, catalog_for(values, strict=True), t)
+    assert item_ids(run["selection"])[0] == "custom-1"
+    assert run["selection"]["statuses"] == ["illustrative", "user_entered"]
+    assert run["result"]["array"]["installed_wp"] == 400 and run["result"]["overall"] == "pass"

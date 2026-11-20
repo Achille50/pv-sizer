@@ -3,6 +3,7 @@ import re
 
 from web.forms import EQUIPMENT_FIELDS, FIELDS
 from engine.errors import UserError
+from catalog.custom import dump_custom, load_custom
 
 FORMAT = "pv-sizer-project"
 VERSION = 1
@@ -33,6 +34,11 @@ def _clean_equipment(values):
     cleaned = {f: _text(values.get(f, "")) for f in EQUIPMENT_FIELDS}
     if cleaned["equipment_mode"] not in ("", "auto", "manual"):
         raise UserError("err.bad_project_file")
+    try:   # custom equipment is validated again, whatever the file claims
+        items = load_custom(values.get("custom_equipment", ""))
+    except UserError:
+        raise UserError("err.bad_project_file") from None
+    cleaned["custom_equipment"] = dump_custom(items) if items else ""
     return cleaned
 
 def _clean_offgrid(values):

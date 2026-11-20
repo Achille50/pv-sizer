@@ -174,3 +174,13 @@ def test_loader_reports_invalid_json(tmp_path):
     (tmp_path / "broken.json").write_text("[ not json", encoding="utf-8")
     with pytest.raises(ValueError, match="not valid JSON"):
         load_catalog(tmp_path)
+
+def test_extra_entries_extend_a_copy_of_the_catalog():
+    base = load_catalog()
+    custom = normalize_item(top(MODULE, id="custom-1"))
+    extended = base.with_items([custom])
+    assert len(extended) == len(base) + 1
+    assert extended.get("custom-1")["data_status"] == "user_entered"
+    assert len(base) == len(load_catalog())      # the original is untouched
+    with pytest.raises(ValueError, match="duplicate"):
+        extended.with_items([custom])
