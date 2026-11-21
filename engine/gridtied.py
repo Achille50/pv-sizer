@@ -4,6 +4,7 @@ from engine.strings import array_configuration
 from engine.compatibility import check_gridtied, overall_status
 from engine.validation import validate_gridtied
 from engine.validation import validate_gridtied
+from engine.losses import performance_ratio_from_losses
 
 DEFAULTS = {
     "performance_ratio": 0.80,
@@ -72,6 +73,10 @@ def size_gridtied(inputs):
     validate_gridtied(inputs)
     p = {**DEFAULTS, **inputs}
     inv = p["inverter"]
+    if "losses" in inputs:
+        if "performance_ratio" in inputs:
+            raise ValueError("Give either performance_ratio or losses, not both")
+        p["performance_ratio"] = performance_ratio_from_losses(inputs["losses"])
 
     annual_kwh = sum(p["monthly_consumption_kwh"])
     yield_kwh = specific_yield_kwh_per_kwp(p["monthly_psh"], p["performance_ratio"])
@@ -96,6 +101,7 @@ def size_gridtied(inputs):
             **{k: p[k] for k in DEFAULTS},
             "self_consumption_fraction": p["self_consumption_fraction"],
             "export_allowed": p["export_allowed"],
+            **({"losses": dict(inputs["losses"])} if "losses" in inputs else {}),           
         },
         "consumption": {"annual_kwh": annual_kwh},
         "specific_yield_kwh_per_kwp": yield_kwh,

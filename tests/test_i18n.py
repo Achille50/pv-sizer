@@ -10,6 +10,7 @@ from web.i18n import (LANGUAGES, TRANSLATIONS, format_number, translate,
                       translate_error)
 from catalog.schema import CATEGORIES, CHEMISTRIES, STATUSES
 from catalog.custom import FORM_FIELDS
+from engine.losses import LOSS_NAMES
 
 ROOT = Path(__file__).parent.parent
 TEMPLATES = ROOT / "web" / "templates"
@@ -137,3 +138,15 @@ def test_specification_names_in_errors_are_translated():
     error = UserError("err.equip_field_missing", field="wp")
     assert translate_error("en", error) == "Specification rated power is missing"
     assert "puissance nominale" in translate_error("fr", error)
+
+def test_loss_dynamic_keys_exist():
+    en = TRANSLATIONS["en"]
+    for names in LOSS_NAMES.values():
+        for name in names:
+            assert f"loss.{name}" in en, name
+
+
+def test_loss_names_in_errors_are_translated():
+    error = UserError("err.loss_nan", loss="soiling")
+    assert translate_error("en", error) == "The soiling loss must be a number"
+    assert translate_error("fr", error) == "Perte salissures : la valeur doit être un nombre"

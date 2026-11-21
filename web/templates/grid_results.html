@@ -23,6 +23,7 @@
 </table>
 {% include "_solar_box.html" %}
 {% include "_equipment_panel.html" %}
+{% include "_losses_box.html" %}.
 <h3>{{ t("grid_results.monthly") }}</h3>
 <div class="table-wrap">
 <table>
@@ -59,8 +60,10 @@
 <h3>{{ t("results.assumptions") }}</h3>
 <ul>
   {% for key, value in result.assumptions.items() %}
+  {% if key != "losses" %}
   <li>{{ t("assumption." ~ key) }} :
     {% if value is boolean %}{{ t("yes") if value else t("no") }}{% else %}{{ g(value) }}{% endif %}</li>
+  {% endif %}
   {% endfor %}
 </ul>
 <p><a href="/grid">{{ t("results.change_inputs") }}</a></p>

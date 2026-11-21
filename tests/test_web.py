@@ -133,7 +133,7 @@ def test_grid_page_loads():
 def test_grid_submission_shows_results():
     r = client.post("/grid", data=GRID_VALID)
     assert r.status_code == 200
-    assert "3650" in r.text    # 2500 Wp (25 x 100 Wp, the best catalog match) x 1460 kWh/kWp
+    assert "3679" in r.text    # 2500 Wp (25 x 100 Wp, the best catalog match) x 1460 kWh/kWp
     assert "2500" in r.text
 
 
@@ -408,3 +408,43 @@ def test_tampered_custom_data_is_rejected_when_sizing(monkeypatch):
     r = TestClient(app).post("/offgrid", data={**LOCATION, "custom_equipment": "{ not json"})
     assert r.status_code == 400
     assert "custom equipment data is not valid" in r.text
+
+def test_default_loss_budget_is_shown_in_the_results(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 200
+    assert "Performance losses" in r.text and "Soiling" in r.text
+    assert "0.689" in r.text    # 0.92 x 0.97 x 0.98 x 0.98 x 0.97 x 0.90 x 0.95 x 0.97
+
+
+def test_edited_losses_change_the_result(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = engineering_client().post("/offgrid", data={**LOCATION, "loss_soiling": "10"})
+    assert r.status_code == 200
+    assert "0.640" in r.text    # 0.689479 x 0.90 / 0.97
+
+
+def test_bad_loss_input_shows_translated_errors(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data={**LOCATION, "loss_soiling": "abc"})
+    assert r.status_code == 400 and "The soiling loss must be a number" in r.text
+    r = TestClient(app).post("/offgrid", data={**LOCATION, "loss_soiling": "60"})
+    assert r.status_code == 400
+    assert "The soiling loss must be between 0 and 50 %" in r.text
+
+
+def test_loss_fields_follow_the_mode_and_the_system_type():
+    guided = TestClient(app).get("/").text
+    assert 'name="loss_soiling"' in guided and "Performance losses" not in guided
+    engineering = engineering_client().get("/").text
+    assert 'name="loss_soiling"' in engineering and "Performance losses" in engineering
+    grid = TestClient(app).get("/grid").text
+    assert 'name="loss_temperature"' in grid and 'name="loss_battery"' not in grid
+
+
+def test_french_loss_budget(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/offgrid", data=LOCATION)
+    assert "Pertes de performance" in r.text and "0,689" in r.text

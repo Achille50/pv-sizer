@@ -3,10 +3,11 @@ import pytest
 from engine.offgrid import size_offgrid
 from web.forms import DEFAULT_VALUES, build_offgrid_inputs
 from starlette.datastructures import FormData
-from web.forms import BLANK_ROW, form_values
+from web.forms import BLANK_ROW, form_values, build_losses
 from engine.gridtied import size_gridtied
 from web.forms import DEFAULT_GRID_VALUES, FORM_DEFAULTS, GRID_FORM_DEFAULTS, grid_form_values, build_gridtied_inputs
-
+from engine.errors import UserError
+from engine.losses import default_losses
 
 def grid_values(**changes):
     return {**copy.deepcopy(DEFAULT_GRID_VALUES), "export_allowed": "yes", **changes}
@@ -124,3 +125,28 @@ def test_offgrid_inputs_can_take_the_design_sun_hours():
 def test_grid_inputs_can_take_monthly_sun_hours():
     values = grid_values(psh=[""] * 12)
     assert build_gridtied_inputs(values, monthly_psh=[4.0] * 12)["monthly_psh"] == [4.0] * 12
+
+def test_default_form_values_give_the_default_budgets():
+    assert build_losses(DEFAULT_VALUES, "offgrid") == default_losses("offgrid")
+    assert build_losses(DEFAULT_GRID_VALUES, "grid") == default_losses("grid")
+
+
+def test_blank_loss_fields_use_the_defaults():
+    assert build_losses({**DEFAULT_VALUES, "loss_soiling": ""}, "offgrid")["soiling"] == 0.03
+
+
+def test_typed_losses_are_percentages_and_accept_decimal_commas():
+    values = {**DEFAULT_VALUES, "loss_soiling": "4,5"}
+    assert build_losses(values, "offgrid")["soiling"] == pytest.approx(0.045)
+
+
+def test_bad_loss_text_names_the_loss():
+    with pytest.raises(UserError) as info:
+        build_losses({**DEFAULT_VALUES, "loss_soiling": "abc"}, "offgrid")
+    assert info.value.key == "err.loss_nan" and info.value.params["loss"] == "soiling"
+
+
+def test_an_out_of_range_loss_is_rejected():
+    with pytest.raises(UserError) as info:
+        build_losses({**DEFAULT_VALUES, "loss_inverter": "60"}, "offgrid")
+    assert info.value.key == "err.loss_range"

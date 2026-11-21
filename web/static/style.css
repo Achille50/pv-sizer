@@ -34,3 +34,4 @@ nav .current { font-weight: 700; }
 .badge.user_entered { background: #e3ecfb; color: #1d4f9c; }
 .custom-list { list-style: none; padding: 0; }
 .custom-list li { margin: .4rem 0; }
+.losses-box { margin: 1rem 0; }

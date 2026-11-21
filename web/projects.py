@@ -4,6 +4,7 @@ import re
 from web.forms import EQUIPMENT_FIELDS, FIELDS
 from engine.errors import UserError
 from catalog.custom import dump_custom, load_custom
+from engine.losses import LOSS_NAMES
 
 FORMAT = "pv-sizer-project"
 VERSION = 1
@@ -40,6 +41,8 @@ def _clean_equipment(values):
         raise UserError("err.bad_project_file") from None
     cleaned["custom_equipment"] = dump_custom(items) if items else ""
     return cleaned
+def _clean_losses(values, kind):
+    return {f"loss_{n}": _text(values.get(f"loss_{n}", "")) for n in LOSS_NAMES[kind]}
 
 def _clean_offgrid(values):
     rows = values["rows"]
@@ -54,6 +57,7 @@ def _clean_offgrid(values):
         "rows": [{f: _text(row[f]) for f in FIELDS} for row in rows],
         **_clean_solar(values),
         **_clean_equipment(values),
+        **_clean_losses(values, "offgrid"),
     }
 
 
@@ -71,6 +75,7 @@ def _clean_grid(values):
     cleaned["export_allowed"] = export
     cleaned.update({f: _text(values.get(f, "")) for f in SOLAR_TEXT_FIELDS})
     cleaned.update(_clean_equipment(values))
+    cleaned.update(_clean_losses(values, "grid"))
     return cleaned
 
 CLEANERS = {"offgrid": _clean_offgrid, "grid": _clean_grid}

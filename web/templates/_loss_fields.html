@@ -1,0 +1,10 @@
+{% if mode == "engineering" %}
+<h3>{{ t("losses.title") }}</h3>
+<p class="hint">{{ t("losses.hint") }}</p>
+{% for name in loss_names %}
+<label>{{ t("loss." ~ name) }} (%)
+  <input name="loss_{{ name }}" value="{{ values['loss_' ~ name] }}" inputmode="decimal"></label>
+{% endfor %}
+{% else %}
+{% for name in loss_names %}<input type="hidden" name="loss_{{ name }}" value="{{ values['loss_' ~ name] }}">{% endfor %}
+{% endif %}

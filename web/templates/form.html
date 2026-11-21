@@ -40,6 +40,9 @@
       <option value="{{ v }}" {% if values.system_voltage_v == v %}selected{% endif %}>{{ v }}</option>
       {% endfor %}
     </select></label>
+    {% set loss_names = offgrid_losses %}
+  {% include "_loss_fields.html" %}
+
   {% set equipment_slots = [("pv_module", "eq_module"), ("battery", "eq_battery"),
                             ("charge_controller", "eq_controller"), ("inverter_offgrid", "eq_inverter")] %}
   {% set equipment_kind = "offgrid" %}

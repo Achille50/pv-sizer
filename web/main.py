@@ -17,10 +17,11 @@ from catalog.schema import CHEMISTRIES
 from engine.battery import ALLOWED_SYSTEM_VOLTAGES
 from web.equipment import (GRID_SLOTS, OFFGRID_SLOTS, catalog_for, run_gridtied,
                            run_offgrid, safe_custom_items)
+from engine.losses import LOSS_NAMES
 from web.forms import (
     BLANK_ROW, FORM_DEFAULTS, GRID_FORM_DEFAULTS, MONTHS, EQUIPMENT_FIELDS,
     build_gridtied_requirements, build_offgrid_requirements,
-    form_values, grid_form_values,
+    form_values, grid_form_values,build_losses,
 )
 from web.i18n import (
     LANGUAGES, DEFAULT_LANGUAGE, translate, translate_error,
@@ -59,6 +60,8 @@ def render(request, name, context=None, status_code=200):
     custom_json = values.get("custom_equipment", "")
     context = {
         "months": MONTHS,
+        "offgrid_losses": LOSS_NAMES["offgrid"],
+        "grid_losses": LOSS_NAMES["grid"],
         "catalog": catalog_for(values),
         "custom_json": custom_json,
         "custom_items": safe_custom_items(custom_json),
@@ -140,7 +143,9 @@ async def offgrid(request: Request):
             resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
         design_psh = worst_month(outcome["resource"])[1]
         requirements = build_offgrid_requirements(values, design_psh)
-        run = run_offgrid(values, requirements, catalog_for(values, strict=True), translator(lang))
+        assumptions = {"losses": build_losses(values, "offgrid")}
+        run = run_offgrid(values, requirements, catalog_for(values, strict=True),
+                          translator(lang), assumptions=assumptions)
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "form.html", {"values": values, "error": error}, 400)
@@ -158,7 +163,9 @@ async def grid(request: Request):
             resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
         monthly_psh = outcome["resource"]["monthly_psh_h_per_day"]
         requirements = build_gridtied_requirements(values, monthly_psh=monthly_psh)
-        run = run_gridtied(values, requirements, catalog_for(values, strict=True), translator(lang))
+        assumptions = {"losses": build_losses(values, "grid")}
+        run = run_gridtied(values, requirements, catalog_for(values, strict=True),
+                           translator(lang), assumptions=assumptions)
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "grid_form.html",

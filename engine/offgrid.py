@@ -10,6 +10,7 @@ from engine.charge_controller import mppt_min_current_a
 from engine.strings import array_configuration
 from engine.compatibility import check_offgrid, overall_status
 from engine.validation import validate_offgrid
+from engine.losses import performance_ratio_from_losses
 
 DEFAULTS = {
     "performance_ratio": 0.70,
@@ -33,7 +34,10 @@ def size_offgrid(inputs):
         raise ValueError(f"Missing inputs: {', '.join(missing)}")
     validate_offgrid(inputs)
     p = {**DEFAULTS, **inputs}  # new dict: the caller's inputs are not modified
-
+    if "losses" in inputs:
+        if "performance_ratio" in inputs:
+            raise ValueError("Give either performance_ratio or losses, not both")
+        p["performance_ratio"] = performance_ratio_from_losses(inputs["losses"])    
     daily_wh = total_daily_wh(p["appliances"])
 
     required_wp = required_pv_power_wp(
@@ -69,7 +73,8 @@ def size_offgrid(inputs):
     )
 
     return {
-        "assumptions": {k: p[k] for k in DEFAULTS},
+        "assumptions": {**{k: p[k] for k in DEFAULTS},
+                        **({"losses": dict(inputs["losses"])} if "losses" in inputs else {})},
         "load": {"daily_wh": daily_wh},
         "pv": {"required_wp": required_wp, "modules_needed": n_needed},
         "array": array,

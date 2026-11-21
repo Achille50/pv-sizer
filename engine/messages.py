@@ -115,3 +115,8 @@ MESSAGES.update({
     "err.equip_custom_limit": "At most {limit} custom equipment items can be added",
     "err.equip_choose_category": "Choose the type of equipment first",
 })
+MESSAGES.update({
+    "err.loss_nan": "The {loss} loss must be a number",
+    "err.loss_range": "The {loss} loss must be between 0 and {max} %",
+    "err.loss_total": "The combined losses leave a performance ratio of {ratio}, outside the usual range (0.3 to 1)",
+})

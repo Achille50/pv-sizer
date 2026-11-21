@@ -7,6 +7,7 @@ from web.defaults import (
     ILLUSTRATIVE_CONTROLLER, ILLUSTRATIVE_INVERTER,
     ILLUSTRATIVE_GRID_MODULE, ILLUSTRATIVE_GRID_INVERTER,
 )
+from engine.losses import LOSS_NAMES, default_losses, validate_losses
 
 MONTHS = MONTH_NAMES
 FIELDS = ("name", "watts", "hours", "quantity", "surge")
@@ -15,7 +16,9 @@ EQUIPMENT_FIELDS = ("equipment_mode", "eq_module", "eq_battery", "eq_controller"
 
 # What a freshly added row looks like (quantity and surge pre-filled).
 BLANK_ROW = {"name": "", "watts": "", "hours": "", "quantity": "1", "surge": "1"}
-
+def _loss_defaults(kind):
+    """Default loss percentages as the form shows them (blank also means default)."""
+    return {f"loss_{name}": f"{value * 100:g}" for name, value in default_losses(kind).items()}
 DEFAULT_VALUES = {
     "project_name": "",
     "peak_sun_hours": "5",   # legacy field: keeps older projects and the reference example working
@@ -30,6 +33,7 @@ DEFAULT_VALUES = {
     "eq_controller": "", 
     "eq_inverter": "",
     "custom_equipment": "",
+    **_loss_defaults("offgrid"),
     "rows": [
         {"name": "Fan", "watts": "60", "hours": "5", "quantity": "1", "surge": "1"},
         {"name": "LED lamp", "watts": "9", "hours": "6", "quantity": "4", "surge": "1"},
@@ -64,6 +68,7 @@ def form_values(form):
         "psh": _month_list(form, "psh"),
         "rows": rows or [dict(BLANK_ROW)],   # always show at least one row
         "custom_equipment": form.get("custom_equipment", ""),
+        **{f"loss_{n}": form.get(f"loss_{n}", "") for n in LOSS_NAMES["offgrid"]},
     }
 
 
@@ -150,6 +155,7 @@ DEFAULT_GRID_VALUES = {
     "eq_controller": "", 
     "eq_inverter": "",
     "custom_equipment": "",
+    **_loss_defaults("grid"),
 }
 
 GRID_FORM_DEFAULTS = {**copy.deepcopy(DEFAULT_GRID_VALUES), "psh": [""] * 12}
@@ -171,6 +177,7 @@ def grid_form_values(form):
         "export_allowed": form.get("export_allowed", ""),
         **{f: form.get(f, "") for f in EQUIPMENT_FIELDS},
         "custom_equipment": form.get("custom_equipment", ""),
+        **{f"loss_{n}": form.get(f"loss_{n}", "") for n in LOSS_NAMES["grid"]},
     }
 
 
@@ -202,3 +209,11 @@ def build_gridtied_inputs(values, monthly_psh=None):
         "inverter": copy.deepcopy(ILLUSTRATIVE_GRID_INVERTER),
     }
 
+def build_losses(values, kind):
+    """The loss budget of a project: typed percentages, blank means the default."""
+    losses = {}
+    for name, default in default_losses(kind).items():
+        text = str(values.get(f"loss_{name}", "")).strip()
+        losses[name] = default if not text else _num(text, "err.loss_nan", loss=name) / 100
+    validate_losses(losses)
+    return losses

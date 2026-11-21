@@ -1,0 +1,14 @@
+{
+  "losses.title": "Performance losses",
+  "losses.hint": "Each line is the share of energy lost at one stage. The performance ratio (PR) is the product of (1 - loss) over all lines, and it is used for both sizing and production estimates. These are editable planning assumptions, not measured values: replace them with figures from your own study when you have them. For off-grid systems the battery line assumes that all the energy passes through the battery, which is conservative.",
+  "losses.pr": "Performance ratio (PR)",
+  "losses.note": "Planning assumptions. The performance ratio is the product of (1 - loss) over every line above; the same value sizes the array and estimates production.",
+  "loss.temperature": "Temperature",
+  "loss.soiling": "Soiling",
+  "loss.mismatch": "Module mismatch",
+  "loss.dc_wiring": "DC wiring",
+  "loss.charge_controller": "Charge controller",
+  "loss.battery": "Battery charging and discharging",
+  "loss.inverter": "Inverter",
+  "loss.other": "Other (availability, ageing, shading)"
+}

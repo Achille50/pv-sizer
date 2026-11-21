@@ -1,0 +1,17 @@
+{
+  "losses.title": "Pertes de performance",
+  "losses.hint": "Chaque ligne est la part d'énergie perdue à une étape. Le ratio de performance (PR) est le produit des (1 - perte) de toutes les lignes ; il sert à la fois au dimensionnement et à l'estimation de la production. Ce sont des hypothèses de planification modifiables, et non des valeurs mesurées : remplacez-les par les chiffres de votre propre étude lorsque vous en disposez. Pour les systèmes autonomes, la ligne batterie suppose que toute l'énergie transite par la batterie, ce qui est prudent.",
+  "losses.pr": "Ratio de performance (PR)",
+  "losses.note": "Hypothèses de planification. Le ratio de performance est le produit des (1 - perte) de toutes les lignes ci-dessus ; la même valeur dimensionne le champ et estime la production.",
+  "loss.temperature": "Température",
+  "loss.soiling": "Salissures",
+  "loss.mismatch": "Dispersion entre modules",
+  "loss.dc_wiring": "Câblage courant continu",
+  "loss.charge_controller": "Régulateur de charge",
+  "loss.battery": "Charge et décharge de la batterie",
+  "loss.inverter": "Onduleur",
+  "loss.other": "Autres (disponibilité, vieillissement, ombrages)",
+  "err.loss_nan": "Perte {loss} : la valeur doit être un nombre",
+  "err.loss_range": "Perte {loss} : la valeur doit être comprise entre 0 et {max} %",
+  "err.loss_total": "Les pertes cumulées donnent un ratio de performance de {ratio}, hors de la plage usuelle (0,3 à 1)"
+}

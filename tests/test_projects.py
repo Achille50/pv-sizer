@@ -113,3 +113,12 @@ def test_tampered_custom_equipment_in_a_project_file_is_rejected(bad):
     with pytest.raises(UserError) as info:
         load_project(make("offgrid", {**DEFAULT_VALUES, "custom_equipment": bad}))
     assert info.value.key == "err.bad_project_file"
+
+def test_loss_fields_round_trip_and_older_files_still_load():
+    values = {**DEFAULT_VALUES, "loss_soiling": "4,5"}
+    project = load_project(dump_project("offgrid", values).encode("utf-8"))
+    assert project["values"]["loss_soiling"] == "4,5"
+    old = {k: v for k, v in DEFAULT_VALUES.items() if not k.startswith("loss_")}
+    assert load_project(make("offgrid", old))["values"]["loss_soiling"] == ""
+    old_grid = {k: v for k, v in DEFAULT_GRID_VALUES.items() if not k.startswith("loss_")}
+    assert load_project(make("grid", old_grid))["values"]["loss_temperature"] == ""

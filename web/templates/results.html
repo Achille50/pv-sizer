@@ -23,6 +23,7 @@
 </table>
 {% include "_solar_box.html" %}
 {% include "_equipment_panel.html" %}
+{% include "_losses_box.html" %}
 <h3>{{ t("results.checks") }}</h3>
 <ul class="checks">
   {% for c in result.checks %}
@@ -33,7 +34,7 @@
 <h3>{{ t("results.assumptions") }}</h3>
 <ul>
   {% for key, value in result.assumptions.items() %}
-  <li>{{ t("assumption." ~ key) }} : {{ g(value) }}</li>
+  {% if key != "losses" %}<li>{{ t("assumption." ~ key) }} : {{ g(value) }}</li>{% endif %}
   {% endfor %}
 </ul>
 <p><a href="/">{{ t("results.change_inputs") }}</a></p>
