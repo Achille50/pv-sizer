@@ -113,3 +113,6 @@ def test_grid_uses_the_loss_budget_for_yield_and_production():
     assert r["array"]["installed_wp"] == 2800
     assert r["balance"]["annual"]["production_kwh"] == pytest.approx(4120.75, abs=0.01)
     assert r["assumptions"]["losses"] == default_losses("grid")
+
+def test_offgrid_result_reports_the_system_voltage():
+    assert size_offgrid(OFFGRID)["system_voltage_v"] == 24

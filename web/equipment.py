@@ -116,8 +116,8 @@ def run_offgrid(values, requirements, catalog, t, *, assumptions=None):
             alternatives=[_alternative(r, catalog, "offgrid")
                           for r in out["recommendations"][1:]],
             dod_used=best["depth_of_discharge_used"], voltage=best["system_voltage_v"])
-        return {"result": best["result"], "selection": selection}
-
+        return {"result": best["result"], "selection": selection,
+                "specs": {"module": engine_specs(items[0]), "inverter": engine_specs(items[3])}}
     module = pick_item(catalog, "pv_module", values.get("eq_module"), t)
     battery = pick_item(catalog, "battery", values.get("eq_battery"), t)
     controller = pick_item(catalog, "charge_controller", values.get("eq_controller"), t)
@@ -141,7 +141,8 @@ def run_offgrid(values, requirements, catalog, t, *, assumptions=None):
     })
     selection = _selection("manual", [module, battery, controller, inverter],
                            dod_used=dod, voltage=voltage)
-    return {"result": result, "selection": selection}
+    return {"result": result, "selection": selection,
+            "specs": {"module": engine_specs(module), "inverter": engine_specs(inverter)}}
 
 
 def run_gridtied(values, requirements, catalog, t, *, assumptions=None):
@@ -157,11 +158,12 @@ def run_gridtied(values, requirements, catalog, t, *, assumptions=None):
             "auto", items, qualifying=out["candidates_qualified"],
             alternatives=[_alternative(r, catalog, "grid")
                           for r in out["recommendations"][1:]])
-        return {"result": best["result"], "selection": selection}
-
+        return {"result": best["result"], "selection": selection,
+                "specs": {"module": engine_specs(items[0]), "inverter": engine_specs(items[1])}}
     module = pick_item(catalog, "pv_module", values.get("eq_module"), t)
     inverter = pick_item(catalog, "inverter_grid", values.get("eq_inverter"), t)
     result = size_gridtied({**(assumptions or {}), **requirements,
                             "module": engine_specs(module),
                             "inverter": engine_specs(inverter)})
-    return {"result": result, "selection": _selection("manual", [module, inverter])}
+    return {"result": result, "selection": _selection("manual", [module, inverter]),
+            "specs": {"module": engine_specs(module), "inverter": engine_specs(inverter)}}

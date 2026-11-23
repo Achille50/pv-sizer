@@ -39,7 +39,8 @@
       <option value="no" {% if values.export_allowed == "no" %}selected{% endif %}>{{ t("grid.export.no") }}</option>
     </select></label>
   <p class="hint">{{ t("grid.export_hint") }}</p>
-
+  {% set cable_names = grid_cables %}
+  {% include "_cable_fields.html" %}
   {% set loss_names = grid_losses %}
   {% include "_loss_fields.html" %}
   {% set equipment_slots = [("pv_module", "eq_module"), ("inverter_grid", "eq_inverter")] %}

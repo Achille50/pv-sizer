@@ -76,6 +76,7 @@ def size_offgrid(inputs):
         "assumptions": {**{k: p[k] for k in DEFAULTS},
                         **({"losses": dict(inputs["losses"])} if "losses" in inputs else {})},
         "load": {"daily_wh": daily_wh},
+        "system_voltage_v": p["system_voltage_v"],
         "pv": {"required_wp": required_wp, "modules_needed": n_needed},
         "array": array,
         "battery": {"energy_wh": energy_wh, "capacity_ah": capacity_ah, **bank},

@@ -60,6 +60,9 @@ def translate_error(lang, exc):
         if "month" in params:   # month names are translated too
             params["month"] = translate(lang, "month." + params["month"].lower())
         label_key = "custom.field." + str(params.get("field", ""))
+        if "circuit" in params:   # circuit names are translated too
+            label = translate(lang, "cable.circuit." + str(params["circuit"]))
+            params["circuit"] = label[:1].lower() + label[1:]
         if "loss" in params:   # loss names are translated too
             label = translate(lang, "loss." + str(params["loss"]))
             params["loss"] = label[:1].lower() + label[1:]

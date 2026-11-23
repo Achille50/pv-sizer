@@ -21,7 +21,7 @@ from engine.losses import LOSS_NAMES
 from web.forms import (
     BLANK_ROW, FORM_DEFAULTS, GRID_FORM_DEFAULTS, MONTHS, EQUIPMENT_FIELDS,
     build_gridtied_requirements, build_offgrid_requirements,
-    form_values, grid_form_values,build_losses,
+    form_values, grid_form_values,build_losses, build_cable_settings,
 )
 from web.i18n import (
     LANGUAGES, DEFAULT_LANGUAGE, translate, translate_error,
@@ -29,6 +29,7 @@ from web.i18n import (
 )
 from web.projects import dump_project, load_project, project_filename
 from web.solar_input import resolve_solar, solar_view
+from engine.cables import CIRCUITS, cable_notes, size_cables
 
 BASE_DIR = Path(__file__).parent
 app = FastAPI()
@@ -61,6 +62,8 @@ def render(request, name, context=None, status_code=200):
     context = {
         "months": MONTHS,
         "offgrid_losses": LOSS_NAMES["offgrid"],
+        "offgrid_cables": CIRCUITS["offgrid"],
+        "grid_cables": CIRCUITS["grid"],
         "grid_losses": LOSS_NAMES["grid"],
         "catalog": catalog_for(values),
         "custom_json": custom_json,
@@ -144,14 +147,18 @@ async def offgrid(request: Request):
         design_psh = worst_month(outcome["resource"])[1]
         requirements = build_offgrid_requirements(values, design_psh)
         assumptions = {"losses": build_losses(values, "offgrid")}
+        cable_settings = build_cable_settings(values, "offgrid")
         run = run_offgrid(values, requirements, catalog_for(values, strict=True),
                           translator(lang), assumptions=assumptions)
+        cables = size_cables("offgrid", run["result"], run["specs"], cable_settings)
+        notes = cable_notes(cables, run["result"]["assumptions"].get("losses"))
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "form.html", {"values": values, "error": error}, 400)
     return render(request, "results.html", {
         "result": run["result"], "solar": solar_view(outcome),
-        "selection": run["selection"]})
+        "selection": run["selection"], "cables": cables, "cable_notes": notes})
+
 
 @app.post("/grid", response_class=HTMLResponse)
 async def grid(request: Request):
@@ -164,15 +171,18 @@ async def grid(request: Request):
         monthly_psh = outcome["resource"]["monthly_psh_h_per_day"]
         requirements = build_gridtied_requirements(values, monthly_psh=monthly_psh)
         assumptions = {"losses": build_losses(values, "grid")}
+        cable_settings = build_cable_settings(values, "grid")
         run = run_gridtied(values, requirements, catalog_for(values, strict=True),
                            translator(lang), assumptions=assumptions)
+        cables = size_cables("grid", run["result"], run["specs"], cable_settings)
+        notes = cable_notes(cables, run["result"]["assumptions"].get("losses"))
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "grid_form.html",
                       {"values": values, "months": MONTHS, "error": error}, 400)
     return render(request, "grid_results.html", {
         "result": run["result"], "months": MONTHS, "solar": solar_view(outcome),
-        "selection": run["selection"]})
+        "selection": run["selection"], "cables": cables, "cable_notes": notes})
 
 @app.post("/save/{kind}")
 async def save_project(kind: str, request: Request):

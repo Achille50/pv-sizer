@@ -1,7 +1,7 @@
 import json
 import re
 
-from web.forms import EQUIPMENT_FIELDS, FIELDS
+from web.forms import EQUIPMENT_FIELDS, FIELDS, cable_field_names
 from engine.errors import UserError
 from catalog.custom import dump_custom, load_custom
 from engine.losses import LOSS_NAMES
@@ -43,7 +43,8 @@ def _clean_equipment(values):
     return cleaned
 def _clean_losses(values, kind):
     return {f"loss_{n}": _text(values.get(f"loss_{n}", "")) for n in LOSS_NAMES[kind]}
-
+def _clean_cables(values, kind):
+    return {n: _text(values.get(n, "")) for n in cable_field_names(kind)}
 def _clean_offgrid(values):
     rows = values["rows"]
     if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
@@ -58,6 +59,7 @@ def _clean_offgrid(values):
         **_clean_solar(values),
         **_clean_equipment(values),
         **_clean_losses(values, "offgrid"),
+        **_clean_cables(values, "offgrid"),
     }
 
 
@@ -76,6 +78,7 @@ def _clean_grid(values):
     cleaned.update({f: _text(values.get(f, "")) for f in SOLAR_TEXT_FIELDS})
     cleaned.update(_clean_equipment(values))
     cleaned.update(_clean_losses(values, "grid"))
+    cleaned.update(_clean_cables(values, "grid"))
     return cleaned
 
 CLEANERS = {"offgrid": _clean_offgrid, "grid": _clean_grid}

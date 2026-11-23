@@ -1,0 +1,34 @@
+{% if cables %}
+<div class="cables-box">
+  <h3>{{ t("cables.title") }}</h3>
+  <p class="notice warn">{{ t("cables.ampacity", density=n(cables.settings.current_density_a_mm2, 1)) }}</p>
+  {% for note in cable_notes %}<p class="notice warn">{{ t(note.key, **note.params) }}</p>{% endfor %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr>
+      <th>{{ t("cables.col.circuit") }}</th><th>{{ t("cables.col.design") }}</th>
+      <th>{{ t("cables.col.length") }}</th><th>{{ t("cables.col.section") }}</th>
+      <th>{{ t("cables.col.drop") }}</th><th>{{ t("cables.col.loss") }}</th>
+      <th>{{ t("cables.col.limit") }}</th>
+    </tr></thead>
+    <tbody>
+      {% for c in cables.circuits %}
+      {% set label = t("cable.circuit." ~ c.name) %}
+      <tr class="{{ c.status }}">
+        <td>{{ label[:1]|upper }}{{ label[1:] }}</td>
+        <td>{{ n(c.design_current_a, 1) }}</td>
+        <td>{{ n(c.length_m, 1) }}</td>
+        <td>{% if c.section_mm2 %}{{ g(c.section_mm2) }}{% else %}{{ t("cables.none") }}{% endif %}</td>
+        <td>{% if c.drop_percent is not none %}{{ n(c.drop_percent, 2) }} / {{ n(c.max_drop_percent, 1) }}{% else %}-{% endif %}</td>
+        <td>{% if c.loss_w is not none %}{{ n(c.loss_w, 1) }}{% else %}-{% endif %}</td>
+        <td>{{ t("cables.limited." ~ c.limited_by) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if cables.overall == "fail" %}<p class="error">{{ t("cables.too_large") }}</p>{% endif %}
+  <p class="hint">{{ t("cables.total_loss", value=n(cables.total_loss_w, 1)) }}</p>
+  <p class="hint">{{ t("cables.note.strings") }}</p>
+</div>
+{% endif %}

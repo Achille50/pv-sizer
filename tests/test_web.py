@@ -448,3 +448,57 @@ def test_french_loss_budget(monkeypatch):
     french.get("/lang/fr", follow_redirects=True)
     r = french.post("/offgrid", data=LOCATION)
     assert "Pertes de performance" in r.text and "0,689" in r.text
+
+def test_cable_sizing_is_shown_in_the_offgrid_results(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 200
+    assert "Cable sizing" in r.text and "Battery to inverter wiring" in r.text
+    assert "current-carrying capacity" in r.text          # the warning about ampacity
+
+
+def test_cable_sizing_is_shown_in_the_grid_results(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/grid", data={**GRID_VALID, "latitude": "6.37", "longitude": "2.43"})
+    assert r.status_code == 200
+    assert "Cable sizing" in r.text and "Inverter AC output wiring" in r.text
+    assert "Battery to inverter wiring" not in r.text
+
+
+def test_a_run_beyond_the_largest_size_is_reported(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    data = {**LOCATION, "cable_length_battery_inverter": "30"}
+    r = TestClient(app).post("/offgrid", data=data)
+    assert r.status_code == 200
+    assert "needs more than the largest standard cross-section" in r.text
+
+
+def test_the_dc_wiring_note_links_cables_and_loss_budget(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    tight = TestClient(app).post("/offgrid", data={**LOCATION, "loss_dc_wiring": "1"})
+    assert "DC wiring line of the loss budget" in tight.text
+    default = TestClient(app).post("/offgrid", data=LOCATION)
+    assert "DC wiring line of the loss budget" not in default.text
+
+
+def test_bad_cable_input_shows_a_translated_error(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data={**LOCATION, "cable_length_pv_array": "abc"})
+    assert r.status_code == 400
+    assert "Cable length (solar array wiring) must be a number" in r.text
+
+
+def test_cable_fields_follow_the_mode():
+    guided = TestClient(app).get("/").text
+    assert 'name="cable_length_pv_array"' in guided and 'name="cable_drop_pv_array"' in guided
+    assert "Allowed voltage drop" not in guided
+    engineering = engineering_client().get("/").text
+    assert "Allowed voltage drop for solar array wiring" in engineering
+
+
+def test_french_cable_sizing(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/offgrid", data=LOCATION)
+    assert "Dimensionnement des câbles" in r.text and "Câblage de la batterie" in r.text

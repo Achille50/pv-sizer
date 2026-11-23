@@ -11,6 +11,7 @@ from web.i18n import (LANGUAGES, TRANSLATIONS, format_number, translate,
 from catalog.schema import CATEGORIES, CHEMISTRIES, STATUSES
 from catalog.custom import FORM_FIELDS
 from engine.losses import LOSS_NAMES
+from engine.cables import CIRCUITS
 
 ROOT = Path(__file__).parent.parent
 TEMPLATES = ROOT / "web" / "templates"
@@ -150,3 +151,18 @@ def test_loss_names_in_errors_are_translated():
     error = UserError("err.loss_nan", loss="soiling")
     assert translate_error("en", error) == "The soiling loss must be a number"
     assert translate_error("fr", error) == "Perte salissures : la valeur doit être un nombre"
+
+
+def test_cable_dynamic_keys_exist():
+    en = TRANSLATIONS["en"]
+    for names in CIRCUITS.values():
+        for name in names:
+            assert f"cable.circuit.{name}" in en, name
+    for limit in ("drop", "current"):
+        assert f"cables.limited.{limit}" in en
+
+def test_circuit_names_in_errors_are_translated():
+    error = UserError("err.cable_length_nan", circuit="pv_array")
+    assert translate_error("en", error) == "Cable length (solar array wiring) must be a number"
+    assert translate_error("fr", error) == (
+        "Longueur de câble (câblage du champ photovoltaïque) : la valeur doit être un nombre")

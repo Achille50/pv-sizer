@@ -1,0 +1,21 @@
+<h3>{{ t("cables.fields.title") }}</h3>
+<p class="hint">{{ t("cables.fields.hint") }}</p>
+{% for name in cable_names %}
+<label>{{ t("cables.field.length", circuit=t("cable.circuit." ~ name)) }}
+  <input name="cable_length_{{ name }}" value="{{ values['cable_length_' ~ name] }}" inputmode="decimal"></label>
+{% endfor %}
+{% if mode == "engineering" %}
+<h4>{{ t("cables.limits.title") }}</h4>
+{% for name in cable_names %}
+<label>{{ t("cables.field.drop", circuit=t("cable.circuit." ~ name)) }}
+  <input name="cable_drop_{{ name }}" value="{{ values['cable_drop_' ~ name] }}" inputmode="decimal"></label>
+{% endfor %}
+<label>{{ t("cables.field.density") }}
+  <input name="cable_density" value="{{ values.cable_density }}" inputmode="decimal"></label>
+<label>{{ t("cables.field.ac_voltage") }}
+  <input name="cable_ac_voltage" value="{{ values.cable_ac_voltage }}" inputmode="decimal"></label>
+{% else %}
+{% for name in cable_names %}<input type="hidden" name="cable_drop_{{ name }}" value="{{ values['cable_drop_' ~ name] }}">{% endfor %}
+<input type="hidden" name="cable_density" value="{{ values.cable_density }}">
+<input type="hidden" name="cable_ac_voltage" value="{{ values.cable_ac_voltage }}">
+{% endif %}

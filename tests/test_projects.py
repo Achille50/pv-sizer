@@ -122,3 +122,12 @@ def test_loss_fields_round_trip_and_older_files_still_load():
     assert load_project(make("offgrid", old))["values"]["loss_soiling"] == ""
     old_grid = {k: v for k, v in DEFAULT_GRID_VALUES.items() if not k.startswith("loss_")}
     assert load_project(make("grid", old_grid))["values"]["loss_temperature"] == ""
+
+def test_cable_fields_round_trip_and_older_files_still_load():
+    values = {**DEFAULT_VALUES, "cable_length_pv_array": "12,5"}
+    project = load_project(dump_project("offgrid", values).encode("utf-8"))
+    assert project["values"]["cable_length_pv_array"] == "12,5"
+    old = {k: v for k, v in DEFAULT_VALUES.items() if not k.startswith("cable_")}
+    assert load_project(make("offgrid", old))["values"]["cable_length_pv_array"] == ""
+    old_grid = {k: v for k, v in DEFAULT_GRID_VALUES.items() if not k.startswith("cable_")}
+    assert load_project(make("grid", old_grid))["values"]["cable_length_ac_output"] == ""

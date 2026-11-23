@@ -8,6 +8,7 @@ from web.defaults import (
     ILLUSTRATIVE_GRID_MODULE, ILLUSTRATIVE_GRID_INVERTER,
 )
 from engine.losses import LOSS_NAMES, default_losses, validate_losses
+from engine.cables import CIRCUITS, default_cable_settings, validate_cable_settings
 
 MONTHS = MONTH_NAMES
 FIELDS = ("name", "watts", "hours", "quantity", "surge")
@@ -19,6 +20,21 @@ BLANK_ROW = {"name": "", "watts": "", "hours": "", "quantity": "1", "surge": "1"
 def _loss_defaults(kind):
     """Default loss percentages as the form shows them (blank also means default)."""
     return {f"loss_{name}": f"{value * 100:g}" for name, value in default_losses(kind).items()}
+
+def _cable_defaults(kind):
+    """Default cable inputs as the form shows them (blank also means default)."""
+    d = default_cable_settings(kind)
+    fields = {}
+    for name in CIRCUITS[kind]:
+        fields[f"cable_length_{name}"] = f"{d['lengths_m'][name]:g}"
+        fields[f"cable_drop_{name}"] = f"{d['max_drop_percent'][name]:g}"
+    fields["cable_density"] = f"{d['current_density_a_mm2']:g}"
+    fields["cable_ac_voltage"] = f"{d['ac_voltage_v']:g}"
+    return fields
+
+
+def cable_field_names(kind):
+    return list(_cable_defaults(kind))
 DEFAULT_VALUES = {
     "project_name": "",
     "peak_sun_hours": "5",   # legacy field: keeps older projects and the reference example working
@@ -34,6 +50,7 @@ DEFAULT_VALUES = {
     "eq_inverter": "",
     "custom_equipment": "",
     **_loss_defaults("offgrid"),
+    **_cable_defaults("offgrid"),
     "rows": [
         {"name": "Fan", "watts": "60", "hours": "5", "quantity": "1", "surge": "1"},
         {"name": "LED lamp", "watts": "9", "hours": "6", "quantity": "4", "surge": "1"},
@@ -69,6 +86,7 @@ def form_values(form):
         "rows": rows or [dict(BLANK_ROW)],   # always show at least one row
         "custom_equipment": form.get("custom_equipment", ""),
         **{f"loss_{n}": form.get(f"loss_{n}", "") for n in LOSS_NAMES["offgrid"]},
+        **{n: form.get(n, "") for n in cable_field_names("offgrid")},
     }
 
 
@@ -156,6 +174,7 @@ DEFAULT_GRID_VALUES = {
     "eq_inverter": "",
     "custom_equipment": "",
     **_loss_defaults("grid"),
+    **_cable_defaults("grid"),
 }
 
 GRID_FORM_DEFAULTS = {**copy.deepcopy(DEFAULT_GRID_VALUES), "psh": [""] * 12}
@@ -178,6 +197,7 @@ def grid_form_values(form):
         **{f: form.get(f, "") for f in EQUIPMENT_FIELDS},
         "custom_equipment": form.get("custom_equipment", ""),
         **{f"loss_{n}": form.get(f"loss_{n}", "") for n in LOSS_NAMES["grid"]},
+        **{n: form.get(n, "") for n in cable_field_names("grid")},
     }
 
 
@@ -217,3 +237,25 @@ def build_losses(values, kind):
         losses[name] = default if not text else _num(text, "err.loss_nan", loss=name) / 100
     validate_losses(losses)
     return losses
+
+def build_cable_settings(values, kind):
+    """Cable inputs of a project: typed values, blank means the default."""
+    defaults = default_cable_settings(kind)
+
+    def read(field, default, key, **params):
+        text = str(values.get(field, "")).strip()
+        return default if not text else _num(text, key, **params)
+
+    names = CIRCUITS[kind]
+    settings = {
+        "lengths_m": {n: read(f"cable_length_{n}", defaults["lengths_m"][n],
+                              "err.cable_length_nan", circuit=n) for n in names},
+        "max_drop_percent": {n: read(f"cable_drop_{n}", defaults["max_drop_percent"][n],
+                                     "err.cable_drop_nan", circuit=n) for n in names},
+        "current_density_a_mm2": read("cable_density", defaults["current_density_a_mm2"],
+                                      "err.cable_density_nan"),
+        "ac_voltage_v": read("cable_ac_voltage", defaults["ac_voltage_v"],
+                             "err.cable_ac_voltage_nan"),
+    }
+    validate_cable_settings(kind, settings)
+    return settings

@@ -120,3 +120,13 @@ MESSAGES.update({
     "err.loss_range": "The {loss} loss must be between 0 and {max} %",
     "err.loss_total": "The combined losses leave a performance ratio of {ratio}, outside the usual range (0.3 to 1)",
 })
+MESSAGES.update({
+    "err.cable_length": "Cable length ({circuit}) must be greater than 0 and at most {max} m",
+    "err.cable_length_nan": "Cable length ({circuit}) must be a number",
+    "err.cable_drop": "Allowed voltage drop ({circuit}) must be greater than 0 and at most {max} %",
+    "err.cable_drop_nan": "Allowed voltage drop ({circuit}) must be a number",
+    "err.cable_density": "The current density limit must be between {low} and {high} A/mm²",
+    "err.cable_density_nan": "The current density limit must be a number",
+    "err.cable_ac_voltage": "The AC voltage must be between {low} and {high} V",
+    "err.cable_ac_voltage_nan": "The AC voltage must be a number",
+})

@@ -1,13 +1,14 @@
 import copy
 import pytest
 from engine.offgrid import size_offgrid
-from web.forms import DEFAULT_VALUES, build_offgrid_inputs
+from web.forms import DEFAULT_VALUES, build_offgrid_inputs, build_cable_settings
 from starlette.datastructures import FormData
 from web.forms import BLANK_ROW, form_values, build_losses
 from engine.gridtied import size_gridtied
 from web.forms import DEFAULT_GRID_VALUES, FORM_DEFAULTS, GRID_FORM_DEFAULTS, grid_form_values, build_gridtied_inputs
 from engine.errors import UserError
 from engine.losses import default_losses
+from engine.cables import default_cable_settings
 
 def grid_values(**changes):
     return {**copy.deepcopy(DEFAULT_GRID_VALUES), "export_allowed": "yes", **changes}
@@ -150,3 +151,33 @@ def test_an_out_of_range_loss_is_rejected():
     with pytest.raises(UserError) as info:
         build_losses({**DEFAULT_VALUES, "loss_inverter": "60"}, "offgrid")
     assert info.value.key == "err.loss_range"
+
+def test_default_form_values_give_the_default_cable_settings():
+    assert build_cable_settings(DEFAULT_VALUES, "offgrid") == default_cable_settings("offgrid")
+    assert build_cable_settings(DEFAULT_GRID_VALUES, "grid") == default_cable_settings("grid")
+
+
+def test_blank_cable_fields_use_the_defaults():
+    values = {**DEFAULT_VALUES, "cable_length_pv_array": "", "cable_density": ""}
+    settings = build_cable_settings(values, "offgrid")
+    assert settings["lengths_m"]["pv_array"] == 10 and settings["current_density_a_mm2"] == 4
+
+
+def test_typed_cable_values_accept_decimal_commas():
+    values = {**DEFAULT_VALUES, "cable_length_pv_array": "12,5", "cable_drop_pv_array": "1,5"}
+    settings = build_cable_settings(values, "offgrid")
+    assert settings["lengths_m"]["pv_array"] == 12.5
+    assert settings["max_drop_percent"]["pv_array"] == 1.5
+
+
+def test_bad_cable_text_names_the_circuit():
+    with pytest.raises(UserError) as info:
+        build_cable_settings({**DEFAULT_VALUES, "cable_length_ac_output": "abc"}, "offgrid")
+    assert info.value.key == "err.cable_length_nan"
+    assert info.value.params["circuit"] == "ac_output"
+
+
+def test_out_of_range_cable_values_are_rejected():
+    with pytest.raises(UserError) as info:
+        build_cable_settings({**DEFAULT_VALUES, "cable_length_pv_array": "600"}, "offgrid")
+    assert info.value.key == "err.cable_length"

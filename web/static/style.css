@@ -35,3 +35,5 @@ nav .current { font-weight: 700; }
 .custom-list { list-style: none; padding: 0; }
 .custom-list li { margin: .4rem 0; }
 .losses-box { margin: 1rem 0; }
+.cables-box { margin: 1rem 0; }
+tr.fail td { background: #fde7e7; }
