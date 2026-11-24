@@ -19,7 +19,7 @@ NUMERIC = {
         "required": {"wp": (1, 1000), "voc": (1, 150), "vmp": (1, 150),
                      "isc": (0.1, 40), "imp": (0.1, 40),
                      "temp_coeff_voc": (-0.01, -0.0001)},   # fraction per deg C
-        "optional": {"efficiency": (0.05, 0.30)},
+        "optional": {"efficiency": (0.05, 0.30), "max_series_fuse_a": (1, 40)},
     },
     "battery": {
         "required": {"voltage_v": (1, 60), "ah": (1, 5000),

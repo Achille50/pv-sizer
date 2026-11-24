@@ -37,3 +37,5 @@ nav .current { font-weight: 700; }
 .losses-box { margin: 1rem 0; }
 .cables-box { margin: 1rem 0; }
 tr.fail td { background: #fde7e7; }
+.protection-box { margin: 1rem 0; }
+tr.not_required td { color: #566; }

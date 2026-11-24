@@ -184,3 +184,8 @@ def test_extra_entries_extend_a_copy_of_the_catalog():
     assert len(base) == len(load_catalog())      # the original is untouched
     with pytest.raises(ValueError, match="duplicate"):
         extended.with_items([custom])
+
+def test_illustrative_modules_have_a_series_fuse_rating_that_allows_a_string_fuse():
+    for item in load_catalog().list("pv_module"):
+        specs = item["specs"]
+        assert specs["max_series_fuse_a"] >= 1.5 * specs["isc"], item["id"]

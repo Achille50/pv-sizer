@@ -502,3 +502,27 @@ def test_french_cable_sizing(monkeypatch):
     french.get("/lang/fr", follow_redirects=True)
     r = french.post("/offgrid", data=LOCATION)
     assert "Dimensionnement des câbles" in r.text and "Câblage de la batterie" in r.text
+
+def test_protection_devices_are_shown_in_the_offgrid_results(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 200
+    assert "Protection devices" in r.text and "Battery protection" in r.text
+    assert "Not required" in r.text                       # one string: no string fuses
+    assert "rating of the protection device on each circuit" in r.text
+
+
+def test_protection_devices_are_shown_in_the_grid_results(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/grid", data={**GRID_VALID, "latitude": "6.37", "longitude": "2.43"})
+    assert r.status_code == 200
+    assert "Protection devices" in r.text and "AC output breaker" in r.text
+    assert "Battery protection" not in r.text
+
+
+def test_french_protection_devices(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/offgrid", data=LOCATION)
+    assert "Dispositifs de protection" in r.text and "Protection de la batterie" in r.text

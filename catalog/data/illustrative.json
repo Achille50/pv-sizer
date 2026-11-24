@@ -1,12 +1,12 @@
 [
   {"id": "mod-100", "category": "pv_module", "name": "100 Wp", "data_status": "illustrative",
-   "specs": {"wp": 100, "voc": 22.0, "vmp": 18.0, "isc": 6.0, "imp": 5.55, "temp_coeff_voc": -0.003, "efficiency": 0.17}},
+   "specs": {"wp": 100, "voc": 22.0, "vmp": 18.0, "isc": 6.0, "imp": 5.55, "temp_coeff_voc": -0.003, "efficiency": 0.17, "max_series_fuse_a": 15}},
   {"id": "mod-300", "category": "pv_module", "name": "300 Wp", "data_status": "illustrative",
-   "specs": {"wp": 300, "voc": 39.8, "vmp": 32.5, "isc": 9.85, "imp": 9.23, "temp_coeff_voc": -0.0029, "efficiency": 0.18}},
+   "specs": {"wp": 300, "voc": 39.8, "vmp": 32.5, "isc": 9.85, "imp": 9.23, "temp_coeff_voc": -0.0029, "efficiency": 0.18, "max_series_fuse_a": 20}},
   {"id": "mod-400", "category": "pv_module", "name": "400 Wp", "data_status": "illustrative",
-   "specs": {"wp": 400, "voc": 49.0, "vmp": 41.0, "isc": 10.3, "imp": 9.76, "temp_coeff_voc": -0.003, "efficiency": 0.20}},
+   "specs": {"wp": 400, "voc": 49.0, "vmp": 41.0, "isc": 10.3, "imp": 9.76, "temp_coeff_voc": -0.003, "efficiency": 0.20, "max_series_fuse_a": 20}},
   {"id": "mod-550", "category": "pv_module", "name": "550 Wp", "data_status": "illustrative",
-   "specs": {"wp": 550, "voc": 50.0, "vmp": 42.0, "isc": 13.9, "imp": 13.1, "temp_coeff_voc": -0.0028, "efficiency": 0.21}},
+   "specs": {"wp": 550, "voc": 50.0, "vmp": 42.0, "isc": 13.9, "imp": 13.1, "temp_coeff_voc": -0.0028, "efficiency": 0.21, "max_series_fuse_a": 25}},
 
   {"id": "bat-lead-12-100", "category": "battery", "name": "12 V 100 Ah", "data_status": "illustrative",
    "specs": {"chemistry": "lead_acid", "voltage_v": 12, "ah": 100, "max_dod": 0.5, "efficiency": 0.80}},

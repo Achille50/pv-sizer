@@ -153,3 +153,10 @@ def test_tampered_values_fail_the_normal_validation():
     raw = json.loads(dump_custom([build_item("pv_module", MODULE, set())]))
     raw[0]["specs"]["voc"] = 5000
     assert error_of(lambda: load_custom(json.dumps(raw))).key == "err.equip_field_range"
+
+def test_the_series_fuse_rating_is_an_optional_module_specification():
+    item = build_item("pv_module", {**MODULE, "spec_max_series_fuse_a": "15"}, set())
+    assert item["specs"]["max_series_fuse_a"] == 15
+    assert "max_series_fuse_a" not in build_item("pv_module", MODULE, set())["specs"]
+    error = error_of(lambda: build_item("pv_module", {**MODULE, "spec_max_series_fuse_a": "100"}, set()))
+    assert error.key == "err.equip_field_range"

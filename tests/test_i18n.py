@@ -12,6 +12,7 @@ from catalog.schema import CATEGORIES, CHEMISTRIES, STATUSES
 from catalog.custom import FORM_FIELDS
 from engine.losses import LOSS_NAMES
 from engine.cables import CIRCUITS
+from engine.protection import DEVICES
 
 ROOT = Path(__file__).parent.parent
 TEMPLATES = ROOT / "web" / "templates"
@@ -166,3 +167,13 @@ def test_circuit_names_in_errors_are_translated():
     assert translate_error("en", error) == "Cable length (solar array wiring) must be a number"
     assert translate_error("fr", error) == (
         "Longueur de câble (câblage du champ photovoltaïque) : la valeur doit être un nombre")
+
+def test_protection_dynamic_keys_exist():
+    en = TRANSLATIONS["en"]
+    for names in DEVICES.values():
+        for name in names:
+            assert f"device.{name}" in en, name
+    for key in ("string_not_required", "module_limit_applied", "module_limit_unknown",
+                "no_rating_in_range", "above_range", "rule_string", "rule_array",
+                "rule_basic", "voltage_cold", "battery_voltage"):
+        assert f"prot.note.{key}" in en, key

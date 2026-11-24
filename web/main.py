@@ -30,6 +30,7 @@ from web.i18n import (
 from web.projects import dump_project, load_project, project_filename
 from web.solar_input import resolve_solar, solar_view
 from engine.cables import CIRCUITS, cable_notes, size_cables
+from engine.protection import size_protection
 
 BASE_DIR = Path(__file__).parent
 app = FastAPI()
@@ -150,14 +151,17 @@ async def offgrid(request: Request):
         cable_settings = build_cable_settings(values, "offgrid")
         run = run_offgrid(values, requirements, catalog_for(values, strict=True),
                           translator(lang), assumptions=assumptions)
-        cables = size_cables("offgrid", run["result"], run["specs"], cable_settings)
+        protection = size_protection("offgrid", run["result"], run["specs"], cable_settings)
+        cables = size_cables("offgrid", run["result"], run["specs"], cable_settings,
+                             device_ratings=protection["ratings"])
         notes = cable_notes(cables, run["result"]["assumptions"].get("losses"))
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "form.html", {"values": values, "error": error}, 400)
     return render(request, "results.html", {
         "result": run["result"], "solar": solar_view(outcome),
-        "selection": run["selection"], "cables": cables, "cable_notes": notes})
+        "selection": run["selection"], "cables": cables, "cable_notes": notes,
+        "protection": protection})
 
 
 @app.post("/grid", response_class=HTMLResponse)
@@ -174,7 +178,9 @@ async def grid(request: Request):
         cable_settings = build_cable_settings(values, "grid")
         run = run_gridtied(values, requirements, catalog_for(values, strict=True),
                            translator(lang), assumptions=assumptions)
-        cables = size_cables("grid", run["result"], run["specs"], cable_settings)
+        protection = size_protection("grid", run["result"], run["specs"], cable_settings)
+        cables = size_cables("grid", run["result"], run["specs"], cable_settings,
+                             device_ratings=protection["ratings"])
         notes = cable_notes(cables, run["result"]["assumptions"].get("losses"))
     except ValueError as exc:
         error = translate_error(lang, exc)
@@ -182,7 +188,8 @@ async def grid(request: Request):
                       {"values": values, "months": MONTHS, "error": error}, 400)
     return render(request, "grid_results.html", {
         "result": run["result"], "months": MONTHS, "solar": solar_view(outcome),
-        "selection": run["selection"], "cables": cables, "cable_notes": notes})
+        "selection": run["selection"], "cables": cables, "cable_notes": notes,
+        "protection": protection})
 
 @app.post("/save/{kind}")
 async def save_project(kind: str, request: Request):

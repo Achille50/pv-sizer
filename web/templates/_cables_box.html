@@ -3,6 +3,7 @@
   <h3>{{ t("cables.title") }}</h3>
   <p class="notice warn">{{ t("cables.ampacity", density=n(cables.settings.current_density_a_mm2, 1)) }}</p>
   {% for note in cable_notes %}<p class="notice warn">{{ t(note.key, **note.params) }}</p>{% endfor %}
+  p class="hint">{{ t("cables.coupling") }}</p>
   <div class="table-wrap">
   <table>
     <thead><tr>

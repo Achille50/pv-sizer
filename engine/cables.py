@@ -121,7 +121,7 @@ def size_circuit(name, kind, design_current_a, operating_current_a, voltage_v,
     }
 
 
-def _circuit_inputs(kind, result, specs, settings):
+def circuit_inputs(kind, result, specs, settings):
     """(name, kind, design current, operating current, voltage) of every circuit."""
     module, inverter = specs["module"], specs["inverter"]
     array = result["array"]
@@ -148,19 +148,23 @@ def _circuit_inputs(kind, result, specs, settings):
     return circuits
 
 
-def size_cables(kind, result, specs, settings):
+def size_cables(kind, result, specs, settings, device_ratings=None):
     """Size the cables of a sized system ("offgrid" or "grid").
 
     result: output of size_offgrid / size_gridtied.
     specs: {"module": ..., "inverter": ...} specification dicts of the chosen equipment.
+    device_ratings: {circuit name: rating (A) of the protective device}. A cable must carry
+    at least the rating of the device that protects it (Iz >= In), so the rating raises
+    the design current of that circuit.
     """
     validate_cable_settings(kind, settings)
+    ratings = device_ratings or {}
     circuits = [
-        size_circuit(name, ckind, design, operating, voltage,
+        size_circuit(name, ckind, max(design, ratings.get(name) or 0), operating, voltage,
                      settings["lengths_m"][name], settings["max_drop_percent"][name],
                      settings["current_density_a_mm2"])
         for name, ckind, design, operating, voltage
-        in _circuit_inputs(kind, result, specs, settings)
+        in circuit_inputs(kind, result, specs, settings)
     ]
     return {
         "circuits": circuits,
@@ -168,7 +172,6 @@ def size_cables(kind, result, specs, settings):
         "total_loss_w": sum(c["loss_w"] for c in circuits if c["loss_w"] is not None),
         "overall": "fail" if any(c["status"] == "fail" for c in circuits) else "pass",
     }
-
 
 def cable_notes(cables, losses):
     """Notices that link the cable results to the loss budget."""

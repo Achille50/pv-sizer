@@ -15,6 +15,7 @@ FORM_FIELDS = {
         ("wp", "W", 1, True), ("voc", "V", 1, True), ("vmp", "V", 1, True),
         ("isc", "A", 1, True), ("imp", "A", 1, True),
         ("temp_coeff_voc", "%/°C", 100, True), ("efficiency", "%", 100, False),
+        ("max_series_fuse_a", "A", 1, False),
     ),
     "battery": (
         ("voltage_v", "V", 1, True), ("ah", "Ah", 1, True),
