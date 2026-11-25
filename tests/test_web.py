@@ -1,3 +1,5 @@
+from web.forms import FORM_DEFAULTS, GRID_FORM_DEFAULTS
+from web.projects import dump_project
 from fastapi.testclient import TestClient
 from web.main import app
 import json
@@ -526,3 +528,58 @@ def test_french_protection_devices(monkeypatch):
     french.get("/lang/fr", follow_redirects=True)
     r = french.post("/offgrid", data=LOCATION)
     assert "Dispositifs de protection" in r.text and "Protection de la batterie" in r.text
+
+def project_text(kind="offgrid", **changes):
+    base = FORM_DEFAULTS if kind == "offgrid" else {**GRID_FORM_DEFAULTS, "export_allowed": "yes"}
+    values = {**base, "latitude": "6.37", "longitude": "2.43", "project_name": "Clinic", **changes}
+    return dump_project(kind, values)
+
+
+def test_results_offer_the_downloads(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 200
+    for expected in ('formaction="/report/pdf"', 'formaction="/export/csv"',
+                     'formaction="/export/json"', 'name="project_json"'):
+        assert expected in r.text, expected
+
+
+def test_pdf_report_download(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/report/pdf", data={"project_json": project_text()})
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/pdf"
+    assert 'filename="Clinic-report.pdf"' in r.headers["content-disposition"]
+    assert r.content.startswith(b"%PDF")
+
+
+def test_pdf_report_for_a_grid_project_in_french(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/report/pdf", data={"project_json": project_text("grid")})
+    assert r.status_code == 200 and r.content.startswith(b"%PDF")
+
+
+def test_report_rejects_missing_or_damaged_project_data():
+    client = TestClient(app)
+    for data in ({}, {"project_json": "{ nope"}):
+        r = client.post("/report/pdf", data=data)
+        assert r.status_code == 400
+        assert "not a valid PV Sizer project" in r.text
+
+
+def test_json_and_csv_exports(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    client = TestClient(app)
+    r = client.post("/export/json", data={"project_json": project_text()})
+    assert r.status_code == 200 and r.json()["result"]["load"]["daily_wh"] == 1316
+    assert 'filename="Clinic-results.json"' in r.headers["content-disposition"]
+    r = client.post("/export/csv", data={"project_json": project_text()})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert r.content.startswith(b"\xef\xbb\xbfsection,item,value,unit")
+    assert b"summary,daily_energy_wh,1316,Wh/day" in r.content
+
+
+def test_unknown_export_format_is_404():
+    assert TestClient(app).post("/export/xml", data={}).status_code == 404

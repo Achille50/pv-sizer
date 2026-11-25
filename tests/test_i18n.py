@@ -177,3 +177,16 @@ def test_protection_dynamic_keys_exist():
                 "no_rating_in_range", "above_range", "rule_string", "rule_array",
                 "rule_basic", "voltage_cold", "battery_voltage"):
         assert f"prot.note.{key}" in en, key
+
+def test_report_keys_exist():
+    en = TRANSLATIONS["en"]
+    for kind in ("offgrid", "grid"):
+        assert f"report.type.{kind}" in en
+    for i in range(1, 7):
+        assert f"report.limit.{i}" in en
+    for key in ("pvgis", "nasa", "iec_712", "iec_552", "iec_228", "iec_61730",
+                "iec_60269", "note"):
+        assert f"report.ref.{key}" in en, key
+    for key in ("intro", "load", "pv", "modules", "battery", "inverter", "controller",
+                "yield", "required", "production", "losses", "cables", "protection"):
+        assert f"report.method.{key}" in en, key

@@ -1,0 +1,10 @@
+<div class="downloads-box">
+  <h3>{{ t("report.downloads.title") }}</h3>
+  <form method="post">
+    <input type="hidden" name="project_json" value="{{ project_json }}">
+    <button type="submit" formaction="/report/pdf">{{ t("report.download_pdf") }}</button>
+    <button type="submit" class="secondary" formaction="/export/csv">{{ t("report.download_csv") }}</button>
+    <button type="submit" class="secondary" formaction="/export/json">{{ t("report.download_json") }}</button>
+  </form>
+  <p class="hint">{{ t("report.downloads.hint") }}</p>
+</div>

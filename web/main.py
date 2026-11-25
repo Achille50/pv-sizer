@@ -31,6 +31,10 @@ from web.projects import dump_project, load_project, project_filename
 from web.solar_input import resolve_solar, solar_view
 from engine.cables import CIRCUITS, cable_notes, size_cables
 from engine.protection import size_protection
+from datetime import datetime, timezone
+
+from reports.export import results_to_csv, results_to_json
+from reports.pdf import build_report
 
 BASE_DIR = Path(__file__).parent
 app = FastAPI()
@@ -137,31 +141,54 @@ def grid_home(request: Request):
     return render(request, "grid_form.html",
                   {"values": GRID_FORM_DEFAULTS, "months": MONTHS, "error": None})
 
+async def analyze(kind, values, lang):
+    """The whole sizing pipeline for a project. Raises ValueError (UserError) on bad input."""
+    outcome = await run_in_threadpool(
+        resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
+    t = translator(lang)
+    if kind == "offgrid":
+        requirements = build_offgrid_requirements(values, worst_month(outcome["resource"])[1])
+        assumptions = {"losses": build_losses(values, "offgrid")}
+        cable_settings = build_cable_settings(values, "offgrid")
+        run = run_offgrid(values, requirements, catalog_for(values, strict=True), t,
+                          assumptions=assumptions)
+    else:
+        requirements = build_gridtied_requirements(
+            values, monthly_psh=outcome["resource"]["monthly_psh_h_per_day"])
+        assumptions = {"losses": build_losses(values, "grid")}
+        cable_settings = build_cable_settings(values, "grid")
+        run = run_gridtied(values, requirements, catalog_for(values, strict=True), t,
+                           assumptions=assumptions)
+    protection = size_protection(kind, run["result"], run["specs"], cable_settings)
+    cables = size_cables(kind, run["result"], run["specs"], cable_settings,
+                         device_ratings=protection["ratings"])
+    return {
+        "kind": kind, "values": values, "requirements": requirements,
+        "solar": solar_view(outcome), "result": run["result"],
+        "selection": run["selection"], "cables": cables, "protection": protection,
+        "cable_notes": cable_notes(cables, run["result"]["assumptions"].get("losses")),
+    }
+
+
+def _results_context(analysis):
+    keys = ("result", "solar", "selection", "cables", "cable_notes", "protection")
+    context = {key: analysis[key] for key in keys}
+    context["project_json"] = dump_project(analysis["kind"], analysis["values"])
+    context["months"] = MONTHS
+    return context
+
+
 @app.post("/offgrid", response_class=HTMLResponse)
 async def offgrid(request: Request):
     form = await request.form()
     values = form_values(form)
     lang = get_language(request)
     try:
-        outcome = await run_in_threadpool(
-            resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
-        design_psh = worst_month(outcome["resource"])[1]
-        requirements = build_offgrid_requirements(values, design_psh)
-        assumptions = {"losses": build_losses(values, "offgrid")}
-        cable_settings = build_cable_settings(values, "offgrid")
-        run = run_offgrid(values, requirements, catalog_for(values, strict=True),
-                          translator(lang), assumptions=assumptions)
-        protection = size_protection("offgrid", run["result"], run["specs"], cable_settings)
-        cables = size_cables("offgrid", run["result"], run["specs"], cable_settings,
-                             device_ratings=protection["ratings"])
-        notes = cable_notes(cables, run["result"]["assumptions"].get("losses"))
+        analysis = await analyze("offgrid", values, lang)
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "form.html", {"values": values, "error": error}, 400)
-    return render(request, "results.html", {
-        "result": run["result"], "solar": solar_view(outcome),
-        "selection": run["selection"], "cables": cables, "cable_notes": notes,
-        "protection": protection})
+    return render(request, "results.html", _results_context(analysis))
 
 
 @app.post("/grid", response_class=HTMLResponse)
@@ -170,26 +197,62 @@ async def grid(request: Request):
     values = grid_form_values(form)
     lang = get_language(request)
     try:
-        outcome = await run_in_threadpool(
-            resolve_solar, values, cache=SOLAR_CACHE, providers=SOLAR_PROVIDERS)
-        monthly_psh = outcome["resource"]["monthly_psh_h_per_day"]
-        requirements = build_gridtied_requirements(values, monthly_psh=monthly_psh)
-        assumptions = {"losses": build_losses(values, "grid")}
-        cable_settings = build_cable_settings(values, "grid")
-        run = run_gridtied(values, requirements, catalog_for(values, strict=True),
-                           translator(lang), assumptions=assumptions)
-        protection = size_protection("grid", run["result"], run["specs"], cable_settings)
-        cables = size_cables("grid", run["result"], run["specs"], cable_settings,
-                             device_ratings=protection["ratings"])
-        notes = cable_notes(cables, run["result"]["assumptions"].get("losses"))
+        analysis = await analyze("grid", values, lang)
     except ValueError as exc:
         error = translate_error(lang, exc)
         return render(request, "grid_form.html",
                       {"values": values, "months": MONTHS, "error": error}, 400)
-    return render(request, "grid_results.html", {
-        "result": run["result"], "months": MONTHS, "solar": solar_view(outcome),
-        "selection": run["selection"], "cables": cables, "cable_notes": notes,
-        "protection": protection})
+    return render(request, "grid_results.html", _results_context(analysis))
+
+
+async def _analysis_from_project(request, lang):
+    form = await request.form()
+    text = form.get("project_json", "")
+    if not isinstance(text, str):
+        raise UserError("err.bad_project_file")
+    project = load_project(text.encode("utf-8"))
+    return await analyze(project["type"], project["values"], lang)
+
+
+def _download(content, media_type, filename):
+    return Response(content=content, media_type=media_type,
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+def _generated_at():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+
+
+@app.post("/report/pdf")
+async def report_pdf(request: Request):
+    lang = get_language(request)
+    try:
+        analysis = await _analysis_from_project(request, lang)
+    except ValueError as exc:
+        return render(request, "open.html", {"error": translate_error(lang, exc)}, 400)
+    ctx = {**analysis, "t": translator(lang), "n": number_formatter(lang),
+           "g": value_formatter(lang), "lang": lang, "generated_at": _generated_at()}
+    pdf = await run_in_threadpool(build_report, ctx)
+    name = project_filename(analysis["values"].get("project_name", ""))
+    return _download(pdf, "application/pdf", f"{name}-report.pdf")
+
+
+@app.post("/export/{fmt}")
+async def export_results(fmt: str, request: Request):
+    if fmt not in ("json", "csv"):
+        raise HTTPException(status_code=404)
+    lang = get_language(request)
+    try:
+        analysis = await _analysis_from_project(request, lang)
+    except ValueError as exc:
+        return render(request, "open.html", {"error": translate_error(lang, exc)}, 400)
+    ctx = {**analysis, "generated_at": _generated_at()}
+    name = project_filename(analysis["values"].get("project_name", ""))
+    if fmt == "json":
+        return _download(results_to_json(ctx).encode("utf-8"), "application/json",
+                         f"{name}-results.json")
+    return _download(("\ufeff" + results_to_csv(ctx)).encode("utf-8"),
+                     "text/csv; charset=utf-8", f"{name}-results.csv")
 
 @app.post("/save/{kind}")
 async def save_project(kind: str, request: Request):

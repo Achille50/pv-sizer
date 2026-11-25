@@ -39,3 +39,5 @@ nav .current { font-weight: 700; }
 tr.fail td { background: #fde7e7; }
 .protection-box { margin: 1rem 0; }
 tr.not_required td { color: #566; }
+.downloads-box { margin: 1rem 0; }
+.downloads-box button { margin: .2rem .5rem .2rem 0; }
