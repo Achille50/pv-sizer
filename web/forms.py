@@ -1,3 +1,4 @@
+import math
 import copy
 
 from engine.errors import UserError
@@ -93,15 +94,20 @@ def form_values(form):
 def _num(text, key, **params):
     """Text to number (accepts 4,5 as 4.5); raises a translatable error."""
     try:
-        return float(str(text).strip().replace(",", "."))
+        value = float(str(text).strip().replace(",", "."))
     except ValueError:
         raise UserError(key, **params) from None
+    if not math.isfinite(value):    # "nan", "inf" and "1e999" are not usable numbers
+        raise UserError(key, **params)
+    return value
 
 
 parse_number = _num   # public name for other modules
 
-
+MAX_FORM_ROWS = 100
 def _parse_appliances(values):
+    if len(values["rows"]) > MAX_FORM_ROWS:
+        raise UserError("err.too_many_rows", max=MAX_FORM_ROWS)
     appliances = []
     for n, row in enumerate(values["rows"], start=1):
         # Quantity and surge are pre-filled in new rows, so only these

@@ -9,7 +9,24 @@ from web.forms import DEFAULT_GRID_VALUES, FORM_DEFAULTS, GRID_FORM_DEFAULTS, gr
 from engine.errors import UserError
 from engine.losses import default_losses
 from engine.cables import default_cable_settings
+from web.forms import MAX_FORM_ROWS, parse_number
 
+
+@pytest.mark.parametrize("text", ["nan", "inf", "-inf", "1e999", "abc", ""])
+def test_unusable_numbers_are_rejected_with_a_translatable_error(text):
+    with pytest.raises(UserError) as info:
+        parse_number(text, "err.psh_nan")
+    assert info.value.key == "err.psh_nan"
+
+
+def test_comma_and_underscore_numbers_still_work():
+    assert parse_number("4,5", "err.psh_nan") == 4.5
+    assert parse_number("1e2", "err.psh_nan") == 100
+
+
+def test_the_row_cap_matches_the_project_file_cap():
+    from web.projects import MAX_ROWS
+    assert MAX_FORM_ROWS == MAX_ROWS
 def grid_values(**changes):
     return {**copy.deepcopy(DEFAULT_GRID_VALUES), "export_allowed": "yes", **changes}
 

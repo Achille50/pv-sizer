@@ -1,3 +1,4 @@
+import copy
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -113,7 +114,11 @@ def set_mode(code: str, next_page: str = Query("/", alias="next")):
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return render(request, "form.html", {"values": FORM_DEFAULTS, "error": None})
+    t = translator(get_language(request))
+    values = copy.deepcopy(FORM_DEFAULTS)
+    for row, key in zip(values["rows"], ("sample.fan", "sample.led", "sample.fridge")):
+        row["name"] = t(key)       # the sample appliances follow the language
+    return render(request, "form.html", {"values": values, "error": None})
 
 
 @app.get("/offgrid/row", response_class=HTMLResponse)
@@ -185,7 +190,7 @@ async def offgrid(request: Request):
     lang = get_language(request)
     try:
         analysis = await analyze("offgrid", values, lang)
-    except ValueError as exc:
+    except (ValueError, ArithmeticError) as exc:
         error = translate_error(lang, exc)
         return render(request, "form.html", {"values": values, "error": error}, 400)
     return render(request, "results.html", _results_context(analysis))
@@ -198,7 +203,7 @@ async def grid(request: Request):
     lang = get_language(request)
     try:
         analysis = await analyze("grid", values, lang)
-    except ValueError as exc:
+    except (ValueError, ArithmeticError) as exc:
         error = translate_error(lang, exc)
         return render(request, "grid_form.html",
                       {"values": values, "months": MONTHS, "error": error}, 400)
@@ -228,7 +233,7 @@ async def report_pdf(request: Request):
     lang = get_language(request)
     try:
         analysis = await _analysis_from_project(request, lang)
-    except ValueError as exc:
+    except (ValueError, ArithmeticError) as exc:
         return render(request, "open.html", {"error": translate_error(lang, exc)}, 400)
     ctx = {**analysis, "t": translator(lang), "n": number_formatter(lang),
            "g": value_formatter(lang), "lang": lang, "generated_at": _generated_at()}
@@ -244,7 +249,7 @@ async def export_results(fmt: str, request: Request):
     lang = get_language(request)
     try:
         analysis = await _analysis_from_project(request, lang)
-    except ValueError as exc:
+    except (ValueError, ArithmeticError) as exc:
         return render(request, "open.html", {"error": translate_error(lang, exc)}, 400)
     ctx = {**analysis, "generated_at": _generated_at()}
     name = project_filename(analysis["values"].get("project_name", ""))

@@ -583,3 +583,9 @@ def test_json_and_csv_exports(monkeypatch):
 
 def test_unknown_export_format_is_404():
     assert TestClient(app).post("/export/xml", data={}).status_code == 404
+
+def test_sample_appliance_names_follow_the_language():
+    assert "Fan" in TestClient(app).get("/").text
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    assert "Ventilateur" in french.get("/").text

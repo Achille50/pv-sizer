@@ -1,6 +1,6 @@
 """Text clean-up for the PDF fonts (the standard fonts use the Windows-1252 character set)."""
 
-REPLACEMENTS = {"≥": ">=", "≤": "<=", "→": "->", "−": "-", "≈": "~"}
+REPLACEMENTS = {"≥": ">=", "≤": "<=", "→": "->", "−": "-", "≈": "~", "²": "2"}
 
 
 def pdf_text(text):

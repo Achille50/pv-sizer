@@ -12,13 +12,14 @@
     <tbody>
       {% for d in protection.devices %}
       {% set label = t("device." ~ d.name) %}
+      {% set skip = d.status == "not_required" %}
       <tr class="{{ d.status }}">
         <td>{{ label[:1]|upper }}{{ label[1:] }}{% if d.count > 1 %} × {{ d.count }}{% endif %}</td>
-        <td>{{ n(d.min_rating_a, 1) }}</td>
-        <td>{% if d.max_rating_a is not none %}{{ n(d.max_rating_a, 1) }}{% else %}-{% endif %}</td>
+        <td>{% if skip %}-{% else %}{{ n(d.min_rating_a, 1) }}{% endif %}</td>
+        <td>{% if skip or d.max_rating_a is none %}-{% else %}{{ n(d.max_rating_a, 1) }}{% endif %}</td>
         <td>{% if d.suggested_rating_a %}{{ d.suggested_rating_a }}{% else %}-{% endif %}</td>
-        <td>{{ n(d.voltage_min_v, 0) }}</td>
-        <td>{% if d.status == "not_required" %}{{ t("protection.status.not_required") }}{% else %}{{ t("status." ~ d.status) }}{% endif %}</td>
+        <td>{% if skip %}-{% else %}{{ n(d.voltage_min_v, 0) }}{% endif %}</td>
+        <td>{% if skip %}{{ t("protection.status.not_required") }}{% else %}{{ t("status." ~ d.status) }}{% endif %}</td>
       </tr>
       <tr><td colspan="6" class="hint">{% for note in d.notes %}{{ t(note.key, **note.params) }} {% endfor %}</td></tr>
       {% endfor %}

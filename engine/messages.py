@@ -130,3 +130,6 @@ MESSAGES.update({
     "err.cable_ac_voltage": "The AC voltage must be between {low} and {high} V",
     "err.cable_ac_voltage_nan": "The AC voltage must be a number",
 })
+MESSAGES.update({
+    "err.too_many_rows": "At most {max} appliance rows are allowed",
+})

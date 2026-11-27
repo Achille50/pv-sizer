@@ -1,0 +1,6 @@
+{
+  "sample.fan": "Ventilateur",
+  "sample.led": "Lampe LED",
+  "sample.fridge": "Réfrigérateur",
+  "err.too_many_rows": "Au plus {max} lignes d'appareils sont autorisées"
+}

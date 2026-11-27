@@ -39,6 +39,8 @@ class _Formatter(string.Formatter):
         self.lang = lang
 
     def format_field(self, value, format_spec):
+        if isinstance(value, float) and not format_spec and value.is_integer():
+            value = int(value)      # 100.0 is shown as 100
         text = super().format_field(value, format_spec)
         if self.lang == "fr" and isinstance(value, float):
             text = text.replace(".", ",")

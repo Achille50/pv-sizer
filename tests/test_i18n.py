@@ -190,3 +190,10 @@ def test_report_keys_exist():
     for key in ("intro", "load", "pv", "modules", "battery", "inverter", "controller",
                 "yield", "required", "production", "losses", "cables", "protection"):
         assert f"report.method.{key}" in en, key
+
+def test_whole_numbers_have_no_trailing_zero_in_messages():
+    english = translate("en", "check.string_voc_cold.ok", voc=52.1, limit=100.0)
+    french = translate("fr", "check.string_voc_cold.ok", voc=52.1, limit=100.0)
+    assert "(100 V)" in english and "100.0" not in english
+    assert "52,1 V" in french and "(100 V)" in french
+    assert "0,8-1,3" in translate("fr", "check.dc_ac_ratio.ok", ratio=0.8, low=0.8, high=1.3)

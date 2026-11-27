@@ -5,7 +5,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, KeepTogether
 
 from engine.load import appliance_daily_wh
 from engine.validation import MONTH_NAMES
@@ -80,7 +80,7 @@ def _table(rows, widths, *, header=True, fail_rows=()):
     for r in fail_rows:
         commands.append(("BACKGROUND", (0, r), (-1, r), RED_BG))
     table.setStyle(TableStyle(commands))
-    return table
+    return KeepTogether([table]) if len(rows) <= 14 else table
 
 
 def _heading(number, text):
@@ -321,12 +321,13 @@ def _protection(ctx):
              t("protection.col.status")]]
     for d in devices:
         label = _cap(t("device." + d["name"])) + (f" x {d['count']}" if d["count"] > 1 else "")
-        status = (t("protection.status.not_required") if d["status"] == "not_required"
-                  else t("status." + d["status"]))
-        rows.append([label, n(d["min_rating_a"], 1),
-                     n(d["max_rating_a"], 1) if d["max_rating_a"] is not None else "-",
+        skip = d["status"] == "not_required"
+        status = (t("protection.status.not_required") if skip else t("status." + d["status"]))
+        rows.append([label,
+                     "-" if skip else n(d["min_rating_a"], 1),
+                     "-" if skip or d["max_rating_a"] is None else n(d["max_rating_a"], 1),
                      str(d["suggested_rating_a"]) if d["suggested_rating_a"] else "-",
-                     n(d["voltage_min_v"]), status])
+                     "-" if skip else n(d["voltage_min_v"]), status])
     fail_rows = [i for i, d in enumerate(devices, start=1) if d["status"] == "fail"]
     story = [_heading(9, t("protection.title")), _p(t("protection.warning"), NOTICE),
              _table(rows, [48, 22, 22, 24, 30, 28], fail_rows=fail_rows)]

@@ -50,7 +50,7 @@ def pdf_text_of(data):
 # --- text safety ---
 def test_unsupported_symbols_are_replaced_and_accents_are_kept():
     assert pdf_text("Iz ≥ In") == "Iz >= In"
-    assert pdf_text("Énergie journalière × 2 m² à 25 °C") == "Énergie journalière × 2 m² à 25 °C"
+    assert pdf_text("Énergie journalière × 2 m² à 25 °C") == "Énergie journalière × 2 m2 à 25 °C"
     assert pdf_text("emoji ☀") == "emoji ?"
 
 
