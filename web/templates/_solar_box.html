@@ -45,15 +45,12 @@
   </table>
 
   <h4>{{ t("solar.monthly") }}</h4>
-  <div class="table-wrap">
-  <table>
-    <thead><tr>
-      {% for m in months %}<th class="{{ 'design' if loop.index0 == solar.design_month else '' }}">{{ t("month." ~ m|lower) }}</th>{% endfor %}
-    </tr></thead>
-    <tbody><tr>
-      {% for v in r.monthly_psh_h_per_day %}<td class="{{ 'design' if loop.index0 == solar.design_month else '' }}">{{ n(v, 2) }}</td>{% endfor %}
-    </tr></tbody>
-  </table>
+  <div class="month-grid">
+    {% for v in r.monthly_psh_h_per_day %}
+    <div class="month{% if loop.index0 == solar.design_month %} design{% endif %}">
+      <span>{{ t("month." ~ months[loop.index0]|lower) }}</span><strong>{{ n(v, 2) }}</strong>
+    </div>
+    {% endfor %}
   </div>
   <p>{{ t("solar.worst", month=t("month." ~ months[solar.design_month]|lower), psh=n(solar.design_psh, 2)) }}</p>
   {% if r.license %}<p class="hint">{{ t("solar.license", license=r.license, provider=r.provider) }}</p>{% endif %}

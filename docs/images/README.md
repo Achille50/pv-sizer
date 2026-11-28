@@ -32,7 +32,7 @@ systems. *PV Sizer* is the working name; the planned product name is *Solvion*.
 
 ## Screenshots
 
-<!-- Add screenshots to docs/images and list them here, for example:
+<!-- Add screenshots to docs/images offgridreport.png, gridreport.png
 ![Results page](docs/images/results.png) -->
 
 ## Quick start

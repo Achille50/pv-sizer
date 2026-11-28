@@ -3,7 +3,7 @@
   <h3>{{ t("protection.title") }}</h3>
   <p class="notice warn">{{ t("protection.warning") }}</p>
   <div class="table-wrap">
-  <table>
+  <table class="stack">
     <thead><tr>
       <th>{{ t("protection.col.device") }}</th><th>{{ t("protection.col.min") }}</th>
       <th>{{ t("protection.col.max") }}</th><th>{{ t("protection.col.rating") }}</th>
@@ -14,14 +14,14 @@
       {% set label = t("device." ~ d.name) %}
       {% set skip = d.status == "not_required" %}
       <tr class="{{ d.status }}">
-        <td>{{ label[:1]|upper }}{{ label[1:] }}{% if d.count > 1 %} × {{ d.count }}{% endif %}</td>
-        <td>{% if skip %}-{% else %}{{ n(d.min_rating_a, 1) }}{% endif %}</td>
-        <td>{% if skip or d.max_rating_a is none %}-{% else %}{{ n(d.max_rating_a, 1) }}{% endif %}</td>
-        <td>{% if d.suggested_rating_a %}{{ d.suggested_rating_a }}{% else %}-{% endif %}</td>
-        <td>{% if skip %}-{% else %}{{ n(d.voltage_min_v, 0) }}{% endif %}</td>
-        <td>{% if skip %}{{ t("protection.status.not_required") }}{% else %}{{ t("status." ~ d.status) }}{% endif %}</td>
+        <td data-label="{{ t('protection.col.device') }}">{{ label[:1]|upper }}{{ label[1:] }}{% if d.count > 1 %} × {{ d.count }}{% endif %}</td>
+        <td data-label="{{ t('protection.col.min') }}">{% if skip %}-{% else %}{{ n(d.min_rating_a, 1) }}{% endif %}</td>
+        <td data-label="{{ t('protection.col.max') }}">{% if skip or d.max_rating_a is none %}-{% else %}{{ n(d.max_rating_a, 1) }}{% endif %}</td>
+        <td data-label="{{ t('protection.col.rating') }}">{% if d.suggested_rating_a %}{{ d.suggested_rating_a }}{% else %}-{% endif %}</td>
+        <td data-label="{{ t('protection.col.voltage') }}">{% if skip %}-{% else %}{{ n(d.voltage_min_v, 0) }}{% endif %}</td>
+        <td data-label="{{ t('protection.col.status') }}">{% if skip %}{{ t("protection.status.not_required") }}{% else %}{{ t("status." ~ d.status) }}{% endif %}</td>
       </tr>
-      <tr><td colspan="6" class="hint">{% for note in d.notes %}{{ t(note.key, **note.params) }} {% endfor %}</td></tr>
+      <tr class="notes-row"><td class="notes" colspan="6">{% for note in d.notes %}{{ t(note.key, **note.params) }} {% endfor %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -41,3 +41,37 @@ tr.fail td { background: #fde7e7; }
 tr.not_required td { color: #566; }
 .downloads-box { margin: 1rem 0; }
 .downloads-box button { margin: .2rem .5rem .2rem 0; }
+/* month column stays visible while a wide table scrolls sideways */
+table.sticky-first th:first-child, table.sticky-first td:first-child {
+  position: sticky; left: 0; background: #fff; box-shadow: 1px 0 0 #d5d9e0;
+}
+table.sticky-first th:first-child { background: #f1f3f6; }
+
+/* phones: tables with few rows become stacked cards */
+@media (max-width: 640px) {
+  table.stack, table.stack tbody, table.stack tr, table.stack td {
+    display: block; width: 100%; box-sizing: border-box;
+  }
+  table.stack thead {   /* hidden visually, still available to screen readers */
+    position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;
+  }
+  table.stack tr { margin-bottom: .7rem; border: 1px solid #d5d9e0; background: #fff; }
+  table.stack td {
+    display: flex; justify-content: space-between; gap: 1rem; text-align: right;
+    border: 0; border-bottom: 1px solid #eef0f3;
+  }
+  table.stack td::before { content: attr(data-label); font-weight: 600; color: #566; text-align: left; }
+  table.stack td:first-child { background: #f0f4f2; font-weight: 700; }
+  table.stack tr.fail td:first-child { background: #fde7e7; }
+  table.stack tr.notes-row { border-style: dashed; margin-top: -.5rem; background: transparent; }
+  table.stack td.notes { display: block; text-align: left; font-weight: 400; background: transparent;
+                         font-size: .85rem; color: #566; border: 0; }
+  table.stack td.notes::before { content: none; }
+}
+.month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+              gap: .4rem; margin: .5rem 0; }
+.month-grid .month { background: #fff; border: 1px solid #d5d9e0; border-radius: 6px;
+                     padding: .3rem .4rem; text-align: center; }
+.month-grid .month span { display: block; font-size: .75rem; color: #566; }
+.month-grid .month strong { font-size: 1rem; }
+.month-grid .month.design { background: #fff6e0; border-color: #e0a100; }

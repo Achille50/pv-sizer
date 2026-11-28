@@ -20,7 +20,7 @@
   {% if selection.alternatives %}
   <h4>{{ t("equip.alternatives.title") }}</h4>
   <div class="table-wrap">
-  <table>
+  <table class="stack">
     <thead><tr>
       <th>{{ t("equip.alternatives.col.rank") }}</th><th>{{ t("equip.alternatives.col.equipment") }}</th>
       <th>{{ t("equip.alternatives.col.checks") }}</th><th>{{ t("equip.alternatives.col.fit") }}</th>
@@ -28,10 +28,10 @@
     <tbody>
       {% for row in selection.alternatives %}
       <tr>
-        <td>{{ row.rank }}</td>
-        <td>{% for p in row.parts %}{{ t("equip.category." ~ p.category) }}: {{ p.name }}{% if p.count %} x{{ p.count }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td>
-        <td>{{ t("status." ~ row.overall) }}</td>
-        <td>{{ n(row.score, 2) }}</td>
+        <td data-label="{{ t('equip.alternatives.col.rank') }}">{{ row.rank }}</td>
+        <td data-label="{{ t('equip.alternatives.col.equipment') }}">{% for p in row.parts %}{{ t("equip.category." ~ p.category) }}: {{ p.name }}{% if p.count %} x{{ p.count }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td>
+        <td data-label="{{ t('equip.alternatives.col.checks') }}">{{ t("status." ~ row.overall) }}</td>
+        <td data-label="{{ t('equip.alternatives.col.fit') }}">{{ n(row.score, 2) }}</td>
       </tr>
       {% endfor %}
     </tbody>

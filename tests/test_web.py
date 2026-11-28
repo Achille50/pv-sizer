@@ -589,3 +589,20 @@ def test_sample_appliance_names_follow_the_language():
     french = TestClient(app)
     french.get("/lang/fr", follow_redirects=True)
     assert "Ventilateur" in french.get("/").text
+
+def test_wide_result_tables_can_stack_on_phones(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    for path, data in (("/offgrid", LOCATION),
+                       ("/grid", {**GRID_VALID, "latitude": "6.37", "longitude": "2.43"})):
+        r = TestClient(app).post(path, data=data)
+        assert r.status_code == 200
+        assert 'class="stack"' in r.text
+        assert r.text.count("data-label=") >= 10
+    assert 'class="sticky-first"' in r.text        # the grid page's monthly table
+
+def test_monthly_sun_hours_are_a_wrapping_grid_not_a_wide_table(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/solar/preview", data={"latitude": "6.37", "longitude": "2.43"})
+    assert r.status_code == 200
+    assert 'class="month-grid"' in r.text
+    assert r.text.count('<div class="month') == 13        # the grid itself and 12 months
