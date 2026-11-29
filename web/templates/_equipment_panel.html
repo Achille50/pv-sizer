@@ -18,26 +18,30 @@
   {% if selection.system_voltage_v %}<p>{{ t("equip.panel.voltage", value=selection.system_voltage_v) }}</p>{% endif %}
   {% if selection.dod_used is not none %}<p>{{ t("equip.panel.dod", value=n(selection.dod_used * 100)) }}</p>{% endif %}
   {% if selection.alternatives %}
-  <h4>{{ t("equip.alternatives.title") }}</h4>
-  <div class="table-wrap">
-  <table class="stack">
-    <thead><tr>
-      <th>{{ t("equip.alternatives.col.rank") }}</th><th>{{ t("equip.alternatives.col.equipment") }}</th>
-      <th>{{ t("equip.alternatives.col.checks") }}</th><th>{{ t("equip.alternatives.col.fit") }}</th>
-    </tr></thead>
-    <tbody>
-      {% for row in selection.alternatives %}
-      <tr>
-        <td data-label="{{ t('equip.alternatives.col.rank') }}">{{ row.rank }}</td>
-        <td data-label="{{ t('equip.alternatives.col.equipment') }}">{% for p in row.parts %}{{ t("equip.category." ~ p.category) }}: {{ p.name }}{% if p.count %} x{{ p.count }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td>
-        <td data-label="{{ t('equip.alternatives.col.checks') }}">{{ t("status." ~ row.overall) }}</td>
-        <td data-label="{{ t('equip.alternatives.col.fit') }}">{{ n(row.score, 2) }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  <p class="hint">{{ t("equip.alternatives.note") }}</p>
+  <details class="fold">
+    <summary><span>{{ t("equip.alternatives.title") }}</span></summary>
+    <div class="fold-body">
+      <div class="table-wrap">
+      <table class="stack">
+        <thead><tr>
+          <th>{{ t("equip.alternatives.col.rank") }}</th><th>{{ t("equip.alternatives.col.equipment") }}</th>
+          <th>{{ t("equip.alternatives.col.checks") }}</th><th>{{ t("equip.alternatives.col.fit") }}</th>
+        </tr></thead>
+        <tbody>
+          {% for row in selection.alternatives %}
+          <tr>
+            <td data-label="{{ t('equip.alternatives.col.rank') }}">{{ row.rank }}</td>
+            <td data-label="{{ t('equip.alternatives.col.equipment') }}">{% for p in row.parts %}{{ t("equip.category." ~ p.category) }}: {{ p.name }}{% if p.count %} x{{ p.count }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td>
+            <td data-label="{{ t('equip.alternatives.col.checks') }}">{{ t("status." ~ row.overall) }}</td>
+            <td data-label="{{ t('equip.alternatives.col.fit') }}">{{ n(row.score, 2) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <p class="hint">{{ t("equip.alternatives.note") }}</p>
+    </div>
+  </details>
   {% endif %}
 </div>
 {% endif %}

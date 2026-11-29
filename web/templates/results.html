@@ -21,24 +21,30 @@
                 surge=n(result.inverter_required.surge_w)) }}</td></tr>
   <tr><td>{{ t("results.controller") }}</td><td>{{ n(result.controller_required_current_a, 1) }} A</td></tr>
 </table>
+
+<h3>{{ t("results.checks") }}</h3>
+<ul class="checks">
+  {% for c in result.checks %}
+  <li class="check {{ c.status }}"><strong>{{ t("status." ~ c.status) }}</strong> {{ t(c.key, **c.params) }}</li>
+  {% endfor %}
+</ul>
+
+{% include "_downloads.html" %}
 {% include "_solar_box.html" %}
 {% include "_equipment_panel.html" %}
 {% include "_losses_box.html" %}
 {% include "_cables_box.html" %}
 {% include "_protection_box.html" %}
-{% include "_downloads.html" %}
-<h3>{{ t("results.checks") }}</h3>
-<ul class="checks">
-  {% for c in result.checks %}
-  <li class="check {{ c.status }}"><strong>{{ t("status." ~ c.status) }}</strong>{{ t(c.key, **c.params) }}</li>
-  {% endfor %}
-</ul>
 
-<h3>{{ t("results.assumptions") }}</h3>
-<ul>
-  {% for key, value in result.assumptions.items() %}
-  {% if key != "losses" %}<li>{{ t("assumption." ~ key) }} : {{ g(value) }}</li>{% endif %}
-  {% endfor %}
-</ul>
+<details class="fold">
+  <summary><span>{{ t("results.assumptions") }}</span></summary>
+  <div class="fold-body">
+    <ul>
+      {% for key, value in result.assumptions.items() %}
+      {% if key != "losses" %}<li>{{ t("assumption." ~ key) }} : {{ g(value) }}</li>{% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</details>
 <p><a href="/">{{ t("results.change_inputs") }}</a></p>
 {% endblock %}

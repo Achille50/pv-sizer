@@ -14,7 +14,7 @@
   "err.psh_month_nan": "Les heures de plein soleil pour {month} doivent être un nombre",
   "err.self_consumption_nan": "La part d'autoconsommation doit être un nombre",
   "err.self_consumption_range": "La part d'autoconsommation doit être comprise entre 0 et 100 %",
-  "err.bad_project_file": "Ce fichier n'est pas un projet PV Sizer valide",
+  "err.bad_project_file": "Ce fichier n'est pas un fichier de projet valide",
   "err.project_too_large": "Le fichier est trop volumineux pour être un projet",
   "err.choose_file": "Choisissez d'abord un fichier de projet",
   "err.watts_positive": "{name} : la puissance doit être supérieure à 0 W",

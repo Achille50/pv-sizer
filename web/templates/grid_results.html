@@ -22,39 +22,6 @@
   <tr><td>{{ t("grid_results.self_sufficiency") }}</td><td>{{ n(a.self_sufficiency * 100) }} %</td></tr>
 </table>
 
-{% include "_solar_box.html" %}
-{% include "_equipment_panel.html" %}
-{% include "_losses_box.html" %}
-{% include "_cables_box.html" %}
-{% include "_protection_box.html" %}
-{% include "_downloads.html" %}
-
-<h3>{{ t("grid_results.monthly") }}</h3>
-<div class="table-wrap">
-<table class="sticky-first">
-  <thead>
-    <tr>
-      <th>{{ t("grid.col.month") }}</th><th>{{ t("grid_results.col.production") }}</th>
-      <th>{{ t("grid_results.col.consumption") }}</th><th>{{ t("grid_results.col.used") }}</th>
-      <th>{{ t("grid_results.col.imported") }}</th><th>{{ t("grid_results.col.exported") }}</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for month in months %}
-    {% set i = loop.index0 %}
-    <tr>
-      <td>{{ t("month." ~ month|lower) }}</td>
-      <td>{{ n(result.production_kwh[i]) }}</td>
-      <td>{{ n(result.balance.consumption_kwh[i]) }}</td>
-      <td>{{ n(result.balance.self_consumed_kwh[i]) }}</td>
-      <td>{{ n(result.balance.imported_kwh[i]) }}</td>
-      <td>{{ n(result.balance.exported_kwh[i]) }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-</div>
-
 <h3>{{ t("results.checks") }}</h3>
 <ul class="checks">
   {% for c in result.checks %}
@@ -62,14 +29,56 @@
   {% endfor %}
 </ul>
 
-<h3>{{ t("results.assumptions") }}</h3>
-<ul>
-  {% for key, value in result.assumptions.items() %}
-  {% if key != "losses" %}
-  <li>{{ t("assumption." ~ key) }} :
-    {% if value is boolean %}{{ t("yes") if value else t("no") }}{% else %}{{ g(value) }}{% endif %}</li>
-  {% endif %}
-  {% endfor %}
-</ul>
+{% include "_downloads.html" %}
+{% include "_solar_box.html" %}
+{% include "_equipment_panel.html" %}
+
+<details class="fold">
+  <summary><span>{{ t("grid_results.monthly") }}</span></summary>
+  <div class="fold-body">
+    <div class="table-wrap">
+    <table class="sticky-first">
+      <thead>
+        <tr>
+          <th>{{ t("grid.col.month") }}</th><th>{{ t("grid_results.col.production") }}</th>
+          <th>{{ t("grid_results.col.consumption") }}</th><th>{{ t("grid_results.col.used") }}</th>
+          <th>{{ t("grid_results.col.imported") }}</th><th>{{ t("grid_results.col.exported") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for month in months %}
+        {% set i = loop.index0 %}
+        <tr>
+          <td>{{ t("month." ~ month|lower) }}</td>
+          <td>{{ n(result.production_kwh[i]) }}</td>
+          <td>{{ n(result.balance.consumption_kwh[i]) }}</td>
+          <td>{{ n(result.balance.self_consumed_kwh[i]) }}</td>
+          <td>{{ n(result.balance.imported_kwh[i]) }}</td>
+          <td>{{ n(result.balance.exported_kwh[i]) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</details>
+
+{% include "_losses_box.html" %}
+{% include "_cables_box.html" %}
+{% include "_protection_box.html" %}
+
+<details class="fold">
+  <summary><span>{{ t("results.assumptions") }}</span></summary>
+  <div class="fold-body">
+    <ul>
+      {% for key, value in result.assumptions.items() %}
+      {% if key != "losses" %}
+      <li>{{ t("assumption." ~ key) }} :
+        {% if value is boolean %}{{ t("yes") if value else t("no") }}{% else %}{{ g(value) }}{% endif %}</li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</details>
 <p><a href="/grid">{{ t("results.change_inputs") }}</a></p>
 {% endblock %}

@@ -3,26 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PV Sizer</title>
+  <meta name="theme-color" content="#153D35">
+  <title>Solvion - {{ t("brand.tagline") }}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
   <script src="{{ url_for('static', path='htmx.min.js') }}" defer></script>
 </head>
 <body>
-<main>
-  <h1>PV Sizer</h1>
-  <nav>
-    <a href="/">{{ t("nav.offgrid") }}</a> |
-    <a href="/grid">{{ t("nav.grid") }}</a> |
-    <a href="/open">{{ t("nav.open") }}</a>
-    <span class="lang">
-      <a href="/lang/en?next={{ current_path }}">EN</a> |
-      <a href="/lang/fr?next={{ current_path }}">FR</a>
-    </span>
-        <span class="mode">{{ t("nav.mode") }} :
-      <a href="/mode/guided?next={{ current_path }}"{% if mode == "guided" %} class="current"{% endif %}>{{ t("nav.mode.guided") }}</a> |
-      <a href="/mode/engineering?next={{ current_path }}"{% if mode == "engineering" %} class="current"{% endif %}>{{ t("nav.mode.engineering") }}</a>
-    </span>
+<header class="site-header">
+  <div class="wrap">
+    <h1 class="brand-title">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+          <circle cx="16" cy="16" r="6" fill="#EAB64F"/>
+          <path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8"
+                stroke="#EAB64F" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span class="brand-text"><strong>Solvion</strong><small>{{ t("brand.tagline") }}</small></span>
+      </a>
+    </h1>
+    <div class="switches">
+      <span class="switch" role="group" aria-label="{{ t('nav.language') }}">
+        <a href="/lang/en?next={{ current_path }}"{% if lang == "en" %} class="current"{% endif %}>EN</a>
+        <a href="/lang/fr?next={{ current_path }}"{% if lang == "fr" %} class="current"{% endif %}>FR</a>
+      </span>
+      <span class="switch" role="group" aria-label="{{ t('nav.mode') }}">
+        <a href="/mode/guided?next={{ current_path }}"{% if mode == "guided" %} class="current"{% endif %}>{{ t("nav.mode.guided") }}</a>
+        <a href="/mode/engineering?next={{ current_path }}"{% if mode == "engineering" %} class="current"{% endif %}>{{ t("nav.mode.engineering") }}</a>
+      </span>
+    </div>
+  </div>
+  <nav class="wrap main-nav">
+    <a href="/"{% if current_path in ("/", "/offgrid") %} class="current"{% endif %}>{{ t("nav.offgrid") }}</a>
+    <a href="/grid"{% if current_path == "/grid" %} class="current"{% endif %}>{{ t("nav.grid") }}</a>
+    <a href="/open"{% if current_path == "/open" %} class="current"{% endif %}>{{ t("nav.open") }}</a>
   </nav>
+</header>
+<main>
   {% block content %}{% endblock %}
   <p class="note">{{ t("disclaimer") }}</p>
 </main>

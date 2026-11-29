@@ -1,30 +1,35 @@
 {% if protection %}
-<div class="protection-box">
-  <h3>{{ t("protection.title") }}</h3>
-  <p class="notice warn">{{ t("protection.warning") }}</p>
-  <div class="table-wrap">
-  <table class="stack">
-    <thead><tr>
-      <th>{{ t("protection.col.device") }}</th><th>{{ t("protection.col.min") }}</th>
-      <th>{{ t("protection.col.max") }}</th><th>{{ t("protection.col.rating") }}</th>
-      <th>{{ t("protection.col.voltage") }}</th><th>{{ t("protection.col.status") }}</th>
-    </tr></thead>
-    <tbody>
-      {% for d in protection.devices %}
-      {% set label = t("device." ~ d.name) %}
-      {% set skip = d.status == "not_required" %}
-      <tr class="{{ d.status }}">
-        <td data-label="{{ t('protection.col.device') }}">{{ label[:1]|upper }}{{ label[1:] }}{% if d.count > 1 %} × {{ d.count }}{% endif %}</td>
-        <td data-label="{{ t('protection.col.min') }}">{% if skip %}-{% else %}{{ n(d.min_rating_a, 1) }}{% endif %}</td>
-        <td data-label="{{ t('protection.col.max') }}">{% if skip or d.max_rating_a is none %}-{% else %}{{ n(d.max_rating_a, 1) }}{% endif %}</td>
-        <td data-label="{{ t('protection.col.rating') }}">{% if d.suggested_rating_a %}{{ d.suggested_rating_a }}{% else %}-{% endif %}</td>
-        <td data-label="{{ t('protection.col.voltage') }}">{% if skip %}-{% else %}{{ n(d.voltage_min_v, 0) }}{% endif %}</td>
-        <td data-label="{{ t('protection.col.status') }}">{% if skip %}{{ t("protection.status.not_required") }}{% else %}{{ t("status." ~ d.status) }}{% endif %}</td>
-      </tr>
-      <tr class="notes-row"><td class="notes" colspan="6">{% for note in d.notes %}{{ t(note.key, **note.params) }} {% endfor %}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<details class="fold protection-box"{% if protection.overall == "fail" %} open{% endif %}>
+  <summary>
+    <span>{{ t("protection.title") }}<small class="summary-hint">{{ t("protection.summary_hint") }}</small></span>
+    <span class="pill {{ protection.overall }}">{{ t("status." ~ protection.overall) }}</span>
+  </summary>
+  <div class="fold-body">
+    <p class="notice warn">{{ t("protection.warning") }}</p>
+    <div class="table-wrap">
+    <table class="stack">
+      <thead><tr>
+        <th>{{ t("protection.col.device") }}</th><th>{{ t("protection.col.min") }}</th>
+        <th>{{ t("protection.col.max") }}</th><th>{{ t("protection.col.rating") }}</th>
+        <th>{{ t("protection.col.voltage") }}</th><th>{{ t("protection.col.status") }}</th>
+      </tr></thead>
+      <tbody>
+        {% for d in protection.devices %}
+        {% set label = t("device." ~ d.name) %}
+        {% set skip = d.status == "not_required" %}
+        <tr class="{{ d.status }}">
+          <td data-label="{{ t('protection.col.device') }}">{{ label[:1]|upper }}{{ label[1:] }}{% if d.count > 1 %} × {{ d.count }}{% endif %}</td>
+          <td data-label="{{ t('protection.col.min') }}">{% if skip %}-{% else %}{{ n(d.min_rating_a, 1) }}{% endif %}</td>
+          <td data-label="{{ t('protection.col.max') }}">{% if skip or d.max_rating_a is none %}-{% else %}{{ n(d.max_rating_a, 1) }}{% endif %}</td>
+          <td data-label="{{ t('protection.col.rating') }}">{% if d.suggested_rating_a %}{{ d.suggested_rating_a }}{% else %}-{% endif %}</td>
+          <td data-label="{{ t('protection.col.voltage') }}">{% if skip %}-{% else %}{{ n(d.voltage_min_v, 0) }}{% endif %}</td>
+          <td data-label="{{ t('protection.col.status') }}">{% if skip %}{{ t("protection.status.not_required") }}{% else %}{{ t("status." ~ d.status) }}{% endif %}</td>
+        </tr>
+        <tr class="notes-row"><td class="notes" colspan="6">{% for note in d.notes %}{{ t(note.key, **note.params) }} {% endfor %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
   </div>
-</div>
+</details>
 {% endif %}

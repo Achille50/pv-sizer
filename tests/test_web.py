@@ -566,7 +566,7 @@ def test_report_rejects_missing_or_damaged_project_data():
     for data in ({}, {"project_json": "{ nope"}):
         r = client.post("/report/pdf", data=data)
         assert r.status_code == 400
-        assert "not a valid PV Sizer project" in r.text
+        assert "not a valid project file" in r.text
 
 
 def test_json_and_csv_exports(monkeypatch):
@@ -606,3 +606,27 @@ def test_monthly_sun_hours_are_a_wrapping_grid_not_a_wide_table(monkeypatch):
     assert r.status_code == 200
     assert 'class="month-grid"' in r.text
     assert r.text.count('<div class="month') == 13        # the grid itself and 12 months
+
+def test_header_shows_the_product_identity_in_both_languages():
+    english = TestClient(app).get("/").text
+    assert "Solvion" in english and "Intelligent Solar Engineering" in english
+    assert "PV Sizer" not in english
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    assert "Ingénierie solaire intelligente" in french.get("/").text
+
+
+def test_results_put_the_checks_first_and_secondary_sections_in_folds(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert r.status_code == 200
+    assert r.text.index("Compatibility checks") < r.text.index("Solar resource")
+    assert r.text.count('<details class="fold') >= 5      # alternatives, losses, cables, protection, assumptions
+    assert 'class="fold cables-box" open' not in r.text   # passing sections stay folded
+
+
+def test_a_failing_section_opens_by_itself(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    data = {**LOCATION, "cable_length_battery_inverter": "30"}
+    r = TestClient(app).post("/offgrid", data=data)
+    assert '<details class="fold cables-box" open>' in r.text

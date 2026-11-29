@@ -1,14 +1,16 @@
 {% set losses = result.assumptions.losses %}
 {% if losses %}
-<div class="losses-box">
-  <h3>{{ t("losses.title") }}</h3>
-  <table>
-    {% for name, value in losses.items() %}
-    <tr><td>{{ t("loss." ~ name) }}</td><td>{{ n(value * 100, 1) }} %</td></tr>
-    {% endfor %}
-    <tr><td><strong>{{ t("losses.pr") }}</strong></td>
-        <td><strong>{{ n(result.assumptions.performance_ratio, 3) }}</strong></td></tr>
-  </table>
-  <p class="hint">{{ t("losses.note") }}</p>
-</div>
+<details class="fold losses-box">
+  <summary><span>{{ t("losses.title") }}</span><span class="pill">PR {{ n(result.assumptions.performance_ratio, 3) }}</span></summary>
+  <div class="fold-body">
+    <table>
+      {% for name, value in losses.items() %}
+      <tr><td>{{ t("loss." ~ name) }}</td><td>{{ n(value * 100, 1) }} %</td></tr>
+      {% endfor %}
+      <tr><td><strong>{{ t("losses.pr") }}</strong></td>
+          <td><strong>{{ n(result.assumptions.performance_ratio, 3) }}</strong></td></tr>
+    </table>
+    <p class="hint">{{ t("losses.note") }}</p>
+  </div>
+</details>
 {% endif %}

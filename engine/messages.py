@@ -15,7 +15,7 @@ MESSAGES = {
     "err.psh_month_nan": "Peak sun hours for {month} must be a number",
     "err.self_consumption_nan": "Self-consumption must be a number",
     "err.self_consumption_range": "Self-consumption must be between 0 and 100 %",
-    "err.bad_project_file": "This file is not a valid PV Sizer project",
+    "err.bad_project_file": "This file is not a valid project file",
     "err.project_too_large": "The file is too large to be a project",
     "err.choose_file": "Choose a project file first",
     "err.watts_positive": "{name}: power must be greater than 0 W",

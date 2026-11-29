@@ -11,7 +11,7 @@ from engine.load import appliance_daily_wh
 from engine.validation import MONTH_NAMES
 from reports.text import pdf_text
 
-PRODUCT_NAME = "PV Sizer"      # the one place to change when the product is renamed
+PRODUCT_NAME = "Solvion"      # the one place to change when the product is renamed
 MONTHS = tuple(m.lower() for m in MONTH_NAMES)
 
 GREEN = colors.HexColor("#153D35")

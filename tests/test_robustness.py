@@ -72,7 +72,7 @@ def test_custom_equipment_fields_never_crash_the_server(client, payload):
 def test_damaged_project_data_gives_a_clear_error(client, route, text):
     response = client.post(route, data={"project_json": text})
     assert response.status_code == 400
-    assert "not a valid PV Sizer project" in response.text
+    assert "not a valid project file" in response.text
 
 
 @pytest.mark.parametrize("content", [b"", b"\xff\xfe\x00", b"{" * 2000, b"[" * 2000])

@@ -1,7 +1,9 @@
-# PV Sizer
+# Solvion
 
-Web application for the preliminary sizing of **off-grid** and **grid-connected** solar PV
-systems. *PV Sizer* is the working name; the planned product name is *Solvion*.
+*Intelligent Solar Engineering.* Web application for the preliminary sizing of **off-grid** and
+**grid-connected** solar PV systems. (Working name until now: *PV Sizer*. Technical identifiers such
+as the file formats `pv-sizer-project` and `pv-sizer-results` keep their names so that saved
+projects stay readable.)
 
 > **Status:** first release candidate, not yet published or deployed. Results are preliminary
 > estimates for learning and early design. They do not replace a site-specific design by a
