@@ -45,10 +45,12 @@
   </table>
 
   <h4>{{ t("solar.monthly") }}</h4>
+  {% set peak = r.monthly_psh_h_per_day|max %}
   <div class="month-grid">
     {% for v in r.monthly_psh_h_per_day %}
     <div class="month{% if loop.index0 == solar.design_month %} design{% endif %}">
       <span>{{ t("month." ~ months[loop.index0]|lower) }}</span><strong>{{ n(v, 2) }}</strong>
+      <i class="bar" style="width: {{ (v / peak * 100)|round|int }}%"></i>
     </div>
     {% endfor %}
   </div>

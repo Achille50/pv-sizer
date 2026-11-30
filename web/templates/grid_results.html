@@ -5,7 +5,7 @@
 <p class="overall {{ result.overall }}">{{ t("results.overall_line", status=t("status." ~ result.overall)) }}</p>
 
 <h3>{{ t("results.summary") }}</h3>
-<table>
+<table class="summary">
   <tr><td>{{ t("grid_results.annual_consumption") }}</td><td>{{ n(result.consumption.annual_kwh) }} kWh</td></tr>
   <tr><td>{{ t("grid_results.specific_yield") }}</td>
       <td>{{ t("grid_results.specific_yield_value", value=n(result.specific_yield_kwh_per_kwp)) }}</td></tr>

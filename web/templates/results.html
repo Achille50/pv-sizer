@@ -4,7 +4,7 @@
 <p class="overall {{ result.overall }}">{{ t("results.overall_line", status=t("status." ~ result.overall)) }}</p>
 
 <h3>{{ t("results.summary") }}</h3>
-<table>
+<table class="summary">
   <tr><td>{{ t("results.daily_energy") }}</td>
       <td>{{ t("results.daily_energy_value", value=n(result.load.daily_wh)) }}</td></tr>
   <tr><td>{{ t("results.design_basis") }}</td>

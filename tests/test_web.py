@@ -567,7 +567,7 @@ def test_report_rejects_missing_or_damaged_project_data():
         r = client.post("/report/pdf", data=data)
         assert r.status_code == 400
         assert "not a valid project file" in r.text
-
+ 
 
 def test_json_and_csv_exports(monkeypatch):
     use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
@@ -630,3 +630,31 @@ def test_a_failing_section_opens_by_itself(monkeypatch):
     data = {**LOCATION, "cable_length_battery_inverter": "30"}
     r = TestClient(app).post("/offgrid", data=data)
     assert '<details class="fold cables-box" open>' in r.text
+
+def test_fonts_are_self_hosted_and_served():
+    client = TestClient(app)
+    for name in ("inter-latin-wght-normal.woff2", "manrope-latin-wght-normal.woff2"):
+        r = client.get(f"/static/fonts/{name}")
+        assert r.status_code == 200 and r.content[:4] == b"wOF2"
+    for name in ("LICENSE-Inter.txt", "LICENSE-Manrope.txt"):
+        assert client.get(f"/static/fonts/{name}").status_code == 200
+    css = client.get("/static/style.css").text
+    assert "@font-face" in css and '"Inter"' in css and '"Manrope"' in css
+
+
+def test_pages_load_nothing_from_other_sites():
+    import re
+    html = TestClient(app).get("/").text
+    assert re.search(r'<(?:link|script|img)\b[^>]*\b(?:href|src)="https?:', html) is None
+    assert "fonts.googleapis.com" not in html
+
+
+def test_favicon_is_served():
+    assert TestClient(app).get("/static/favicon.svg").status_code == 200
+
+
+def test_summary_tables_and_month_bars(monkeypatch):
+    use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
+    r = TestClient(app).post("/offgrid", data=LOCATION)
+    assert '<table class="summary">' in r.text
+    assert r.text.count('<i class="bar"') == 12

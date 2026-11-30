@@ -108,6 +108,11 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
   quote the standards, not from the standards themselves. Verify them against the current
   editions.
 
+- **Fonts:** Inter (copyright 2016 The Inter Project Authors) and Manrope (copyright 2019 The
+  Manrope Project Authors), licensed under the SIL Open Font License 1.1, self-hosted in
+  `web/static/fonts/` from the Fontsource packages (version 5.3.0). The licence texts are in the
+  same folder.
+  
 ## Known limitations
 
 - Preliminary sizing only: no hourly simulation, shading analysis, battery ageing or financial
