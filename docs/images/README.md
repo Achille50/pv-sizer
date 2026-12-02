@@ -148,4 +148,9 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 
 ## Licence
 
-To be decided before publication.
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE): free to read, run and
+modify for noncommercial purposes (study, research, education, personal projects). Commercial use,
+including selling the software or using it in a paid product or service, requires a separate
+licence from the author. Contact: <the contact you want to publish>.
+
+Third-party components keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

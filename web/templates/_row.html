@@ -5,5 +5,5 @@
   <td><input name="row_quantity" value="{{ row.quantity }}" inputmode="numeric"></td>
   <td><input name="row_surge" value="{{ row.surge }}" inputmode="decimal"></td>
   <td><button type="button" class="remove" aria-label="{{ t('form.remove_appliance') }}"
-              onclick="this.closest('tr').remove()">✕</button></td>
+              data-remove-row>✕</button></td>
 </tr>

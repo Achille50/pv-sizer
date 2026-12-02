@@ -4,8 +4,7 @@
 <input type="hidden" name="custom_equipment" value="{{ custom_json }}">
 {% if mode == "engineering" %}
   <label>{{ t("equip.mode") }}
-    <select name="equipment_mode"
-            onchange="document.getElementById('manual-equipment').hidden = (this.value !== 'manual');">
+    <select name="equipment_mode" data-toggle-manual-equipment>
       <option value="auto" {% if values.equipment_mode != "manual" %}selected{% endif %}>{{ t("equip.mode.auto") }}</option>
       <option value="manual" {% if values.equipment_mode == "manual" %}selected{% endif %}>{{ t("equip.mode.manual") }}</option>
     </select></label>

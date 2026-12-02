@@ -757,3 +757,23 @@ def test_the_map_script_never_inserts_html():
     script = TestClient(app).get("/static/place.js").text
     for forbidden in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
         assert forbidden not in script, forbidden
+
+def test_form_behaviours_use_data_attributes_not_inline_code():
+    default = TestClient(app).get("/").text
+    assert "data-remove-row" in default and "onclick" not in default
+    engineering = engineering_client().get("/").text
+    for expected in ("data-toggle-manual-solar", 'data-fill-column="psh"',
+                     "data-toggle-manual-equipment", "/static/ui.js"):
+        assert expected in engineering, expected
+    grid = TestClient(app).get("/grid").text
+    assert 'data-fill-column="consumption"' in grid and "onclick" not in grid
+
+
+def test_the_form_script_is_served_and_never_inserts_html():
+    r = TestClient(app).get("/static/ui.js")
+    assert r.status_code == 200
+    for token in ("data-fill-column", "data-remove-row", "data-toggle-manual-solar",
+                  "data-toggle-manual-equipment"):
+        assert token in r.text, token
+    for forbidden in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+        assert forbidden not in r.text, forbidden

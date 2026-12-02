@@ -11,3 +11,9 @@ TILE_ATTRIBUTION = os.environ.get(
 # Contact added to the User-Agent of place searches (the OpenStreetMap policy asks to identify
 # the application; an e-mail address or a project page is the usual choice).
 CONTACT = os.environ.get("SOLVION_CONTACT", "")
+
+# Content security policy: "report-only" lists problems in the browser console without blocking
+# anything; "enforce" blocks. Switch the default to "enforce" once the console stays clean.
+CSP_MODE = os.environ.get("SOLVION_CSP_MODE", "report-only")
+if CSP_MODE not in ("report-only", "enforce"):
+    CSP_MODE = "report-only"

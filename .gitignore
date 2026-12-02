@@ -1,3 +1,21 @@
 tests/fixtures/pvgis_v6_*
 data/cache/
 tests/fixtures/nasa_power_*
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Backups, editor and system files
+*.bundle
+.vscode/
+.DS_Store
+Thumbs.db

@@ -38,9 +38,11 @@ from reports.export import results_to_csv, results_to_json
 from reports.pdf import build_report
 from places.nominatim import PlaceSearch
 from web import config
+from web.security import SecurityMiddleware
 
 BASE_DIR = Path(__file__).parent
 app = FastAPI()
+app.add_middleware(SecurityMiddleware)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
@@ -239,8 +241,8 @@ async def _analysis_from_project(request, lang):
 
 def _download(content, media_type, filename):
     return Response(content=content, media_type=media_type,
-                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
-
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"',
+                             "Cache-Control": "no-store"})
 
 def _generated_at():
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")

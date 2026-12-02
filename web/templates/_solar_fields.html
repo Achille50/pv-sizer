@@ -1,9 +1,7 @@
 {% if mode == "engineering" %}
-<label class="manual-toggle">
   <input type="checkbox" name="manual_solar" value="on" id="manual-solar-toggle"
          {% if values.manual_solar == "on" %}checked{% endif %}
-         onchange="document.getElementById('automatic-solar').hidden = this.checked;
-                   document.getElementById('manual-solar').hidden = !this.checked;">
+         data-toggle-manual-solar>
   {{ t("solar.manual.use") }}
 </label>
 <p class="hint">{{ t("solar.manual.hint") }}</p>
@@ -43,14 +41,7 @@
     </tbody>
   </table>
   </div>
-  <button type="button" class="secondary" onclick="fillColumn('psh')">{{ t("grid.copy_psh") }}</button>
-</fieldset>
+  <button type="button" class="secondary" data-fill-column="psh">{{ t("grid.copy_psh") }}</button>
 {% else %}
   {% for v in values.psh %}<input type="hidden" name="psh" value="{{ v }}">{% endfor %}
 {% endif %}
-<script>
-function fillColumn(name) {
-  const inputs = document.getElementsByName(name);
-  for (let i = 1; i < inputs.length; i++) inputs[i].value = inputs[0].value;
-}
-</script>
