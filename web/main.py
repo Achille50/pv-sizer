@@ -36,6 +36,8 @@ from datetime import datetime, timezone
 
 from reports.export import results_to_csv, results_to_json
 from reports.pdf import build_report
+from places.nominatim import PlaceSearch
+from web import config
 
 BASE_DIR = Path(__file__).parent
 app = FastAPI()
@@ -43,6 +45,7 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 SOLAR_CACHE = SolarCache(BASE_DIR.parent / "data" / "cache" / "solar")
+PLACE_SEARCH = PlaceSearch(Path("data/cache/geocode"), contact=config.CONTACT)
 SOLAR_PROVIDERS = INTERACTIVE_PROVIDERS   # tests replace these two
 
 MODES = ("guided", "engineering")
@@ -69,6 +72,8 @@ def render(request, name, context=None, status_code=200):
         "months": MONTHS,
         "offgrid_losses": LOSS_NAMES["offgrid"],
         "offgrid_cables": CIRCUITS["offgrid"],
+        "tile_url": config.TILE_URL,
+        "tile_attribution": config.TILE_ATTRIBUTION,
         "grid_cables": CIRCUITS["grid"],
         "grid_losses": LOSS_NAMES["grid"],
         "catalog": catalog_for(values),
@@ -125,6 +130,19 @@ def home(request: Request):
 def new_row(request: Request):
     return render(request, "_row.html", {"row": BLANK_ROW})
 
+@app.post("/place/search", response_class=HTMLResponse)
+async def place_search(request: Request):
+    form = await request.form()
+    lang = get_language(request)
+    query = form.get("place_query", "")
+    query = query if isinstance(query, str) else ""
+    try:
+        places = await run_in_threadpool(PLACE_SEARCH.search, query, lang)
+        error = None
+    except ValueError as exc:               # a UserError: the answer is a message, not a crash
+        places, error = [], translate_error(lang, exc)
+    return render(request, "_place_results.html",
+                  {"places": places, "place_error": error, "place_query": query.strip()})
 
 @app.post("/solar/preview", response_class=HTMLResponse)
 async def solar_preview(request: Request):

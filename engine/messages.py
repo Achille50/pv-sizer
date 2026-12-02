@@ -133,3 +133,7 @@ MESSAGES.update({
 MESSAGES.update({
     "err.too_many_rows": "At most {max} appliance rows are allowed",
 })
+MESSAGES.update({
+    "err.place_query": "Type between {min} and {max} characters to search for a place",
+    "err.place_unavailable": "Place search is not available right now. Enter the coordinates, or try again later.",
+})

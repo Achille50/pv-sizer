@@ -86,3 +86,18 @@ def test_too_many_appliance_rows_are_refused(client):
             "row_quantity": ["1"] * 101, "row_surge": ["1"] * 101}
     response = client.post("/offgrid", data=data)
     assert response.status_code == 400 and "At most 100 appliance rows" in response.text
+
+@pytest.mark.parametrize("payload", GARBAGE)
+def test_place_search_never_crashes_the_server(client, monkeypatch, payload):
+    from tests.test_places import Fetch
+    from places.nominatim import PlaceSearch
+    monkeypatch.setattr("web.main.PLACE_SEARCH", PlaceSearch(Path("data/cache/test-geocode-unused"), fetch=Fetch()))
+    assert answered(client.post("/place/search", data={"place_query": payload}))
+
+@pytest.mark.parametrize("payload", GARBAGE)
+def test_place_search_never_crashes_the_server(client, monkeypatch, payload):
+    class Quiet:
+        def search(self, query, lang):
+            return []
+    monkeypatch.setattr("web.main.PLACE_SEARCH", Quiet())
+    assert answered(client.post("/place/search", data={"place_query": payload}))

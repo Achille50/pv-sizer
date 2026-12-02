@@ -19,6 +19,9 @@ projects stay readable.)
   Research Centre, API v6), with an automatic and clearly labelled fallback to NASA POWER, and
   a local cache. Manual monthly values are possible in Engineering Mode and are always labelled
   as user-provided.
+
+  - **Site selection:** search for a place by name, click on a map, use the current position, or
+  type the coordinates.
 - **Equipment catalog** with three data statuses: *verified* (requires a datasheet reference),
   *illustrative* (sample data, no manufacturer names) and *user-entered*. Compatible
   combinations are ranked automatically, or equipment is chosen manually.
@@ -108,6 +111,14 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
   quote the standards, not from the standards themselves. Verify them against the current
   editions.
 
+- **OpenStreetMap:** place names come from the Nominatim search service and the map pictures from
+  the OpenStreetMap tile servers (data © OpenStreetMap contributors, ODbL). The place search
+  follows the Nominatim usage policy: one request per second at most, an identifying User-Agent,
+  cached results, attribution, and no search-as-you-type. The standard tiles are meant for light
+  use; a public deployment should set `SOLVION_TILE_URL` and `SOLVION_TILE_ATTRIBUTION` to another
+  tile provider. `SOLVION_CONTACT` adds a contact (an e-mail or a project page) to the User-Agent.
+- **Leaflet** 1.9.4 (BSD 2-Clause licence), self-hosted in `web/static/vendor/leaflet/`.
+
 - **Fonts:** Inter (copyright 2016 The Inter Project Authors) and Manrope (copyright 2019 The
   Manrope Project Authors), licensed under the SIL Open Font License 1.1, self-hosted in
   `web/static/fonts/` from the Fontsource packages (version 5.3.0). The licence texts are in the
@@ -126,6 +137,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 - Hybrid systems are not implemented yet.
 - No user accounts and no server-side storage: designed for local use. It is not hardened for
   public hosting.
+  - The map and the place search need an internet connection; typing coordinates always works.
 
 ## Roadmap
 

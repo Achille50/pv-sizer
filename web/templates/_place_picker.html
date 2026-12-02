@@ -1,0 +1,23 @@
+<fieldset class="place-picker"
+          data-map-unavailable="{{ t('place.map_unavailable') }}"
+          data-locate-failed="{{ t('place.locate_failed') }}">
+  <legend>{{ t("place.title") }}</legend>
+  <label>{{ t("place.search_label") }}
+    <input type="search" name="place_query" id="place-query" maxlength="120" autocomplete="off"
+           placeholder="{{ t('place.placeholder') }}">
+  </label>
+  <button type="button" class="secondary" id="place-search-button"
+          hx-post="/place/search" hx-params="place_query" hx-target="#place-results" hx-swap="innerHTML">
+    {{ t("place.search_button") }}
+  </button>
+  <div id="place-results" aria-live="polite"></div>
+  <div id="place-map" class="place-map" role="application" aria-label="{{ t('place.map_label') }}"
+       data-tile-url="{{ tile_url }}" data-attribution="{{ tile_attribution }}"></div>
+  <p class="hint">{{ t("place.map_hint") }}</p>
+  <button type="button" class="secondary" id="place-locate">{{ t("place.locate") }}</button>
+  <p id="place-status" class="hint" aria-live="polite"></p>
+  <p class="hint">{{ t("place.privacy") }}</p>
+</fieldset>
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<script src="/static/vendor/leaflet/leaflet.js" defer></script>
+<script src="/static/place.js" defer></script>

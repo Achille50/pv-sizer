@@ -1,0 +1,16 @@
+{
+  "place.title": "Emplacement du site",
+  "place.search_label": "Rechercher un lieu",
+  "place.placeholder": "Ville, commune ou adresse",
+  "place.search_button": "Rechercher",
+  "place.none": "Aucun lieu trouvé. Essayez une autre orthographe ou saisissez les coordonnées.",
+  "place.attribution": "Noms de lieux issus des contributeurs d'OpenStreetMap (Nominatim).",
+  "place.map_label": "Carte : cliquez pour choisir le site",
+  "place.map_hint": "Cliquez sur la carte pour placer le site : les champs latitude et longitude ci-dessous sont remplis.",
+  "place.locate": "Utiliser ma position actuelle",
+  "place.locate_failed": "La position n'a pas pu être lue. Autorisez l'accès à la localisation ou choisissez le site sur la carte.",
+  "place.map_unavailable": "La carte n'a pas pu être chargée (pas de connexion ?). Vous pouvez toujours saisir les coordonnées ci-dessous.",
+  "place.privacy": "Les images de la carte viennent d'OpenStreetMap et les recherches de lieux sont envoyées au géocodeur d'OpenStreetMap. Rien d'autre sur votre projet n'est envoyé.",
+  "err.place_query": "Saisissez entre {min} et {max} caractères pour rechercher un lieu",
+  "err.place_unavailable": "La recherche de lieu n'est pas disponible pour le moment. Saisissez les coordonnées ou réessayez plus tard."
+}

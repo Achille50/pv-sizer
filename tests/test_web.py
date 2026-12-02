@@ -658,3 +658,102 @@ def test_summary_tables_and_month_bars(monkeypatch):
     r = TestClient(app).post("/offgrid", data=LOCATION)
     assert '<table class="summary">' in r.text
     assert r.text.count('<i class="bar"') == 12
+
+import re
+
+from engine.errors import UserError
+from places.nominatim import PlaceSearch
+
+
+class FakePlaces:
+    def __init__(self, places=None, error=None):
+        self.places, self.error, self.calls = places or [], error, []
+
+    def search(self, query, lang):
+        self.calls.append((query, lang))
+        if self.error:
+            raise self.error
+        return self.places
+
+
+COTONOU = [{"name": "Cotonou, Benin", "latitude": 6.36536, "longitude": 2.41833}]
+
+
+def test_place_search_lists_the_results_with_attribution(monkeypatch):
+    fake = FakePlaces(COTONOU)
+    monkeypatch.setattr("web.main.PLACE_SEARCH", fake)
+    r = TestClient(app).post("/place/search", data={"place_query": "Cotonou"})
+    assert r.status_code == 200
+    for expected in ('data-lat="6.36536"', 'data-lon="2.41833"', "Cotonou, Benin",
+                     "OpenStreetMap contributors"):
+        assert expected in r.text, expected
+    assert fake.calls == [("Cotonou", "en")]
+
+
+def test_place_search_follows_the_language(monkeypatch):
+    fake = FakePlaces(COTONOU)
+    monkeypatch.setattr("web.main.PLACE_SEARCH", fake)
+    french = TestClient(app)
+    french.get("/lang/fr", follow_redirects=True)
+    r = french.post("/place/search", data={"place_query": "Cotonou"})
+    assert fake.calls == [("Cotonou", "fr")] and "contributeurs d" in r.text
+
+
+def test_place_search_without_a_result(monkeypatch):
+    monkeypatch.setattr("web.main.PLACE_SEARCH", FakePlaces([]))
+    r = TestClient(app).post("/place/search", data={"place_query": "zzzz"})
+    assert r.status_code == 200 and "No place found" in r.text
+
+
+def test_place_search_errors_are_shown_as_messages(monkeypatch):
+    monkeypatch.setattr("web.main.PLACE_SEARCH", FakePlaces(error=UserError("err.place_unavailable")))
+    r = TestClient(app).post("/place/search", data={"place_query": "Cotonou"})
+    assert r.status_code == 200 and "not available right now" in r.text
+
+
+def test_an_empty_search_is_refused_by_the_real_search(monkeypatch, tmp_path):
+    def never(url, agent):
+        raise AssertionError("no request expected")
+    monkeypatch.setattr("web.main.PLACE_SEARCH", PlaceSearch(tmp_path, fetch=never))
+    r = TestClient(app).post("/place/search", data={"place_query": ""})
+    assert r.status_code == 200 and "between 2 and 120 characters" in r.text
+    assert TestClient(app).post("/place/search", data={}).status_code == 200
+
+
+def test_place_names_cannot_inject_html(monkeypatch):
+    evil = [{"name": "<script>alert(1)</script>", "latitude": 1.0, "longitude": 2.0}]
+    monkeypatch.setattr("web.main.PLACE_SEARCH", FakePlaces(evil))
+    r = TestClient(app).post("/place/search", data={"place_query": "x y"})
+    assert "<script>alert(1)</script>" not in r.text and "&lt;script&gt;" in r.text
+
+
+def test_both_forms_have_the_map_picker():
+    for path in ("/", "/grid"):
+        html = TestClient(app).get(path).text
+        for expected in ('id="place-map"', "/static/vendor/leaflet/leaflet.js", "/static/place.js",
+                         'data-tile-url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"',
+                         'hx-post="/place/search"', "OpenStreetMap"):
+            assert expected in html, (path, expected)
+
+
+def test_the_tile_provider_can_be_changed_by_setting(monkeypatch):
+    monkeypatch.setattr("web.config.TILE_URL", "https://tiles.example.org/{z}/{x}/{y}.png")
+    assert 'data-tile-url="https://tiles.example.org/{z}/{x}/{y}.png"' in TestClient(app).get("/").text
+
+
+def test_map_files_are_served_from_the_app():
+    client = TestClient(app)
+    js = client.get("/static/vendor/leaflet/leaflet.js")
+    assert js.status_code == 200 and len(js.content) > 100_000
+    assert client.get("/static/vendor/leaflet/leaflet.css").status_code == 200
+    for name in ("marker-icon.png", "marker-icon-2x.png", "marker-shadow.png", "layers.png"):
+        r = client.get(f"/static/vendor/leaflet/images/{name}")
+        assert r.status_code == 200 and r.content[:4] == b"\x89PNG", name
+    assert client.get("/static/vendor/leaflet/LICENSE").status_code == 200
+    assert client.get("/static/place.js").status_code == 200
+
+
+def test_the_map_script_never_inserts_html():
+    script = TestClient(app).get("/static/place.js").text
+    for forbidden in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+        assert forbidden not in script, forbidden

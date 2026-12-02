@@ -1,0 +1,12 @@
+{% if place_error %}
+<p class="error">{{ place_error }}</p>
+{% elif places %}
+<ul class="place-list">
+  {% for p in places %}
+  <li><button type="button" class="place-option" data-lat="{{ p.latitude }}" data-lon="{{ p.longitude }}">{{ p.name }}</button></li>
+  {% endfor %}
+</ul>
+<p class="hint">{{ t("place.attribution") }}</p>
+{% elif place_query %}
+<p class="hint">{{ t("place.none") }}</p>
+{% endif %}

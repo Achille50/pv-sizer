@@ -34,6 +34,7 @@ The result pages, the PDF report and the exports all call it, so they always agr
 | `solar` | `http` (retries), `pvgis`, `nasa_power`, `resource` (shared data shape), `cache`, `service` (provider chain) |
 | `reports` | `pdf` (ReportLab), `export` (CSV and JSON), `text` (font-safe text) |
 | `web` | `main` (routes), `forms`, `projects`, `i18n`, `equipment`, `solar_input`, `templates/`, `static/`, `locales/` |
+| `places` | `nominatim` (place search: one request per second, cache, strict validation of answers) |
 
 ## Solar data
 
@@ -56,6 +57,16 @@ A project is a JSON file with `format`, `version`, `type` and the raw form `valu
 validates the structure, sizes and types. Reports and exports are generated from the project
 data posted back from the results page, not from stored results, so they always match the
 current inputs and language.
+
+## Place search and map
+
+`POST /place/search` calls `places.nominatim.PlaceSearch`, which asks the OpenStreetMap Nominatim
+service only when the user clicks Search or presses Enter. It serialises requests one second apart,
+caches every answer for 30 days in `data/cache/geocode/`, validates the answer strictly and turns
+every network problem into a translated message. The browser never talks to Nominatim. The map
+is Leaflet, self-hosted; its tile address and attribution come from `web/config.py` (environment
+variables), so the tile provider can change without touching code. `web/static/place.js` fills
+the latitude and longitude fields and never inserts HTML.
 
 ## Contracts
 

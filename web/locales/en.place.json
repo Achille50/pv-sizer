@@ -1,0 +1,14 @@
+{
+  "place.title": "Site location",
+  "place.search_label": "Search for a place",
+  "place.placeholder": "City, town or address",
+  "place.search_button": "Search",
+  "place.none": "No place found. Try another spelling or enter the coordinates.",
+  "place.attribution": "Place names from OpenStreetMap contributors (Nominatim).",
+  "place.map_label": "Map: click to choose the site",
+  "place.map_hint": "Click the map to place the site: the latitude and longitude fields below are filled in.",
+  "place.locate": "Use my current position",
+  "place.locate_failed": "The position could not be read. Allow location access or choose the site on the map.",
+  "place.map_unavailable": "The map could not be loaded (no connection?). You can still type the coordinates below.",
+  "place.privacy": "Map images come from OpenStreetMap and place searches go to the OpenStreetMap geocoder. Nothing else about your project is sent."
+}

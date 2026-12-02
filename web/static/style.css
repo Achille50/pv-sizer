@@ -166,3 +166,12 @@ details.fold > summary .pill { margin-left: auto; }
   h2 { font-size: 1.4rem; }
   form > button[type="submit"]:not(.secondary) { width: 100%; margin-top: .5rem; }
 }
+/* place search and map */
+.place-picker { background: #fff; }
+.place-map { height: 320px; border: 1px solid var(--line); border-radius: 10px; margin: .6rem 0; z-index: 0; }
+.place-map-off { display: none; }
+.place-list { list-style: none; padding: 0; margin: .4rem 0; }
+.place-option { display: block; width: 100%; text-align: left; background: #fff; color: var(--slate);
+                border: 1px solid var(--line); box-shadow: none; font-weight: 500; margin: .25rem 0; }
+.place-option:hover { background: #eaf5f1; }
+@media (max-width: 640px) { .place-map { height: 260px; } }

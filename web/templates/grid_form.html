@@ -6,7 +6,7 @@
 <form method="post" action="/grid">
   <label>{{ t("form.project_name") }}
     <input name="project_name" value="{{ values.project_name }}"></label>
-
+  {% include "_place_picker.html" %}
   {% include "_solar_fields.html" %}
 
   <h3>{{ t("grid.monthly_data") }}</h3>
