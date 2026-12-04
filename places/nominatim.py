@@ -28,11 +28,17 @@ MAX_RESPONSE_BYTES = 200_000
 TIMEOUT_S = 10
 
 
+ALLOWED_PREFIX = "https://nominatim.openstreetmap.org/"
+
+
 def http_fetch(url, user_agent):
-    """GET a JSON document (the URL is always the fixed Nominatim address)."""
+    """GET a JSON document. Only the fixed Nominatim address is ever requested."""
+    if not url.startswith(ALLOWED_PREFIX):
+        raise ValueError("unexpected address")
     request = urllib.request.Request(
         url, headers={"User-Agent": user_agent, "Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+    # the address was checked above: only the fixed https Nominatim address gets here
+    with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:  # nosec B310
         data = response.read(MAX_RESPONSE_BYTES + 1)
     if len(data) > MAX_RESPONSE_BYTES:
         raise ValueError("response too large")

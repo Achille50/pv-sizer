@@ -3,7 +3,8 @@
 ## Principles
 
 - **The engine is independent.** `engine/` never imports from `web/`, `catalog/`, `solar/`,
-  `places/` or `reports/`. All formulas live there, are tested, and are never duplicated in templates.
+  `places/` or `reports/`. All formulas live there, are tested, and are never duplicated in
+  templates.
 - **Nothing is invented.** Data from outside carries its provenance (provider, database, period,
   retrieval date, licence). Equipment carries a data status. Fallback and manual data are labelled.
 - **All outside input is untrusted:** form fields, uploaded project files, custom equipment, place
@@ -51,10 +52,11 @@ PVGIS uses SARAH-3, then ERA5; the clear-sky model is never used for sizing.
 `POST /place/search` calls `places.nominatim.PlaceSearch`, which asks the OpenStreetMap Nominatim
 service only when the user clicks Search or presses Enter. It serialises requests one second apart,
 caches every answer for 30 days in `data/cache/geocode/`, validates the answer strictly and turns
-every network problem into a translated message. The browser never talks to Nominatim. The map is
-Leaflet, self-hosted; its tile address and attribution come from `web/config.py` (environment
-variables), so the tile provider can change without touching code. `web/static/place.js` fills the
-latitude and longitude fields and never inserts HTML.
+every network problem into a translated message. The only address it can request is the fixed
+Nominatim one, and the browser never talks to Nominatim. The map is Leaflet, self-hosted; its tile
+address and attribution come from `web/config.py` (environment variables), so the tile provider
+can change without touching code. `web/static/place.js` fills the latitude and longitude fields
+and never inserts HTML.
 
 ## Security layer
 

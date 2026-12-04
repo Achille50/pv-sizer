@@ -1,5 +1,5 @@
 from io import BytesIO
-from xml.sax.saxutils import escape
+from html import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -45,7 +45,7 @@ NOTICE = ParagraphStyle("notice", parent=BODY, fontSize=8.5, leading=11, backCol
 
 def _p(text, style=BODY):
     """A paragraph: the text is cleaned for the PDF font and escaped for ReportLab's markup."""
-    return Paragraph(escape(pdf_text(str(text))), style)
+    return Paragraph(escape(pdf_text(str(text)), quote=False), style)
 
 
 def _bullet(text):

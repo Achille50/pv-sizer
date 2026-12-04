@@ -6,6 +6,8 @@ import pytest
 from engine.errors import UserError
 from places.nominatim import (APP_NAME, CACHE_DAYS, MAX_RESULTS, MIN_INTERVAL_S, PlaceSearch,
                               parse_places)
+from places.nominatim import http_fetch
+
 
 RAW = [
     {"lat": "6.36536", "lon": "2.41833", "display_name": "Cotonou, Littoral, Benin", "extra": 1},
@@ -211,3 +213,12 @@ def test_a_failure_is_not_cached(tmp_path):
     assert error_key(lambda: search.search("Cotonou")) == "err.place_unavailable"
     fetch.error = None
     assert len(search.search("Cotonou")) == 2 and len(fetch.calls) == 2
+
+
+@pytest.mark.parametrize("url", [
+    "file:///C:/Windows/win.ini", "http://nominatim.openstreetmap.org/search?q=x",
+    "https://evil.example.org/search?q=x", "https://nominatim.openstreetmap.org.evil.example/search",
+    "ftp://nominatim.openstreetmap.org/search", ""])
+def test_only_the_nominatim_address_is_ever_requested(url):
+    with pytest.raises(ValueError):
+        http_fetch(url, "test-agent")

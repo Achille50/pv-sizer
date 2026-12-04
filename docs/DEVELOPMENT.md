@@ -34,6 +34,19 @@ Use lowercase flags (`py -m pytest`). To see only failures in short form:
    `engine/messages.py`.
 3. Run the tests.
 
+## Security checks
+
+```
+py -m pip install pip-audit bandit
+py -m pip_audit
+py -m bandit -r engine catalog solar places reports web -q
+```
+
+Install them without re-freezing `requirements.txt`: the file keeps only what the project needs.
+When a finding is a false positive, put the explanation on its own comment line and keep the
+suppression comment to the test id alone, for example `# nosec B105`. Bandit reads every word
+after `nosec` as a test name.
+
 ## Git
 
 - Small commits with an imperative message, for example `Add cable sizing with voltage drop`.
@@ -43,7 +56,8 @@ Use lowercase flags (`py -m pytest`). To see only failures in short form:
   (`git config user.email "<id>+<user>@users.noreply.github.com"`).
 - Backup of the whole history in one file, stored outside the repository:
   `git bundle create ..\pv-sizer-backup.bundle --all`.
-- Never force-push. Check the remote with `git ls-remote origin` before the first push.
+- Never force-push. Check the remote with `git ls-remote origin` before the first push, and create
+  the GitHub repository empty (no README, licence or ignore file).
 - Keep `CHECKPOINTS.md` current: finished, slipped, moves to next week.
 
 ## Problems met and their causes
@@ -59,3 +73,4 @@ Use lowercase flags (`py -m pytest`). To see only failures in short form:
 | Text such as `âœ•` when printing a template | `Get-Content` read a UTF-8 file as Windows-1252; the file is fine (add `-Encoding utf8`) |
 | Red error and lost output in the terminal | PSReadLine bug with long wrapped lines and held Backspace; press Esc instead |
 | Map or place search does nothing | No internet; typing the coordinates always works |
+| Documentation files saved in `docs/images/` | The files were created from the wrong folder; move them with `git mv` |

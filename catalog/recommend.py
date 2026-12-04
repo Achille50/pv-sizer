@@ -4,7 +4,8 @@ from engine.gridtied import size_gridtied
 from engine.offgrid import size_offgrid
 from engine.validation import validate_gridtied, validate_offgrid
 
-STATUS_ORDER = {"pass": 0, "warn": 1}
+# "pass" is a check status here, not a password (bandit false positive B105)
+STATUS_ORDER = {"pass": 0, "warn": 1}  # nosec B105
 NO_LAYOUT = "err.string_layout_impossible"
 
 

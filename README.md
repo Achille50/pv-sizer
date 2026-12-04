@@ -1,13 +1,13 @@
 # Solvion
 
 *Intelligent Solar Engineering.* Web application for the preliminary sizing of **off-grid** and
-**grid-connected** solar PV systems. (Working name until now: *PV Sizer*. Technical identifiers such
-as the file formats `pv-sizer-project` and `pv-sizer-results` keep their names so that saved
-projects stay readable.)
+**grid-connected** solar PV systems, in English and French. (Working name until now: *PV Sizer*.
+Technical identifiers such as the file formats `pv-sizer-project` and `pv-sizer-results` keep their
+names so that saved projects stay readable.)
 
-> **Status:** first release candidate, not yet published or deployed. Results are preliminary
-> estimates for learning and early design. They do not replace a site-specific design by a
-> qualified professional, and they are not a certificate of compliance.
+> **Status:** first release candidate, local use only. Results are preliminary estimates for
+> learning and early design. They do not replace a site-specific design by a qualified
+> professional, and they are not a certificate of compliance.
 
 ## What it does
 
@@ -15,13 +15,12 @@ projects stay readable.)
   parallel layout.
 - **Grid-connected sizing:** consumption analysis, array and inverter, string checks, monthly
   and annual production, self-consumption and export assumptions.
-- **Solar data retrieved automatically** from the location: PVGIS (European Commission Joint
-  Research Centre, API v6), with an automatic and clearly labelled fallback to NASA POWER, and
-  a local cache. Manual monthly values are possible in Engineering Mode and are always labelled
-  as user-provided.
-
-  - **Site selection:** search for a place by name, click on a map, use the current position, or
+- **Site selection:** search for a place by name, click on a map, use the current position, or
   type the coordinates.
+- **Solar data retrieved automatically** from the location: PVGIS (European Commission Joint
+  Research Centre, API v6), with an automatic and clearly labelled fallback to NASA POWER, and a
+  local cache. Manual monthly values are possible in Engineering Mode and are always labelled as
+  user-provided.
 - **Equipment catalog** with three data statuses: *verified* (requires a datasheet reference),
   *illustrative* (sample data, no manufacturer names) and *user-entered*. Compatible
   combinations are ranked automatically, or equipment is chosen manually.
@@ -37,15 +36,14 @@ projects stay readable.)
 
 ## Screenshots
 
-<!-- Add screenshots to docs/images offgridreport.png, gridreport.png
-![Results page](docs/images/results.png) -->
+![First page of an off-grid PDF report](docs/images/offgridreport.png)
 
 ## Quick start
 
 Requires Python 3 (developed and tested with Python 3.14 on Windows).
 
 ```
-git clone <repository-url>
+git clone https://github.com/Achille50/pv-sizer.git
 cd pv-sizer
 py -m venv .venv
 .venv\Scripts\activate
@@ -56,21 +54,50 @@ py -m uvicorn web.main:app --reload
 Open http://127.0.0.1:8000. On Linux or macOS use `python3` instead of `py`.
 
 The first time a location is used, solar data is fetched from the internet and stored in
-`data/cache/solar/`. Without a connection, a location that was fetched before still works.
+`data/cache/solar/`. Without a connection, a location that was fetched before still works, and
+coordinates can always be typed.
 
 ## Using it
 
 1. Choose **Off-grid** or **Grid-connected** in the menu, and the language (EN or FR).
-2. Enter the latitude and longitude of the site (tilt and orientation are optional) and use
+2. Search for the site, click the map, or type the latitude and longitude, then use
    **Get solar data** to preview the resource.
 3. Enter the appliances (off-grid) or the monthly consumption (grid-connected) and the system
    assumptions.
-4. Click **Size the system**. The results show the solar data source, the selected equipment,
-   the loss budget, compatibility checks, cable sizing and protection devices.
+4. Click **Size the system**. The results show the compatibility checks first, then the solar
+   data source, the selected equipment, and collapsible sections for losses, cables, protection
+   devices and assumptions.
 5. Download the PDF report, or the CSV or JSON results, or save the project to reopen it later.
 
-Engineering Mode (menu) adds editable losses, cable limits, manual solar data, manual equipment
-selection and custom equipment.
+Engineering Mode (switch at the top) adds editable losses, cable limits, manual solar data,
+manual equipment selection and custom equipment.
+
+## Configuration
+
+All settings are optional environment variables:
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `SOLVION_CONTACT` | Contact added to the User-Agent of place searches (an e-mail or a project page) | none |
+| `SOLVION_TILE_URL` | Map tile address | OpenStreetMap standard tiles |
+| `SOLVION_TILE_ATTRIBUTION` | Attribution shown on the map | OpenStreetMap contributors |
+| `SOLVION_CSP_MODE` | `report-only` or `enforce` for the content security policy | `report-only` |
+
+Example (PowerShell): `$env:SOLVION_CSP_MODE = "enforce"` before starting the server.
+
+## Security notes
+
+- Every response carries security headers (content security policy, `nosniff`, no framing,
+  referrer and permissions policies). Pages contain no inline scripts or event handlers, and a
+  test enforces it. The content security policy starts in report-only mode.
+- Requests larger than 2 MB are refused. Project files, custom equipment and all form fields are
+  validated every time they are used. Downloads are marked as not cacheable.
+- Place searches follow the OpenStreetMap Nominatim usage policy (one request per second,
+  identifying User-Agent, cached results, no search-as-you-type) and can only ever request the
+  Nominatim address.
+- The application is designed for **local use**: no accounts, no authentication, no server-side
+  storage of projects. Before hosting it publicly, add HTTPS, rate limiting, a dedicated geocoding
+  and tile provider, and secure cookie settings.
 
 ## Tests
 
@@ -79,8 +106,9 @@ py -m pytest
 ```
 
 The suite contains unit tests with hand-calculated reference cases, route tests, robustness
-tests, contract tests and translation checks. No test uses the network: providers are replaced
-by fakes and the fixtures are synthetic. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+tests, contract tests, security tests and translation checks. No test uses the network:
+providers are replaced by fakes and the fixtures are synthetic. See
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Project layout
 
@@ -89,68 +117,57 @@ by fakes and the fixtures are synthetic. See [docs/DEVELOPMENT.md](docs/DEVELOPM
 | `engine/` | Engineering calculations, independent of the web layer |
 | `catalog/` | Equipment data, validation, ranking and custom equipment |
 | `solar/` | Solar data providers, cache and the provider chain |
+| `places/` | Place search (Nominatim) with throttling and cache |
 | `reports/` | PDF report and CSV/JSON exports |
-| `web/` | FastAPI app, forms, templates, translations, project files |
+| `web/` | FastAPI app, forms, templates, translations, project files, security |
 | `tests/` | Automated tests and synthetic fixtures |
 | `tools/` | Development helpers (fetching sample provider responses) |
 | `docs/` | Architecture, methodology and development notes |
 
-More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
-[docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
 ## Data sources and licences
 
-- **PVGIS** (European Commission, Joint Research Centre): primary source, API v6. Check the
-  PVGIS terms of use before redistributing data derived from it. The repository contains only
-  synthetic test data.
-- **NASA POWER:** fallback source, horizontal-plane data, licence CC BY 4.0. Attribution is
-  shown in the app and in the reports.
+- **PVGIS** (European Commission, Joint Research Centre): primary solar source, API v6. Check the
+  PVGIS terms of use before redistributing derived data or using the service commercially. The
+  repository contains only synthetic test data.
+- **NASA POWER:** fallback source, horizontal-plane data, licence CC BY 4.0. Attribution is shown
+  in the app and in the reports.
+- **OpenStreetMap:** place names come from the Nominatim search service and the map pictures from
+  the OpenStreetMap tile servers (data © OpenStreetMap contributors, ODbL). The public servers
+  are meant for light use: a public deployment should use its own or a paid provider.
 - **Equipment data:** the built-in catalog is *illustrative* and contains no manufacturer data.
   Verified data must be copied from a manufacturer datasheet, with its reference.
-- **IEC rules** (cable and protection suggestions) were taken from engineering guides that
-  quote the standards, not from the standards themselves. Verify them against the current
-  editions.
+- **IEC rules** (cable and protection suggestions) were taken from engineering guides that quote
+  the standards, not from the standards themselves. Verify them against the current editions.
+- **Components:** Leaflet, htmx, the Inter and Manrope fonts and the Python packages are listed
+  with their licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-- **OpenStreetMap:** place names come from the Nominatim search service and the map pictures from
-  the OpenStreetMap tile servers (data © OpenStreetMap contributors, ODbL). The place search
-  follows the Nominatim usage policy: one request per second at most, an identifying User-Agent,
-  cached results, attribution, and no search-as-you-type. The standard tiles are meant for light
-  use; a public deployment should set `SOLVION_TILE_URL` and `SOLVION_TILE_ATTRIBUTION` to another
-  tile provider. `SOLVION_CONTACT` adds a contact (an e-mail or a project page) to the User-Agent.
-- **Leaflet** 1.9.4 (BSD 2-Clause licence), self-hosted in `web/static/vendor/leaflet/`.
-
-- **Fonts:** Inter (copyright 2016 The Inter Project Authors) and Manrope (copyright 2019 The
-  Manrope Project Authors), licensed under the SIL Open Font License 1.1, self-hosted in
-  `web/static/fonts/` from the Fontsource packages (version 5.3.0). The licence texts are in the
-  same folder.
-  
 ## Known limitations
 
 - Preliminary sizing only: no hourly simulation, shading analysis, battery ageing or financial
   analysis.
-- Solar data are multi-year monthly averages. Fallback data (NASA POWER) are for the
-  horizontal plane and the tilt is not applied.
+- Solar data are multi-year monthly averages. Fallback data (NASA POWER) are for the horizontal
+  plane and the tilt is not applied.
 - The temperature loss is an editable assumption, not computed from site temperatures.
 - Cable and protection suggestions use simplified rules and typical product ratings. Installation
   method, grouping, earthing, surge protection, isolation and local regulations are not checked.
 - AC cables are treated as resistive and single phase.
 - Hybrid systems are not implemented yet.
-- No user accounts and no server-side storage: designed for local use. It is not hardened for
-  public hosting.
-  - The map and the place search need an internet connection; typing coordinates always works.
+- The map and the place search need an internet connection; typing coordinates always works.
 
 ## Roadmap
 
-- Place search and map selection of the site.
-- Product identity and interface polish.
 - A limited hybrid sizing (static sizing, no dispatch simulation), after the first release.
 - Verified equipment entries copied from datasheets.
+- Cookie hardening and a deployment guide for public hosting.
 
 ## Licence
 
 Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE): free to read, run and
 modify for noncommercial purposes (study, research, education, personal projects). Commercial use,
 including selling the software or using it in a paid product or service, requires a separate
-licence from the author. Contact: <the contact you want to publish>.
+licence from the author. Contact for commercial licences: through the author's GitHub profile,
+https://github.com/Achille50.
 
 Third-party components keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
