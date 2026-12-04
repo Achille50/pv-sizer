@@ -11,8 +11,8 @@ reference cases. Defaults are **planning assumptions**, editable in Engineering 
 - **NASA POWER:** monthly climatology of the global irradiation on the **horizontal** plane
   (kWh/m2/day, equal to PSH). The tilt is not applied and a warning is shown.
 - **Design month (off-grid):** the month with the lowest PSH.
-- Default tilt: about the latitude, between 10 and 60 degrees; facing the equator (orientation is
-  measured from north).
+- Default tilt and orientation come from `web/solar_input.default_surface`: roughly the latitude,
+  bounded between 10 and 60 degrees, facing the equator (orientation is measured from north).
 - Irradiance is power per area (W/m2); irradiation is energy per area (kWh/m2).
 
 ## 2. Loss budget and performance ratio
@@ -114,7 +114,7 @@ and surge power; DC/AC ratio and unexported surplus (grid). Results are PASS, WA
 | Grid (lumped PR 0.80) | 300 kWh/month, PSH 5.0, 7 x 400 Wp | 4088 kWh/year |
 | Grid (default budget) | same | 4120.75 kWh/year |
 | Cable | 69.44 A, 2 m, 24 V, 1 % | 25 mm2, 0.955 % drop, 15.9 W |
-| Plausibility check | PVGIS sample site, default grid budget | about 1641 kWh/kWp-year against PVGIS's own 1618 (+1.4 %) |
+| Plausibility check | PVGIS sample site, default grid budget | about 1640 kWh/kWp-year against PVGIS's own 1618 (+1.4 %) |
 
 The plausibility check compares one site and one configuration against PVGIS's estimate, which
 uses its own loss assumptions; it is a sanity check, not a validation.
