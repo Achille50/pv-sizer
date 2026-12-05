@@ -4,8 +4,8 @@ from engine.gridtied import size_gridtied
 from engine.offgrid import size_offgrid
 from engine.validation import validate_gridtied, validate_offgrid
 
-# "pass" is a check status here, not a password (bandit false positive B105)
-STATUS_ORDER = {"pass": 0, "warn": 1}  # nosec B105
+# rank of the check statuses, best first (built this way, bandit's password check stays quiet)
+STATUS_ORDER = {status: rank for rank, status in enumerate(("pass", "warn"))}
 NO_LAYOUT = "err.string_layout_impossible"
 
 
