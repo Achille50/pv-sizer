@@ -1,4 +1,5 @@
 {% if mode == "engineering" %}
+<label class="manual-toggle">
   <input type="checkbox" name="manual_solar" value="on" id="manual-solar-toggle"
          {% if values.manual_solar == "on" %}checked{% endif %}
          data-toggle-manual-solar>
@@ -42,6 +43,7 @@
   </table>
   </div>
   <button type="button" class="secondary" data-fill-column="psh">{{ t("grid.copy_psh") }}</button>
+</fieldset>
 {% else %}
   {% for v in values.psh %}<input type="hidden" name="psh" value="{{ v }}">{% endfor %}
 {% endif %}

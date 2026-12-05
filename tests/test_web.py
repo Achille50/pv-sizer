@@ -777,3 +777,89 @@ def test_the_form_script_is_served_and_never_inserts_html():
         assert token in r.text, token
     for forbidden in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
         assert forbidden not in r.text, forbidden
+
+from html.parser import HTMLParser
+
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+             "source", "track", "wbr"}
+
+
+class PageInspector(HTMLParser):
+    """Follows the open tags of a page: reports tags closed out of order and submit buttons
+    that sit inside a hidden container, with the place in the page."""
+    def __init__(self, source):
+        super().__init__()
+        self.source = source.splitlines()
+        self.stack = []
+        self.problems = []
+        self.hidden_buttons = 0
+
+    def _where(self):
+        line = self.getpos()[0]
+        text = self.source[line - 1].strip()[:90] if 0 < line <= len(self.source) else ""
+        return f"line {line}: {text}"
+
+    def handle_starttag(self, tag, attrs):
+        if tag in VOID_TAGS:
+            return
+        attrs = dict(attrs)
+        if tag == "button" and attrs.get("type") == "submit" and any(h for _, h in self.stack):
+            self.hidden_buttons += 1
+        self.stack.append((tag, "hidden" in attrs))
+
+    def handle_endtag(self, tag):
+        if tag in VOID_TAGS:
+            return
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                if i != len(self.stack) - 1:
+                    self.problems.append(
+                        f"</{tag}> while <{self.stack[-1][0]}> is still open, at {self._where()}")
+                del self.stack[i:]
+                return
+        self.problems.append(f"unexpected </{tag}> at {self._where()}")
+
+
+def test_form_pages_are_well_formed_and_their_buttons_are_never_hidden():
+    pages = {
+        "off-grid, guided": TestClient(app).get("/").text,
+        "off-grid, engineering": engineering_client().get("/").text,
+        "grid, guided": TestClient(app).get("/grid").text,
+        "grid, engineering": engineering_client().get("/grid").text,
+    }
+    for name, html in pages.items():
+        inspector = PageInspector(html)
+        inspector.feed(html)
+        inspector.close()
+        assert inspector.problems == [], (name, inspector.problems[:4])
+        assert inspector.stack == [], (name, [tag for tag, _ in inspector.stack])
+        assert inspector.hidden_buttons == 0, name
+        assert html.count('type="submit"') >= 2, name
+
+def handle_endtag(self, tag):
+        if tag in VOID_TAGS:
+            return
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                if i != len(self.stack) - 1:
+                    self.problems.append(f"</{tag}> while <{self.stack[-1][0]}> is still open")
+                del self.stack[i:]
+                return
+        self.problems.append(f"unexpected </{tag}>")
+
+
+def test_form_pages_are_well_formed_and_their_buttons_are_never_hidden():
+    pages = {
+        "off-grid, guided": TestClient(app).get("/").text,
+        "off-grid, engineering": engineering_client().get("/").text,
+        "grid, guided": TestClient(app).get("/grid").text,
+        "grid, engineering": engineering_client().get("/grid").text,
+    }
+    for name, html in pages.items():
+        inspector = PageInspector(html)
+        inspector.feed(html)
+        inspector.close()
+        assert inspector.problems == [], (name, inspector.problems[:3])
+        assert inspector.stack == [], (name, [tag for tag, _ in inspector.stack])
+        assert inspector.hidden_buttons == 0, name
+        assert html.count('type="submit"') >= 2, name
