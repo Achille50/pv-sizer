@@ -62,7 +62,7 @@ and never inserts HTML.
 
 `web/security.py` is a middleware that adds the security headers to every response and refuses
 requests whose declared size exceeds 2 MB. The content security policy is built from the
-configuration (the tile server origin is allowed for images only) and starts in report-only mode.
+configuration (the tile server origin is allowed for images only) and is enforced (SOLVION_CSP_MODE=report-only only reports problems).
 `tests/test_security.py` checks the headers, the size limit and that templates contain no inline
 scripts, event handlers or style blocks.
 

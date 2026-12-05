@@ -35,7 +35,6 @@ def test_the_policy_follows_the_tile_provider(monkeypatch):
     policy = security.content_security_policy()
     assert "https://tiles.example.org" in policy and "tile.openstreetmap.org" not in policy
 
-
 def test_every_response_carries_the_security_headers():
     client = TestClient(app)
     for path in ("/", "/grid", "/open", "/static/style.css", "/missing-page"):
@@ -44,21 +43,22 @@ def test_every_response_carries_the_security_headers():
         assert headers["x-frame-options"] == "DENY", path
         assert headers["referrer-policy"] == "strict-origin-when-cross-origin", path
         assert "geolocation=(self)" in headers["permissions-policy"], path
-        assert "content-security-policy-report-only" in headers, path
+        assert "content-security-policy" in headers, path
+        assert "content-security-policy-report-only" not in headers, path
 
 
-def test_the_policy_can_be_enforced(monkeypatch):
-    monkeypatch.setattr(config, "CSP_MODE", "enforce")
+def test_the_policy_can_be_set_to_report_only(monkeypatch):
+    monkeypatch.setattr(config, "CSP_MODE", "report-only")
+    headers = TestClient(app).get("/").headers
+    assert "content-security-policy-report-only" in headers
+    assert "content-security-policy" not in headers
+
+
+def test_an_unknown_mode_falls_back_to_enforcing(monkeypatch):
+    monkeypatch.setattr(config, "CSP_MODE", "weird")
     headers = TestClient(app).get("/").headers
     assert "content-security-policy" in headers
     assert "content-security-policy-report-only" not in headers
-
-
-def test_an_unknown_mode_never_enforces_by_accident(monkeypatch):
-    monkeypatch.setattr(config, "CSP_MODE", "weird")
-    headers = security.security_headers()
-    assert "Content-Security-Policy" not in headers or config.CSP_MODE == "enforce"
-
 
 def test_oversized_requests_are_refused_before_they_are_read():
     client = TestClient(app)

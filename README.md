@@ -81,15 +81,15 @@ All settings are optional environment variables:
 | `SOLVION_CONTACT` | Contact added to the User-Agent of place searches (an e-mail or a project page) | none |
 | `SOLVION_TILE_URL` | Map tile address | OpenStreetMap standard tiles |
 | `SOLVION_TILE_ATTRIBUTION` | Attribution shown on the map | OpenStreetMap contributors |
-| `SOLVION_CSP_MODE` | `report-only` or `enforce` for the content security policy | `report-only` |
+| `SOLVION_CSP_MODE` | `enforce` or `enforce` for the content security policy | `enforce` |
 
-Example (PowerShell): `$env:SOLVION_CSP_MODE = "enforce"` before starting the server.
+Example (PowerShell): `$env:SOLVION_CSP_MODE = "report-only"` before starting the server, to report problems instead of blocking them.
 
 ## Security notes
 
 - Every response carries security headers (content security policy, `nosniff`, no framing,
   referrer and permissions policies). Pages contain no inline scripts or event handlers, and a
-  test enforces it. The content security policy starts in report-only mode.
+  test enforces it. The content security policy is enforced.
 - Requests larger than 2 MB are refused. Project files, custom equipment and all form fields are
   validated every time they are used. Downloads are marked as not cacheable.
 - Place searches follow the OpenStreetMap Nominatim usage policy (one request per second,

@@ -38,8 +38,8 @@ def content_security_policy():
 
 
 def security_headers():
-    enforce = config.CSP_MODE == "enforce"
-    name = "Content-Security-Policy" if enforce else "Content-Security-Policy-Report-Only"
+    name = ("Content-Security-Policy-Report-Only" if config.CSP_MODE == "report-only"
+            else "Content-Security-Policy")
     return {
         name: content_security_policy(),
         "X-Content-Type-Options": "nosniff",
