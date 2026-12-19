@@ -134,9 +134,9 @@ def _validation_target(exc, values=None):
         except ValueError:
             return month_fields[key], 0
 
-    if key.startswith("err.loss_") and params.get("loss"):
+    if key.startswith("err." + "loss_") and params.get("loss"):
         return "loss_" + str(params["loss"]), None
-    if key.startswith("err.cable_"):
+    if key.startswith("err." + "cable_"):
         circuit = params.get("circuit")
         if circuit:
             suffix = "length" if "length" in key else "drop"
@@ -154,7 +154,7 @@ def _validation_target(exc, values=None):
             "inverter_offgrid": "eq_inverter",
             "inverter_grid": "eq_inverter",
         }.get(category), None
-    if key.startswith("err.equip_field_") and params.get("field"):
+    if key.startswith("err." + "equip_field_") and params.get("field"):
         return "spec_" + str(params["field"]), None
 
     return None, None
