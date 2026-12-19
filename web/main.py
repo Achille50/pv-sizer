@@ -65,7 +65,7 @@ def get_mode(request):
     return mode if mode in MODES else DEFAULT_MODE
 
 
-def _validation_target(exc):
+def _validation_target(exc, values=None):
     """Return (form field name, repeated-field index) for actionable input errors."""
     if not isinstance(exc, UserError):
         return None, None
@@ -109,10 +109,16 @@ def _validation_target(exc):
         "err.surge_min": "row_surge",
     }
     if key in row_fields:
-        try:
-            return row_fields[key], max(0, int(params.get("row", 1)) - 1)
-        except (TypeError, ValueError):
-            return row_fields[key], 0
+        if params.get("row") is not None:
+            try:
+                return row_fields[key], max(0, int(params["row"]) - 1)
+            except (TypeError, ValueError):
+                return row_fields[key], 0
+        if values and params.get("name"):
+            for index, row in enumerate(values.get("rows", [])):
+                if str(row.get("name", "")).strip() == str(params["name"]):
+                    return row_fields[key], index
+        return row_fields[key], 0
     if key == "err.no_appliances":
         return "row_name", 0
 
@@ -301,7 +307,7 @@ async def offgrid(request: Request):
         analysis = await analyze("offgrid", values, lang)
     except (ValueError, ArithmeticError) as exc:
         error = translate_error(lang, exc)
-        target, index = _validation_target(exc)
+        target, index = _validation_target(exc, values)
         return render(request, "form.html", {"values": values, "error": error,
                       "error_target": target, "error_index": index}, 400)
     return render(request, "results.html", _results_context(analysis))
@@ -318,8 +324,8 @@ async def grid(request: Request):
         error = translate_error(lang, exc)
         return render(request, "grid_form.html",
                       {"values": values, "months": MONTHS, "error": error,
-                       "error_target": _validation_target(exc)[0],
-                       "error_index": _validation_target(exc)[1]}, 400)
+                       "error_target": _validation_target(exc, values)[0],
+                       "error_index": _validation_target(exc, values)[1]}, 400)
     return render(request, "grid_results.html", _results_context(analysis))
 
 
