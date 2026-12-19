@@ -86,6 +86,13 @@ legend { font-weight: 700; color: var(--forest); padding: 0 .4rem; }
 /* messages */
 .error { background: #fde7e7; border: 1px solid #e06666; padding: .7rem; border-radius: 8px; }
 .error-summary { scroll-margin-top: 1rem; }
+/* Keep the top-level alert available to assistive technology when the same
+   message is displayed beside its invalid field. */
+.visually-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important;
+}
 .field-invalid { border-color: var(--fail) !important; box-shadow: 0 0 0 3px rgba(190, 55, 55, .12); }
 .field-error { display: block; color: var(--fail); font-size: .86rem; font-weight: 600; margin-top: .3rem; }
 .notice { background: #e8f5ec; border: 1px solid var(--pass); padding: .7rem; border-radius: 8px; }
