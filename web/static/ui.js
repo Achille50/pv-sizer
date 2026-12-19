@@ -24,6 +24,54 @@
     }
   });
 
+  /* Focus the exact field rejected by server-side validation and show the
+     translated message beside it. The summary remains available at the top. */
+  function focusValidationError() {
+    var summary = document.querySelector(".error-summary[data-error-target]");
+    if (!summary) { return; }
+
+    var form = document.querySelector("main form");
+    if (!form) { summary.focus(); return; }
+
+    var field = form.elements.namedItem(summary.getAttribute("data-error-target"));
+    if (field && typeof field.length === "number" && !field.tagName) {
+      var index = Number(summary.getAttribute("data-error-index") || 0);
+      field = field[index] || field[0];
+    }
+    if (!field || field.disabled || field.type === "hidden") {
+      summary.focus();
+      return;
+    }
+
+    field.setAttribute("aria-invalid", "true");
+    field.classList.add("field-invalid");
+
+    var messageId = "field-validation-message";
+    var message = document.getElementById(messageId);
+    if (!message) {
+      message = document.createElement("span");
+      message.id = messageId;
+      message.className = "field-error";
+      message.setAttribute("role", "alert");
+      message.textContent = summary.textContent.trim();
+      var container = field.parentElement;
+      if (container) { container.appendChild(message); }
+    }
+    field.setAttribute("aria-describedby", messageId);
+
+    if (field.scrollIntoView) {
+      field.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    try { field.focus({ preventScroll: true }); }
+    catch (error) { field.focus(); }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", focusValidationError);
+  } else {
+    focusValidationError();
+  }
+
   document.addEventListener("change", function (event) {
     var target = event.target;
     if (!target.matches) { return; }
