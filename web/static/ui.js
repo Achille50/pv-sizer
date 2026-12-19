@@ -34,7 +34,7 @@
     if (!form) { summary.focus(); return; }
 
     var field = form.elements.namedItem(summary.getAttribute("data-error-target"));
-    if (field && typeof field.length === "number" && !field.tagName) {
+    if (field && !field.tagName && typeof field.length === "number") {
       var index = Number(summary.getAttribute("data-error-index") || 0);
       field = field[index] || field[0];
     }
