@@ -25,7 +25,8 @@
   });
 
   /* Focus the exact field rejected by server-side validation and show the
-     translated message beside it. The summary remains available at the top. */
+     translated message beside it. Mapped errors use a visually-hidden summary
+     for assistive technology, avoiding a duplicate visible warning at the top. */
   function focusValidationError() {
     var summary = document.querySelector(".error-summary[data-error-target]");
     if (!summary) { return; }
@@ -60,7 +61,7 @@
     field.setAttribute("aria-describedby", messageId);
 
     if (field.scrollIntoView) {
-      field.scrollIntoView({ behavior: "smooth", block: "center" });
+      field.scrollIntoView({ behavior: "instant", block: "center" });
     }
     try { field.focus({ preventScroll: true }); }
     catch (error) { field.focus(); }
