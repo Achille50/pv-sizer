@@ -863,3 +863,17 @@ def test_form_pages_are_well_formed_and_their_buttons_are_never_hidden():
         assert inspector.stack == [], (name, [tag for tag, _ in inspector.stack])
         assert inspector.hidden_buttons == 0, name
         assert html.count('type="submit"') >= 2, name
+
+def test_validation_error_points_to_the_invalid_grid_field():
+    r = TestClient(app).post("/grid", data={**GRID_VALID, "export_allowed": ""})
+    assert r.status_code == 400
+    assert 'class="error error-summary"' in r.text
+    assert 'data-error-target="export_allowed"' in r.text
+
+
+def test_validation_error_points_to_the_correct_appliance_row():
+    data = {**VALID, "row_hours": ["5", "25", "8", "", "", ""]}
+    r = TestClient(app).post("/offgrid", data=data)
+    assert r.status_code == 400
+    assert 'data-error-target="row_hours"' in r.text
+    assert 'data-error-index="1"' in r.text
