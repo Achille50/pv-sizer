@@ -73,7 +73,7 @@
       "voltage_v": 12,
       "ah": 100,
       "max_dod": 0.5,
-      "efficiency": 0.8,
+      "round_trip_efficiency": 0.8,
       "max_charge_a": 30,
       "max_discharge_a": 50
     }
@@ -88,7 +88,7 @@
       "voltage_v": 12,
       "ah": 200,
       "max_dod": 0.5,
-      "efficiency": 0.8,
+      "round_trip_efficiency": 0.8,
       "max_charge_a": 30,
       "max_discharge_a": 50
     }
@@ -104,7 +104,7 @@
       "voltage_actual_v": 12.8,
       "ah": 100,
       "max_dod": 0.8,
-      "efficiency": 0.95,
+      "round_trip_efficiency": 0.95,
       "max_charge_a": 30,
       "max_discharge_a": 50
     }
@@ -120,7 +120,7 @@
       "voltage_actual_v": 25.6,
       "ah": 100,
       "max_dod": 0.8,
-      "efficiency": 0.95,
+      "round_trip_efficiency": 0.95,
       "max_charge_a": 30,
       "max_discharge_a": 50
     }
