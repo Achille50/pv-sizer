@@ -42,7 +42,17 @@
   <div class="fold-body">
     <ul>
       {% for key, value in result.assumptions.items() %}
-      {% if key not in ("losses", "efficiency_sources") %}<li>{{ t("assumption." ~ key) }} : {{ g(value) }}</li>{% endif %}
+      {% if key == "efficiency_sources" %}
+      <li>{{ t("assumption.efficiency_sources") }}
+        <ul>
+          {% for component, source in value.items() %}
+          <li>{{ t("assumption.efficiency_source." ~ component) }} : {{ t("source." ~ source) }}</li>
+          {% endfor %}
+        </ul>
+      </li>
+      {% elif key != "losses" %}
+      <li>{{ t("assumption." ~ key) }} : {{ g(value) }}</li>
+      {% endif %}
       {% endfor %}
     </ul>
   </div>
