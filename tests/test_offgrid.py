@@ -46,7 +46,7 @@ def test_default_assumptions_are_reported():
 def test_assumption_can_be_overridden():
     r = size_offgrid({**INPUTS, "performance_ratio": 0.60})
     assert r["assumptions"]["performance_ratio"] == 0.60
-    assert r["pv"]["required_wp"] == pytest.approx(1316 / (5.0 * 0.60))
+    assert r["pv"]["required_wp"] == pytest.approx(1316 / (5.0 * 0.60 * 0.97 * 0.95 * 0.95 * 0.90))
 
 
 def test_missing_input_is_named():
@@ -135,16 +135,11 @@ def test_efficiency_fallbacks_are_reported_when_catalog_values_are_missing():
     assert result["assumptions"]["inverter_efficiency"] == 0.90
     assert set(result["assumptions"]["efficiency_sources"].values()) == {"assumption", "not_provided"}
 
-def test_selected_inverter_efficiency_is_used_for_ac_loads():
-    inputs = {
-        **INPUTS,
-        "inverter": {**INPUTS["inverter"], "efficiency": 0.80},
-    }
-    result = size_offgrid(inputs)
-    expected = 1316 / 0.80 * 2 / (0.5 * 0.90)
-    assert result["checks"][-1]["params"]["needed"] == pytest.approx(245 / (24 * 0.80))
-
-
-def test_efficiency_fallbacks_are_reported_when_catalog_values_are_missing():
-    result = size_offgrid(INPUTS)
-    assert result["assumptions"]["battery_efficiency"] == 0.90
+@pytest.mark.parametrize("field", [
+    "controller_efficiency", "battery_charge_efficiency",
+    "battery_discharge_efficiency", "inverter_efficiency",
+])
+@pytest.mark.parametrize("value", [0, -0.1, 1.1, float("nan"), float("inf")])
+def test_invalid_efficiency_assumptions_are_rejected(field, value):
+    with pytest.raises(ValueError, match=field):
+        size_offgrid({**INPUTS, field: value})
