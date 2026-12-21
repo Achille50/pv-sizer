@@ -150,15 +150,15 @@ def _normalize_specs(category, raw):
     if not isinstance(raw, dict):
         raise UserError("err.equip_field_missing", field="specs")
     rules = NUMERIC[category]
-    allowed = set(rules["required"]) | set(rules["optional"]) | EXTRA_KEYS.get(category, set())
-    unknown = sorted(str(k) for k in set(raw) - allowed)
-    if unknown:
-        raise UserError("err.equip_field_unknown", field=unknown[0])
     raw = dict(raw)
     if category == "battery" and "efficiency" in raw:
         if "round_trip_efficiency" in raw:
             raise UserError("err.equip_field_unknown", field="efficiency")
         raw["round_trip_efficiency"] = raw.pop("efficiency")
+    allowed = set(rules["required"]) | set(rules["optional"]) | EXTRA_KEYS.get(category, set())
+    unknown = sorted(str(k) for k in set(raw) - allowed)
+    if unknown:
+        raise UserError("err.equip_field_unknown", field=unknown[0])
     specs = {}
     for name, (low, high) in rules["required"].items():
         specs[name] = _number(raw, name, low, high, True)
