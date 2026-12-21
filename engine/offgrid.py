@@ -73,9 +73,13 @@ def size_offgrid(inputs):
         "inverter_continuous_w": inv_req["continuous_w"],
         "inverter_surge_w": inv_req["surge_w"],
         "controller_current_a": controller_a,
+        "battery_discharge_current_a": inv_req["continuous_w"] / (
+            p["system_voltage_v"] * inverter_efficiency
+        ),
     }
     checks = check_offgrid(
-        array, p["controller"], p["inverter"], required, p["system_voltage_v"]
+        array, p["controller"], p["inverter"], p["battery"], bank,
+        required, p["system_voltage_v"]
     )
 
     return {
