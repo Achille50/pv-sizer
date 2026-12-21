@@ -51,6 +51,7 @@
   "assumption.battery_discharge_efficiency": "Rendement de décharge de la batterie",
   "assumption.inverter_efficiency": "Rendement de l’onduleur",
   "assumption.battery_round_trip_efficiency": "Rendement aller-retour de la batterie",
+  "err.equip_battery_efficiency_mismatch": "Le produit des rendements de charge et de décharge doit correspondre au rendement aller-retour.",
   "assumption.inverter_safety_factor": "Facteur de sécurité de l'onduleur",
   "assumption.controller_safety_factor": "Facteur de sécurité du régulateur",
   "assumption.t_min_c": "Température minimale des cellules (°C)",
