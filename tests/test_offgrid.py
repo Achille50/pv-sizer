@@ -100,7 +100,7 @@ def test_round_trip_efficiency_alone_is_not_misused_as_discharge_efficiency():
     result = size_offgrid(inputs)
     expected_battery = 1316 * 2 / (0.5 * 0.95 * 0.90)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
-    assert result["pv"]["required_wp"] == pytest.approx(401.8287, abs=0.01)
+    assert result["pv"]["required_wp"] == pytest.approx(453.3131, abs=0.01)
     assert result["assumptions"]["battery_round_trip_efficiency"] == pytest.approx(0.80)
     assert result["assumptions"]["battery_charge_efficiency"] == pytest.approx(0.80 / 0.95)
     assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "assumption"
@@ -115,9 +115,11 @@ def test_legacy_battery_efficiency_is_treated_as_rte_not_discharge_efficiency():
     result = size_offgrid(inputs)
     expected_battery = 1316 * 2 / (0.5 * 0.95 * 0.90)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
+    assert result["pv"]["required_wp"] == pytest.approx(453.3131, abs=0.01)
     assert result["assumptions"]["battery_round_trip_efficiency"] == pytest.approx(0.80)
     assert result["assumptions"]["battery_charge_efficiency"] == pytest.approx(0.80 / 0.95)
     assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "assumption"
+    assert result["assumptions"]["efficiency_sources"]["battery_charge"] == "derived_from_rte"
 
 
 def test_controller_efficiency_is_used_for_pv_sizing():
