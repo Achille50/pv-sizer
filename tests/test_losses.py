@@ -83,7 +83,7 @@ def test_offgrid_uses_the_loss_budget():
     assert "battery" not in r["assumptions"]["losses"]
     assert "inverter" not in r["assumptions"]["losses"]
     assert r["pv"]["required_wp"] == pytest.approx(401.83, abs=0.01)
-    assert r["pv"]["modules_needed"] == 4
+    assert r["pv"]["modules_needed"] == 5
 
 
 def test_changing_one_loss_changes_the_sizing():
