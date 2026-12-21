@@ -174,23 +174,23 @@ def size_offgrid(inputs):
             "inverter_efficiency": inverter_efficiency,
             "battery_round_trip_efficiency": battery_round_trip_efficiency,
             "efficiency_sources": {
-                "controller": "provided" if "efficiency" in p["controller"] else "assumption",
+                "controller": "equipment_entry" if "efficiency" in p["controller"] else "assumption",
                 "battery_charge": (
-                    "provided" if battery_charge_spec is not None
+                    "equipment_entry" if battery_charge_spec is not None
                     else "derived_from_rte" if battery_round_trip_spec is not None
                     else "assumption"
                 ),
                 "battery_discharge": (
-                    "provided" if battery_discharge_spec is not None
+                    "equipment_entry" if battery_discharge_spec is not None
                     else "assumption" if battery_round_trip_spec is None
                     else "derived_from_rte" if battery_charge_spec is not None
                     else "assumption"
                 ),
                 "battery_round_trip": (
-                    "provided" if battery_round_trip_spec is not None
+                    "equipment_entry" if battery_round_trip_spec is not None
                     else "calculated_from_components"
                 ),
-                "inverter": "provided" if "efficiency" in p["inverter"] else "assumption",
+                "inverter": "equipment_entry" if "efficiency" in p["inverter"] else "assumption",
             },
             **({"losses": dict(inputs["losses"])} if "losses" in inputs else {}),
         },
