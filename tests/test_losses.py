@@ -99,9 +99,9 @@ def test_changing_one_loss_changes_the_sizing():
     assert r["pv"]["required_wp"] == pytest.approx(433.08, abs=0.01)
 
 
-def test_without_losses_the_old_lumped_ratio_still_applies():
+def test_without_custom_losses_the_default_array_side_ratio_applies():
     r = size_offgrid(OFFGRID)
-    assert r["assumptions"]["performance_ratio"] == 0.70
+    assert r["assumptions"]["performance_ratio"] == pytest.approx(0.831349, abs=1e-6)
     assert "losses" not in r["assumptions"]
 
 
