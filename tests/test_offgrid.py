@@ -88,8 +88,8 @@ def test_battery_charge_and_discharge_efficiencies_are_used_separately():
     assert result["pv"]["required_wp"] == pytest.approx(expected_pv)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
     assert result["assumptions"]["battery_round_trip_efficiency"] == pytest.approx(0.72)
-    assert result["assumptions"]["efficiency_sources"]["battery_charge"] == "provided"
-    assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "provided"
+    assert result["assumptions"]["efficiency_sources"]["battery_charge"] == "equipment_entry"
+    assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "equipment_entry"
 
 
 def test_round_trip_efficiency_alone_is_not_misused_as_discharge_efficiency():
