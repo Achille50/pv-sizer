@@ -1,3 +1,5 @@
+import math
+
 from engine.load import total_daily_wh
 from engine.pv_array import required_pv_power_wp, modules_needed
 from engine.battery import (
@@ -58,6 +60,19 @@ def size_offgrid(inputs):
         "efficiency", p["inverter_efficiency"]
     )
     battery_round_trip_efficiency = p["battery"].get("round_trip_efficiency")
+
+    efficiencies = {
+        "controller_efficiency": controller_efficiency,
+        "battery_charge_efficiency": battery_charge_efficiency,
+        "battery_discharge_efficiency": battery_discharge_efficiency,
+        "inverter_efficiency": inverter_efficiency,
+    }
+    if battery_round_trip_efficiency is not None:
+        efficiencies["battery_round_trip_efficiency"] = battery_round_trip_efficiency
+    for name, value in efficiencies.items():
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or not 0 < value <= 1):
+            raise ValueError(f"{name} must be a finite value in the range (0, 1]")
 
     # AC load energy must pass through each stage exactly once:
     # PV array -> controller -> battery charge -> battery discharge -> inverter.
