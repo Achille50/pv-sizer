@@ -87,7 +87,7 @@ def test_battery_charge_and_discharge_efficiencies_are_used_separately():
     expected_battery = 1316 * 2 / (0.5 * 0.80 * 0.90)
     assert result["pv"]["required_wp"] == pytest.approx(expected_pv)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
-    assert result["assumptions"]["battery_round_trip_efficiency"] == 0.72
+    assert result["assumptions"]["battery_round_trip_efficiency"] == pytest.approx(0.72)
     assert result["assumptions"]["efficiency_sources"]["battery_charge"] == "provided"
     assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "provided"
 
@@ -101,7 +101,8 @@ def test_round_trip_efficiency_alone_is_not_misused_as_discharge_efficiency():
     expected_battery = 1316 * 2 / (0.5 * 0.95 * 0.90)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
     assert result["pv"]["required_wp"] == pytest.approx(401.8287, abs=0.01)
-    assert result["assumptions"]["battery_round_trip_efficiency"] == 0.80
+    assert result["assumptions"]["battery_round_trip_efficiency"] == pytest.approx(0.80)
+    assert result["assumptions"]["battery_charge_efficiency"] == pytest.approx(0.80 / 0.95)
     assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "assumption"
 
 
@@ -113,7 +114,8 @@ def test_legacy_battery_efficiency_is_treated_as_rte_not_discharge_efficiency():
     result = size_offgrid(inputs)
     expected_battery = 1316 * 2 / (0.5 * 0.95 * 0.90)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
-    assert result["assumptions"]["battery_round_trip_efficiency"] == 0.80
+    assert result["assumptions"]["battery_round_trip_efficiency"] == pytest.approx(0.80)
+    assert result["assumptions"]["battery_charge_efficiency"] == pytest.approx(0.80 / 0.95)
     assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "assumption"
 
 
@@ -146,7 +148,8 @@ def test_efficiency_fallbacks_are_reported_when_catalog_values_are_missing():
     assert result["assumptions"]["battery_charge_efficiency"] == 0.95
     assert result["assumptions"]["battery_discharge_efficiency"] == 0.95
     assert result["assumptions"]["inverter_efficiency"] == 0.90
-    assert set(result["assumptions"]["efficiency_sources"].values()) == {"assumption", "not_provided"}
+    assert result["assumptions"]["battery_round_trip_efficiency"] == pytest.approx(0.95 * 0.95)
+    assert set(result["assumptions"]["efficiency_sources"].values()) == {"assumption", "calculated_from_components"}
 
 @pytest.mark.parametrize("field", [
     "controller_efficiency", "battery_charge_efficiency",
