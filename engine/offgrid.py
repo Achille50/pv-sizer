@@ -15,7 +15,7 @@ from engine.losses import performance_ratio_from_losses
 DEFAULTS = {
     "performance_ratio": 0.70,
     "battery_efficiency": 0.90,  # fallback when the selected battery has no efficiency value
-        "inverter_safety_factor": 1.25,
+    "inverter_safety_factor": 1.25,
     "controller_safety_factor": 1.25,
     "t_min_c": 10,
     "t_hot_c": 65,
@@ -51,7 +51,7 @@ def size_offgrid(inputs):
     # Appliance entries currently represent AC loads. Account for inverter
     # conversion before calculating the energy that must leave the battery.
     battery_efficiency = p["battery"].get("efficiency", p["battery_efficiency"])
-    inverter_efficiency = p["inverter"].get("efficiency", p["inverter_efficiency"])
+    inverter_efficiency = p["inverter"].get("efficiency", 0.90)
     energy_wh = battery_bank_energy_wh(
         daily_wh, p["autonomy_days"], p["depth_of_discharge"],
         battery_efficiency,
