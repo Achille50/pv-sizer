@@ -48,13 +48,13 @@ def size_offgrid(inputs):
         n_needed, p["module"], p["controller"], p["t_min_c"], p["t_hot_c"]
     )
 
-    # Appliance entries currently represent AC loads. Account for inverter
-    # conversion before calculating the energy that must leave the battery.
+    # Appliance entries represent AC loads, so battery energy must include
+    # both battery-side losses and inverter conversion losses.
     battery_efficiency = p["battery"].get("efficiency", p["battery_efficiency"])
     inverter_efficiency = p["inverter"].get("efficiency", 0.90)
     energy_wh = battery_bank_energy_wh(
         daily_wh, p["autonomy_days"], p["depth_of_discharge"],
-        battery_efficiency,
+        battery_efficiency * inverter_efficiency,
     )
     capacity_ah = battery_bank_capacity_ah(energy_wh, p["system_voltage_v"])
     bank = battery_configuration(
