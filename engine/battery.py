@@ -1,4 +1,5 @@
 import math
+from decimal import Decimal, InvalidOperation, ROUND_CEILING
 
 ALLOWED_SYSTEM_VOLTAGES = (12, 24, 48)
 
@@ -26,11 +27,39 @@ def battery_bank_capacity_ah(energy_wh, system_voltage_v):
 
 def battery_configuration(required_ah, system_voltage_v,
                           battery_voltage_v, battery_ah):
-    """Series/parallel layout using identical batteries."""
-    if min(required_ah, battery_voltage_v, battery_ah) <= 0:
+    """Series/parallel layout using identical batteries.
+
+    Decimal arithmetic avoids rounding a required capacity down at a
+    parallel-string boundary.
+    """
+    try:
+        required = Decimal(str(required_ah))
+        system_voltage = Decimal(str(system_voltage_v))
+        battery_voltage = Decimal(str(battery_voltage_v))
+        battery_capacity = Decimal(str(battery_ah))
+    except (InvalidOperation, TypeError, ValueError):
+        raise ValueError("Capacities and voltages must be valid numbers") from None
+
+    values = (required, system_voltage, battery_voltage, battery_capacity)
+    if any(not value.is_finite() for value in values):
+        raise ValueError("Capacities and voltages must be finite numbers")
+    if required <= 0 or battery_voltage <= 0 or battery_capacity <= 0:
         raise ValueError("Capacities and voltages must be > 0")
-    series = round(system_voltage_v / battery_voltage_v)
-    if series < 1 or abs(series * battery_voltage_v - system_voltage_v) > 1e-6:
+    if system_voltage not in tuple(Decimal(str(v)) for v in ALLOWED_SYSTEM_VOLTAGES):
+        raise ValueError(f"System voltage must be one of {ALLOWED_SYSTEM_VOLTAGES}")
+
+    series_ratio = system_voltage / battery_voltage
+    if series_ratio != series_ratio.to_integral_value() or series_ratio < 1:
         raise ValueError("System voltage must be a multiple of battery voltage")
-    parallel = math.ceil(round(required_ah / battery_ah, 6))
+    series = int(series_ratio)
+
+    parallel = int((required / battery_capacity).to_integral_value(
+        rounding=ROUND_CEILING
+    ))
+
+    # Guard the engineering invariant explicitly: installed capacity must
+    # never be below the required capacity.
+    if Decimal(parallel) * battery_capacity < required:
+        parallel += 1
+
     return {"series": series, "parallel": parallel, "total": series * parallel}
