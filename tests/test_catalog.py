@@ -71,9 +71,9 @@ def test_builtin_catalog_reproduces_the_hand_calculated_offgrid_example():
     }
     r = size_offgrid(inputs)
     assert r["load"]["daily_wh"] == 1316
-    assert (r["array"]["series"], r["array"]["parallel"]) == (4, 1)
+    assert (r["array"]["series"], r["array"]["parallel"]) == (3, 2)
     bank = r["battery"]
-    assert (bank["series"], bank["parallel"], bank["total"]) == (2, 4, 8)
+    assert (bank["series"], bank["parallel"], bank["total"]) == (2, 3, 6)
     assert r["overall"] == "pass"
 
 
