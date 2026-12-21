@@ -1,4 +1,3 @@
-import math
 from decimal import Decimal, InvalidOperation, ROUND_CEILING
 
 ALLOWED_SYSTEM_VOLTAGES = (12, 24, 48)
