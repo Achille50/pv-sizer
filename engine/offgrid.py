@@ -16,7 +16,7 @@ from engine.losses import performance_ratio_from_losses
 
 DEFAULTS = {
     # Array-side performance ratio; excludes controller, battery and inverter losses.
-    "performance_ratio": 0.70,
+    "performance_ratio": 0.831349,  # product of the default array-side loss budget
     # Explicit engineering assumptions used only when equipment data is unavailable.
     "controller_efficiency": 0.97,
     "battery_charge_efficiency": 0.95,
