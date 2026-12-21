@@ -13,8 +13,13 @@ from engine.validation import validate_offgrid
 from engine.losses import performance_ratio_from_losses
 
 DEFAULTS = {
+    # Array-side performance ratio; excludes controller, battery and inverter losses.
     "performance_ratio": 0.70,
-    "battery_efficiency": 0.90,  # fallback when the selected battery has no efficiency value
+    # Explicit engineering assumptions used only when equipment data is unavailable.
+    "controller_efficiency": 0.97,
+    "battery_charge_efficiency": 0.95,
+    "battery_discharge_efficiency": 0.95,
+    "inverter_efficiency": 0.90,
     "inverter_safety_factor": 1.25,
     "controller_safety_factor": 1.25,
     "t_min_c": 10,
@@ -40,21 +45,41 @@ def size_offgrid(inputs):
         p["performance_ratio"] = performance_ratio_from_losses(inputs["losses"])    
     daily_wh = total_daily_wh(p["appliances"])
 
+    controller_efficiency = p["controller"].get(
+        "efficiency", p["controller_efficiency"]
+    )
+    battery_charge_efficiency = p["battery"].get(
+        "charge_efficiency", p["battery_charge_efficiency"]
+    )
+    battery_discharge_efficiency = p["battery"].get(
+        "discharge_efficiency", p["battery_discharge_efficiency"]
+    )
+    inverter_efficiency = p["inverter"].get(
+        "efficiency", p["inverter_efficiency"]
+    )
+    battery_round_trip_efficiency = p["battery"].get("round_trip_efficiency")
+
+    # AC load energy must pass through each stage exactly once:
+    # PV array -> controller -> battery charge -> battery discharge -> inverter.
+    total_path_efficiency = (
+        p["performance_ratio"]
+        * controller_efficiency
+        * battery_charge_efficiency
+        * battery_discharge_efficiency
+        * inverter_efficiency
+    )
     required_wp = required_pv_power_wp(
-        daily_wh, p["peak_sun_hours"], p["performance_ratio"]
+        daily_wh, p["peak_sun_hours"], total_path_efficiency
     )
     n_needed = modules_needed(required_wp, p["module"]["wp"])
     array = array_configuration(
         n_needed, p["module"], p["controller"], p["t_min_c"], p["t_hot_c"]
     )
 
-    # Appliance entries represent AC loads, so battery energy must include
-    # both battery-side losses and inverter conversion losses.
-    battery_efficiency = p["battery"].get("efficiency", p["battery_efficiency"])
-    inverter_efficiency = p["inverter"].get("efficiency", 0.90)
+    # Battery capacity is based on the discharge path from stored energy to AC load.
     energy_wh = battery_bank_energy_wh(
         daily_wh, p["autonomy_days"], p["depth_of_discharge"],
-        battery_efficiency * inverter_efficiency,
+        battery_discharge_efficiency * inverter_efficiency,
     )
     capacity_ah = battery_bank_capacity_ah(energy_wh, p["system_voltage_v"])
     bank = battery_configuration(
@@ -81,9 +106,24 @@ def size_offgrid(inputs):
     )
 
     return {
-        "assumptions": {**{k: p[k] for k in DEFAULTS},
-                        "battery_efficiency": battery_efficiency,
-                        **({"losses": dict(inputs["losses"])} if "losses" in inputs else {})},
+        "assumptions": {
+            **{k: p[k] for k in DEFAULTS},
+            "effective_efficiencies": {
+                "controller": controller_efficiency,
+                "battery_charge": battery_charge_efficiency,
+                "battery_discharge": battery_discharge_efficiency,
+                "battery_round_trip_specification": battery_round_trip_efficiency,
+                "inverter": inverter_efficiency,
+            },
+            "efficiency_sources": {
+                "controller": "equipment" if "efficiency" in p["controller"] else "assumption",
+                "battery_charge": "equipment" if "charge_efficiency" in p["battery"] else "assumption",
+                "battery_discharge": "equipment" if "discharge_efficiency" in p["battery"] else "assumption",
+                "battery_round_trip": "equipment" if battery_round_trip_efficiency is not None else "not_provided",
+                "inverter": "equipment" if "efficiency" in p["inverter"] else "assumption",
+            },
+            **({"losses": dict(inputs["losses"])} if "losses" in inputs else {}),
+        },
         "load": {"daily_wh": daily_wh},
         "system_voltage_v": p["system_voltage_v"],
         "pv": {"required_wp": required_wp, "modules_needed": n_needed},
