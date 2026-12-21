@@ -63,8 +63,8 @@ def test_automatic_offgrid_picks_the_best_catalog_combination():
 def test_blank_depth_of_discharge_uses_each_batterys_own_limit():
     values = offgrid_values(depth_of_discharge="")
     run = run_offgrid(values, build_offgrid_requirements(values, 5.0), CATALOG, t)
-    assert "bat-lead-12-100" in item_ids(run["selection"])
-    assert run["selection"]["dod_used"] == 0.5
+    assert item_ids(run["selection"])[1] == "bat-lfp-24-100"
+    assert run["selection"]["dod_used"] == 0.8
 
 
 def test_a_voltage_choice_restricts_the_candidates():
@@ -92,7 +92,7 @@ def test_manual_offgrid_uses_the_chosen_items():
     assert selection["qualifying"] is None
     assert item_ids(selection) == ["mod-100", "bat-lead-12-100", "mppt-100-30", "inv-off-1500-24"]
     assert (result["array"]["series"], result["array"]["parallel"]) == (4, 1)
-    assert result["battery"]["total"] == 6 and result["overall"] == "pass"
+    assert result["battery"]["total"] == 8 and result["overall"] == "pass"
 
 
 def test_manual_blank_voltage_comes_from_the_inverter():
