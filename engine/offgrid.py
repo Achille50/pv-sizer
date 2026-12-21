@@ -14,7 +14,8 @@ from engine.losses import performance_ratio_from_losses
 
 DEFAULTS = {
     "performance_ratio": 0.70,
-    "battery_efficiency": 0.90,
+    "battery_efficiency": 0.90,  # fallback when the selected battery has no efficiency value
+    "inverter_efficiency": 0.90,  # fallback for the AC-to-DC conversion path
     "inverter_safety_factor": 1.25,
     "controller_safety_factor": 1.25,
     "t_min_c": 10,
@@ -48,9 +49,14 @@ def size_offgrid(inputs):
         n_needed, p["module"], p["controller"], p["t_min_c"], p["t_hot_c"]
     )
 
+    # Appliance entries currently represent AC loads. Account for inverter
+    # conversion before calculating the energy that must leave the battery.
+    battery_efficiency = p["battery"].get("efficiency", p["battery_efficiency"])
+    inverter_efficiency = p["inverter"].get("efficiency", p["inverter_efficiency"])
+    battery_side_daily_wh = daily_wh / inverter_efficiency
     energy_wh = battery_bank_energy_wh(
-        daily_wh, p["autonomy_days"], p["depth_of_discharge"],
-        p["battery_efficiency"],
+        battery_side_daily_wh, p["autonomy_days"], p["depth_of_discharge"],
+        battery_efficiency,
     )
     capacity_ah = battery_bank_capacity_ah(energy_wh, p["system_voltage_v"])
     bank = battery_configuration(
@@ -74,12 +80,16 @@ def size_offgrid(inputs):
 
     return {
         "assumptions": {**{k: p[k] for k in DEFAULTS},
+                        "battery_efficiency": battery_efficiency,
+                        "inverter_efficiency": inverter_efficiency,
                         **({"losses": dict(inputs["losses"])} if "losses" in inputs else {})},
         "load": {"daily_wh": daily_wh},
         "system_voltage_v": p["system_voltage_v"],
         "pv": {"required_wp": required_wp, "modules_needed": n_needed},
         "array": array,
-        "battery": {"energy_wh": energy_wh, "capacity_ah": capacity_ah, **bank},
+        "battery": {"energy_wh": energy_wh, "capacity_ah": capacity_ah,
+                    "battery_efficiency": battery_efficiency,
+                    "inverter_efficiency": inverter_efficiency, **bank},
         "inverter_required": inv_req,
         "controller_required_current_a": controller_a,
         "checks": checks,
