@@ -32,10 +32,10 @@ def test_best_offgrid_combination_matches_the_hand_calculation():
     assert best["rank"] == 1 and best["overall"] == "pass"
     assert best["system_voltage_v"] == 24
     assert best["oversizing"]["array"] == pytest.approx(400 / 376)          # 1.0638
-    assert best["oversizing"]["battery"] == pytest.approx(7200 / (1316 * 2 / (0.5 * 0.95 * 0.9)))
+    assert best["oversizing"]["battery"] == pytest.approx(4800 / (1316 * 2 / (0.8 * 0.95 * 0.9)))
     assert best["oversizing"]["inverter"] == pytest.approx(1500 / 245)      # 6.1224
     assert best["data_statuses"] == ["illustrative"]
-    assert best["result"]["battery"]["total"] == 3
+    assert best["result"]["battery"]["total"] == 2
 
 
 def test_recommendations_are_sorted_by_status_then_score():
