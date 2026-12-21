@@ -23,9 +23,12 @@ NUMERIC = {
     },
     "battery": {
         "required": {"voltage_v": (1, 60), "ah": (1, 5000),
-                     "max_dod": (0.1, 1), "efficiency": (0.5, 1)},
+                     "max_dod": (0.1, 1)},
         "optional": {"voltage_actual_v": (1, 60), "max_charge_a": (0.1, 5000),
-                     "max_discharge_a": (0.1, 5000)},
+                     "max_discharge_a": (0.1, 5000),
+                     "charge_efficiency": (0.5, 1),
+                     "discharge_efficiency": (0.5, 1),
+                     "round_trip_efficiency": (0.5, 1)},
     },
     "charge_controller": {   # MPPT controllers only
         "required": {"vmax": (5, 1000), "vmppt_min": (5, 1000),
@@ -94,6 +97,12 @@ def _check_battery(specs, raw):
     if raw.get("chemistry") not in CHEMISTRIES:
         raise UserError("err.equip_chemistry", allowed=_join(CHEMISTRIES))
     specs["chemistry"] = raw["chemistry"]
+    charge = specs.get("charge_efficiency")
+    discharge = specs.get("discharge_efficiency")
+    round_trip = specs.get("round_trip_efficiency")
+    if charge is not None and discharge is not None and round_trip is not None:
+        if not math.isclose(charge * discharge, round_trip, rel_tol=0.02, abs_tol=0.005):
+            raise UserError("err.equip_battery_efficiency_mismatch")
     if specs["voltage_v"] not in BATTERY_VOLTAGES:
         raise UserError("err.equip_battery_voltage", allowed=_join(BATTERY_VOLTAGES))
 
@@ -145,6 +154,11 @@ def _normalize_specs(category, raw):
     unknown = sorted(str(k) for k in set(raw) - allowed)
     if unknown:
         raise UserError("err.equip_field_unknown", field=unknown[0])
+    raw = dict(raw)
+    if category == "battery" and "efficiency" in raw:
+        if "round_trip_efficiency" in raw:
+            raise UserError("err.equip_field_unknown", field="efficiency")
+        raw["round_trip_efficiency"] = raw.pop("efficiency")
     specs = {}
     for name, (low, high) in rules["required"].items():
         specs[name] = _number(raw, name, low, high, True)
