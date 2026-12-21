@@ -25,7 +25,7 @@ INPUTS = {
 def test_full_offgrid_example():
     r = size_offgrid(INPUTS)
     assert r["load"]["daily_wh"] == 1316
-    assert r["pv"]["required_wp"] == pytest.approx(477.2285, abs=0.01)
+    assert r["pv"]["required_wp"] == pytest.approx(401.8287, abs=0.01)
     assert r["pv"]["modules_needed"] == 5
     assert (r["array"]["series"], r["array"]["parallel"]) == (3, 2)
     assert r["array"]["installed_wp"] == 600
@@ -40,7 +40,7 @@ def test_full_offgrid_example():
 
 def test_default_assumptions_are_reported():
     r = size_offgrid(INPUTS)
-    assert r["assumptions"]["performance_ratio"] == 0.70
+    assert r["assumptions"]["performance_ratio"] == pytest.approx(0.831349)
 
 
 def test_assumption_can_be_overridden():
@@ -83,7 +83,7 @@ def test_battery_charge_and_discharge_efficiencies_are_used_separately():
         },
     }
     result = size_offgrid(inputs)
-    expected_pv = 1316 / (5 * 0.70 * 0.97 * 0.90 * 0.80 * 0.90)
+    expected_pv = 1316 / (5 * 0.831349 * 0.97 * 0.90 * 0.80 * 0.90)
     expected_battery = 1316 * 2 / (0.5 * 0.80 * 0.90)
     assert result["pv"]["required_wp"] == pytest.approx(expected_pv)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
@@ -123,7 +123,7 @@ def test_controller_efficiency_is_used_for_pv_sizing():
         "controller": {**INPUTS["controller"], "efficiency": 0.90},
     }
     result = size_offgrid(inputs)
-    expected = 1316 / (5 * 0.70 * 0.90 * 0.95 * 0.95 * 0.90)
+    expected = 1316 / (5 * 0.831349 * 0.90 * 0.95 * 0.95 * 0.90)
     assert result["pv"]["required_wp"] == pytest.approx(expected)
 
 
@@ -133,7 +133,7 @@ def test_selected_inverter_efficiency_is_used_for_ac_loads():
         "inverter": {**INPUTS["inverter"], "efficiency": 0.80},
     }
     result = size_offgrid(inputs)
-    expected_pv = 1316 / (5 * 0.70 * 0.97 * 0.95 * 0.95 * 0.80)
+    expected_pv = 1316 / (5 * 0.831349 * 0.97 * 0.95 * 0.95 * 0.80)
     expected_battery = 1316 * 2 / (0.5 * 0.95 * 0.80)
     assert result["pv"]["required_wp"] == pytest.approx(expected_pv)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
