@@ -15,7 +15,7 @@ INPUTS = {
     "system_voltage_v": 24,
     "module": {"wp": 100, "voc": 22.0, "vmp": 18.0, "isc": 6.0,
                "temp_coeff_voc": -0.003},
-    "battery": {"voltage_v": 12, "ah": 100},
+    "battery": {"voltage_v": 12, "ah": 100, "max_charge_a": 30, "max_discharge_a": 50},
     "controller": {"vmax": 100, "vmppt_min": 30, "max_pv_isc_a": 30,
                    "max_pv_power_w": {12: 400, 24: 800}, "max_output_a": 40},
     "inverter": {"continuous_w": 500, "surge_w": 1000, "dc_voltage_v": 24},
