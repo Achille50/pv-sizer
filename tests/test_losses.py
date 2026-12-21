@@ -40,7 +40,7 @@ def test_no_loss_means_a_ratio_of_one():
 
 def test_default_offgrid_budget():
     ratio = performance_ratio_from_losses(default_losses("offgrid"))
-    assert ratio == pytest.approx(0.689479, abs=1e-6)
+    assert ratio == pytest.approx(0.831349, abs=1e-6)
 
 
 def test_default_grid_budget():
@@ -79,17 +79,18 @@ def test_an_unrealistically_low_combined_ratio_is_rejected():
 # --- in the sizing functions ---
 def test_offgrid_uses_the_loss_budget():
     r = size_offgrid({**OFFGRID, "losses": default_losses("offgrid")})
-    assert r["assumptions"]["performance_ratio"] == pytest.approx(0.689479, abs=1e-6)
-    assert r["assumptions"]["losses"]["battery"] == 0.10
-    assert r["pv"]["required_wp"] == pytest.approx(381.74, abs=0.01)   # 1316 / (5.0 x 0.689479)
+    assert r["assumptions"]["performance_ratio"] == pytest.approx(0.831349, abs=1e-6)
+    assert "battery" not in r["assumptions"]["losses"]
+    assert "inverter" not in r["assumptions"]["losses"]
+    assert r["pv"]["required_wp"] == pytest.approx(401.83, abs=0.01)
     assert r["pv"]["modules_needed"] == 4
 
 
 def test_changing_one_loss_changes_the_sizing():
     losses = {**default_losses("offgrid"), "soiling": 0.10}
     r = size_offgrid({**OFFGRID, "losses": losses})
-    assert r["assumptions"]["performance_ratio"] == pytest.approx(0.639723, abs=1e-6)  # x 0.90 / 0.97
-    assert r["pv"]["required_wp"] == pytest.approx(1316 / (5.0 * 0.639723), abs=0.01)
+    assert r["assumptions"]["performance_ratio"] == pytest.approx(0.771355, abs=1e-6)
+    assert r["pv"]["required_wp"] == pytest.approx(433.08, abs=0.01)
 
 
 def test_without_losses_the_old_lumped_ratio_still_applies():
