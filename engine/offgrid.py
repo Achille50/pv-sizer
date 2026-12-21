@@ -44,7 +44,14 @@ def size_offgrid(inputs):
     if "losses" in inputs:
         if "performance_ratio" in inputs:
             raise ValueError("Give either performance_ratio or losses, not both")
-        p["performance_ratio"] = performance_ratio_from_losses(inputs["losses"])    
+        separate_stages = {"charge_controller", "controller", "battery", "inverter"}
+        duplicated = sorted(separate_stages.intersection(inputs["losses"]))
+        if duplicated:
+            raise ValueError(
+                "Off-grid losses must be array-side only; model these stages separately: "
+                + ", ".join(duplicated)
+            )
+        p["performance_ratio"] = performance_ratio_from_losses(inputs["losses"])
     daily_wh = total_daily_wh(p["appliances"])
 
     controller_efficiency = p["controller"].get(
