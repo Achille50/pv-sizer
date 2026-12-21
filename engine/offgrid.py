@@ -57,12 +57,8 @@ def size_offgrid(inputs):
     controller_efficiency = p["controller"].get(
         "efficiency", p["controller_efficiency"]
     )
-    battery_charge_efficiency = p["battery"].get(
-        "charge_efficiency", p["battery_charge_efficiency"]
-    )
-    battery_discharge_efficiency = p["battery"].get(
-        "discharge_efficiency", p["battery_discharge_efficiency"]
-    )
+    battery_charge_spec = p["battery"].get("charge_efficiency")
+    battery_discharge_spec = p["battery"].get("discharge_efficiency")
     inverter_efficiency = p["inverter"].get(
         "efficiency", p["inverter_efficiency"]
     )
@@ -70,18 +66,54 @@ def size_offgrid(inputs):
             and "round_trip_efficiency" in p["battery"]):
         raise ValueError("Use either legacy battery efficiency or round_trip_efficiency, not both")
     # Older saved projects may still use "efficiency"; interpret it as RTE only.
-    battery_round_trip_efficiency = p["battery"].get(
+    battery_round_trip_spec = p["battery"].get(
         "round_trip_efficiency", p["battery"].get("efficiency")
     )
+
+    # RTE is the product of charge and discharge efficiency. If only RTE is
+    # known, retain an explicit discharge assumption and derive charge efficiency.
+    if battery_charge_spec is not None and battery_discharge_spec is not None:
+        battery_charge_efficiency = battery_charge_spec
+        battery_discharge_efficiency = battery_discharge_spec
+    elif battery_round_trip_spec is not None:
+        if battery_charge_spec is not None:
+            battery_charge_efficiency = battery_charge_spec
+            battery_discharge_efficiency = battery_round_trip_spec / battery_charge_efficiency
+        else:
+            battery_discharge_efficiency = (
+                battery_discharge_spec if battery_discharge_spec is not None
+                else p["battery_discharge_efficiency"]
+            )
+            battery_charge_efficiency = battery_round_trip_spec / battery_discharge_efficiency
+    else:
+        battery_charge_efficiency = (
+            battery_charge_spec if battery_charge_spec is not None
+            else p["battery_charge_efficiency"]
+        )
+        battery_discharge_efficiency = (
+            battery_discharge_spec if battery_discharge_spec is not None
+            else p["battery_discharge_efficiency"]
+        )
+
+    battery_round_trip_efficiency = (
+        battery_charge_efficiency * battery_discharge_efficiency
+    )
+    if (battery_round_trip_spec is not None
+            and battery_charge_spec is not None
+            and battery_discharge_spec is not None
+            and not math.isclose(
+                battery_round_trip_efficiency, battery_round_trip_spec,
+                rel_tol=0.005, abs_tol=0.005
+            )):
+        raise ValueError("Battery charge and discharge efficiencies do not match RTE")
 
     efficiencies = {
         "controller_efficiency": controller_efficiency,
         "battery_charge_efficiency": battery_charge_efficiency,
         "battery_discharge_efficiency": battery_discharge_efficiency,
+        "battery_round_trip_efficiency": battery_round_trip_efficiency,
         "inverter_efficiency": inverter_efficiency,
     }
-    if battery_round_trip_efficiency is not None:
-        efficiencies["battery_round_trip_efficiency"] = battery_round_trip_efficiency
     for name, value in efficiencies.items():
         if (isinstance(value, bool) or not isinstance(value, (int, float))
                 or not 0 < value <= 1 or not math.isfinite(value)):
@@ -140,13 +172,24 @@ def size_offgrid(inputs):
             "battery_charge_efficiency": battery_charge_efficiency,
             "battery_discharge_efficiency": battery_discharge_efficiency,
             "inverter_efficiency": inverter_efficiency,
-            **({"battery_round_trip_efficiency": battery_round_trip_efficiency}
-               if battery_round_trip_efficiency is not None else {}),
+            "battery_round_trip_efficiency": battery_round_trip_efficiency,
             "efficiency_sources": {
                 "controller": "provided" if "efficiency" in p["controller"] else "assumption",
-                "battery_charge": "provided" if "charge_efficiency" in p["battery"] else "assumption",
-                "battery_discharge": "provided" if "discharge_efficiency" in p["battery"] else "assumption",
-                "battery_round_trip": "provided" if battery_round_trip_efficiency is not None else "not_provided",
+                "battery_charge": (
+                    "provided" if battery_charge_spec is not None
+                    else "derived_from_rte" if battery_round_trip_spec is not None
+                    else "assumption"
+                ),
+                "battery_discharge": (
+                    "provided" if battery_discharge_spec is not None
+                    else "assumption" if battery_round_trip_spec is None
+                    else "derived_from_rte" if battery_charge_spec is not None
+                    else "assumption"
+                ),
+                "battery_round_trip": (
+                    "provided" if battery_round_trip_spec is not None
+                    else "calculated_from_components"
+                ),
                 "inverter": "provided" if "efficiency" in p["inverter"] else "assumption",
             },
             **({"losses": dict(inputs["losses"])} if "losses" in inputs else {}),
