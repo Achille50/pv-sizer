@@ -14,7 +14,7 @@ MODULE = {"id": "m1", "category": "pv_module", "name": "100 Wp", "data_status": 
                     "temp_coeff_voc": -0.003}}
 BATTERY = {"id": "b1", "category": "battery", "name": "12 V 100 Ah", "data_status": "user_entered",
            "specs": {"chemistry": "lead_acid", "voltage_v": 12, "ah": 100,
-                     "max_dod": 0.5, "efficiency": 0.8}}
+                     "max_dod": 0.5, "efficiency": 0.8, "max_charge_a": 30, "max_discharge_a": 50}}
 CONTROLLER = {"id": "c1", "category": "charge_controller", "name": "MPPT", "data_status": "user_entered",
               "specs": {"vmax": 100, "vmppt_min": 30, "max_pv_isc_a": 25, "max_output_a": 30,
                         "battery_voltages": [12, 24], "max_pv_power_w": {"12": 400, "24": 800}}}
