@@ -19,7 +19,7 @@ FORM_FIELDS = {
     ),
     "battery": (
         ("voltage_v", "V", 1, True), ("ah", "Ah", 1, True),
-        ("max_dod", "%", 100, True), ("efficiency", "%", 100, True),
+        ("max_dod", "%", 100, True), ("round_trip_efficiency", "%", 100, True),
     ),
     "charge_controller": (
         ("vmax", "V", 1, True), ("vmppt_min", "V", 1, True),
