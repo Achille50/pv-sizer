@@ -35,7 +35,7 @@ REQUIRED_INPUTS = (
 
 
 def size_offgrid(inputs):
-    """Full off-grid sizing: load -> PV -> battery -> inverter -> controller -> checks."""
+    """Size an off-grid system along the PV -> controller -> battery -> inverter path."""
     missing = [k for k in REQUIRED_INPUTS if k not in inputs]
     if missing:
         raise ValueError(f"Missing inputs: {', '.join(missing)}")
@@ -59,7 +59,13 @@ def size_offgrid(inputs):
     inverter_efficiency = p["inverter"].get(
         "efficiency", p["inverter_efficiency"]
     )
-    battery_round_trip_efficiency = p["battery"].get("round_trip_efficiency")
+    if ("efficiency" in p["battery"]
+            and "round_trip_efficiency" in p["battery"]):
+        raise ValueError("Use either legacy battery efficiency or round_trip_efficiency, not both")
+    # Older saved projects may still use "efficiency"; interpret it as RTE only.
+    battery_round_trip_efficiency = p["battery"].get(
+        "round_trip_efficiency", p["battery"].get("efficiency")
+    )
 
     efficiencies = {
         "controller_efficiency": controller_efficiency,
