@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>{{ t("offgrid.title") }}</h2>
-{% if error %}<p class="error error-summary{% if error_target %} visually-hidden{% endif %}" role="alert" tabindex="-1"
+{% if error %}<p class="error error-summary" role="alert" tabindex="-1"{% if error_target %} hidden{% endif %}
   {% if error_target %}data-error-target="{{ error_target }}" data-error-index="{{ error_index if error_index is not none else '' }}"{% endif %}>{{ error }}</p>{% endif %}
 {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
 <form method="post" action="/offgrid">
