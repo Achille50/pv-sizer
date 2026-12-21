@@ -88,8 +88,8 @@ def test_battery_charge_and_discharge_efficiencies_are_used_separately():
     assert result["pv"]["required_wp"] == pytest.approx(expected_pv)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
     assert result["assumptions"]["battery_round_trip_efficiency"] == 0.72
-    assert result["assumptions"]["efficiency_sources"]["battery_charge"] == "equipment"
-    assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "equipment"
+    assert result["assumptions"]["efficiency_sources"]["battery_charge"] == "provided"
+    assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "provided"
 
 
 def test_round_trip_efficiency_alone_is_not_misused_as_discharge_efficiency():
@@ -100,6 +100,7 @@ def test_round_trip_efficiency_alone_is_not_misused_as_discharge_efficiency():
     result = size_offgrid(inputs)
     expected_battery = 1316 * 2 / (0.5 * 0.95 * 0.90)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
+    assert result["pv"]["required_wp"] == pytest.approx(477.2285, abs=0.01)
     assert result["assumptions"]["battery_round_trip_efficiency"] == 0.80
     assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "assumption"
 
