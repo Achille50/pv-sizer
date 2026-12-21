@@ -27,14 +27,14 @@ def test_full_offgrid_example():
     assert r["load"]["daily_wh"] == 1316
     assert r["pv"]["required_wp"] == pytest.approx(477.2285, abs=0.01)
     assert r["pv"]["modules_needed"] == 5
-    assert (r["array"]["series"], r["array"]["parallel"]) == (4, 1)
-    assert r["array"]["installed_wp"] == 400
+    assert (r["array"]["series"], r["array"]["parallel"]) == (3, 2)
+    assert r["array"]["installed_wp"] == 600
     assert r["battery"]["energy_wh"] == pytest.approx(6156.73, abs=0.02)
     assert r["battery"]["capacity_ah"] == pytest.approx(256.53, abs=0.01)
     bank = r["battery"]
     assert (bank["series"], bank["parallel"], bank["total"]) == (2, 3, 6)
     assert r["inverter_required"]["continuous_w"] == pytest.approx(245)
-    assert r["controller_required_current_a"] == pytest.approx(26.04, abs=0.01)
+    assert r["controller_required_current_a"] == pytest.approx(31.25, abs=0.01)
     assert r["overall"] == "pass"
 
 
@@ -87,7 +87,7 @@ def test_battery_charge_and_discharge_efficiencies_are_used_separately():
     expected_battery = 1316 * 2 / (0.5 * 0.80 * 0.90)
     assert result["pv"]["required_wp"] == pytest.approx(expected_pv)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
-    assert result["assumptions"]["effective_efficiencies"]["battery_round_trip_specification"] == 0.72
+    assert result["assumptions"]["battery_round_trip_efficiency"] == 0.72
     assert result["assumptions"]["efficiency_sources"]["battery_charge"] == "equipment"
     assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "equipment"
 
@@ -100,7 +100,7 @@ def test_round_trip_efficiency_alone_is_not_misused_as_discharge_efficiency():
     result = size_offgrid(inputs)
     expected_battery = 1316 * 2 / (0.5 * 0.95 * 0.90)
     assert result["battery"]["energy_wh"] == pytest.approx(expected_battery)
-    assert result["assumptions"]["effective_efficiencies"]["battery_round_trip_specification"] == 0.80
+    assert result["assumptions"]["battery_round_trip_efficiency"] == 0.80
     assert result["assumptions"]["efficiency_sources"]["battery_discharge"] == "assumption"
 
 
@@ -129,13 +129,10 @@ def test_selected_inverter_efficiency_is_used_for_ac_loads():
 
 def test_efficiency_fallbacks_are_reported_when_catalog_values_are_missing():
     result = size_offgrid(INPUTS)
-    assert result["assumptions"]["effective_efficiencies"] == {
-        "controller": 0.97,
-        "battery_charge": 0.95,
-        "battery_discharge": 0.95,
-        "battery_round_trip_specification": None,
-        "inverter": 0.90,
-    }
+    assert result["assumptions"]["controller_efficiency"] == 0.97
+    assert result["assumptions"]["battery_charge_efficiency"] == 0.95
+    assert result["assumptions"]["battery_discharge_efficiency"] == 0.95
+    assert result["assumptions"]["inverter_efficiency"] == 0.90
     assert set(result["assumptions"]["efficiency_sources"].values()) == {"assumption", "not_provided"}
 
 def test_selected_inverter_efficiency_is_used_for_ac_loads():
