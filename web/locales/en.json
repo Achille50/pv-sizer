@@ -62,7 +62,6 @@
   "source.derived_from_rte": "Derived using RTE and an assumed component efficiency",
   "source.calculated_from_components": "Calculated from charge and discharge efficiencies",
   "source.not_provided": "Not provided",
-  "err.equip_battery_efficiency_mismatch": "Battery charge efficiency × discharge efficiency must match round-trip efficiency.",
   "assumption.inverter_safety_factor": "Inverter safety factor",
   "assumption.controller_safety_factor": "Controller safety factor",
   "assumption.t_min_c": "Minimum cell temperature (°C)",
