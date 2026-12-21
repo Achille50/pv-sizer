@@ -84,7 +84,7 @@ def size_offgrid(inputs):
         efficiencies["battery_round_trip_efficiency"] = battery_round_trip_efficiency
     for name, value in efficiencies.items():
         if (isinstance(value, bool) or not isinstance(value, (int, float))
-                or not math.isfinite(value) or not 0 < value <= 1):
+                or not 0 < value <= 1 or not math.isfinite(value)):
             raise ValueError(f"{name} must be a finite value in the range (0, 1]")
 
     # AC load energy must pass through each stage exactly once:
@@ -143,11 +143,11 @@ def size_offgrid(inputs):
             **({"battery_round_trip_efficiency": battery_round_trip_efficiency}
                if battery_round_trip_efficiency is not None else {}),
             "efficiency_sources": {
-                "controller": "equipment" if "efficiency" in p["controller"] else "assumption",
-                "battery_charge": "equipment" if "charge_efficiency" in p["battery"] else "assumption",
-                "battery_discharge": "equipment" if "discharge_efficiency" in p["battery"] else "assumption",
-                "battery_round_trip": "equipment" if battery_round_trip_efficiency is not None else "not_provided",
-                "inverter": "equipment" if "efficiency" in p["inverter"] else "assumption",
+                "controller": "provided" if "efficiency" in p["controller"] else "assumption",
+                "battery_charge": "provided" if "charge_efficiency" in p["battery"] else "assumption",
+                "battery_discharge": "provided" if "discharge_efficiency" in p["battery"] else "assumption",
+                "battery_round_trip": "provided" if battery_round_trip_efficiency is not None else "not_provided",
+                "inverter": "provided" if "efficiency" in p["inverter"] else "assumption",
             },
             **({"losses": dict(inputs["losses"])} if "losses" in inputs else {}),
         },
