@@ -108,13 +108,12 @@ def size_offgrid(inputs):
     return {
         "assumptions": {
             **{k: p[k] for k in DEFAULTS},
-            "effective_efficiencies": {
-                "controller": controller_efficiency,
-                "battery_charge": battery_charge_efficiency,
-                "battery_discharge": battery_discharge_efficiency,
-                "battery_round_trip_specification": battery_round_trip_efficiency,
-                "inverter": inverter_efficiency,
-            },
+            "controller_efficiency": controller_efficiency,
+            "battery_charge_efficiency": battery_charge_efficiency,
+            "battery_discharge_efficiency": battery_discharge_efficiency,
+            "inverter_efficiency": inverter_efficiency,
+            **({"battery_round_trip_efficiency": battery_round_trip_efficiency}
+               if battery_round_trip_efficiency is not None else {}),
             "efficiency_sources": {
                 "controller": "equipment" if "efficiency" in p["controller"] else "assumption",
                 "battery_charge": "equipment" if "charge_efficiency" in p["battery"] else "assumption",
