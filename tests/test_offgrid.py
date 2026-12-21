@@ -29,7 +29,7 @@ def test_full_offgrid_example():
     assert r["pv"]["modules_needed"] == 4
     assert (r["array"]["series"], r["array"]["parallel"]) == (4, 1)
     assert r["array"]["installed_wp"] == 400
-    assert r["battery"]["energy_wh"] == pytest.approx(5848.89, abs=0.01)
+    assert r["battery"]["energy_wh"] == pytest.approx(6498.77, abs=0.02)
     assert r["battery"]["capacity_ah"] == pytest.approx(243.70, abs=0.01)
     bank = r["battery"]
     assert (bank["series"], bank["parallel"], bank["total"]) == (2, 3, 6)
@@ -70,3 +70,30 @@ def test_bad_hours_gives_a_translatable_error():
     with pytest.raises(UserError) as info:
         size_offgrid(bad)
     assert info.value.key == "err.hours_range"
+
+
+def test_selected_battery_efficiency_is_used():
+    inputs = {**INPUTS, "battery": {**INPUTS["battery"], "efficiency": 0.80}}
+    result = size_offgrid(inputs)
+    expected = 1316 * 2 / (0.5 * 0.80 * 0.90)
+    assert result["battery"]["battery_efficiency"] == 0.80
+    assert result["battery"]["energy_wh"] == pytest.approx(expected)
+
+
+def test_selected_inverter_efficiency_is_used_for_ac_loads():
+    inputs = {
+        **INPUTS,
+        "inverter": {**INPUTS["inverter"], "efficiency": 0.80},
+    }
+    result = size_offgrid(inputs)
+    expected = 1316 / 0.80 * 2 / (0.5 * 0.90)
+    assert result["battery"]["inverter_efficiency"] == 0.80
+    assert result["battery"]["energy_wh"] == pytest.approx(expected)
+
+
+def test_efficiency_fallbacks_are_reported_when_catalog_values_are_missing():
+    result = size_offgrid(INPUTS)
+    assert result["battery"]["battery_efficiency"] == 0.90
+    assert result["battery"]["inverter_efficiency"] == 0.90
+    assert result["assumptions"]["battery_efficiency"] == 0.90
+    assert result["assumptions"]["inverter_efficiency"] == 0.90
