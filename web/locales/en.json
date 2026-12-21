@@ -50,5 +50,11 @@
   "assumption.inverter_safety_factor": "Inverter safety factor",
   "assumption.controller_safety_factor": "Controller safety factor",
   "assumption.t_min_c": "Minimum cell temperature (°C)",
-  "assumption.t_hot_c": "Hot cell temperature (°C)"
+  "assumption.t_hot_c": "Hot cell temperature (°C)",
+  "check.battery_charge_current.ok": "Battery bank charge-current limit ({limit:.1f} A) covers the estimated charging current ({needed:.1f} A).",
+  "check.battery_charge_current.bad": "Battery bank charge-current limit ({limit:.1f} A) is below the estimated charging current ({needed:.1f} A).",
+  "check.battery_charge_current.unknown": "Battery maximum charge current is not specified; verify it against the estimated {needed:.1f} A charging current.",
+  "check.battery_discharge_current.ok": "Battery bank discharge-current limit ({limit:.1f} A) covers the estimated inverter demand ({needed:.1f} A).",
+  "check.battery_discharge_current.bad": "Battery bank discharge-current limit ({limit:.1f} A) is below the estimated inverter demand ({needed:.1f} A).",
+  "check.battery_discharge_current.unknown": "Battery maximum discharge current is not specified; verify it against the estimated {needed:.1f} A inverter demand."
 }
