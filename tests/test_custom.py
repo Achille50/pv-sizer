@@ -8,7 +8,7 @@ from engine.errors import UserError
 MODULE = {"name": "Panel 250", "spec_wp": "250", "spec_voc": "37,8", "spec_vmp": "31",
           "spec_isc": "8,9", "spec_imp": "8,1", "spec_temp_coeff_voc": "-0.29"}
 BATTERY = {"name": "LFP 12", "spec_voltage_v": "12", "spec_ah": "100", "spec_max_dod": "80",
-           "spec_efficiency": "95", "spec_chemistry": "lifepo4"}
+           "spec_round_trip_efficiency": "95", "spec_chemistry": "lifepo4"}
 CONTROLLER = {"name": "MPPT 100/30", "spec_vmax": "100", "spec_vmppt_min": "30",
               "spec_max_pv_isc_a": "25", "spec_max_output_a": "30",
               "spec_voltage_12": "on", "spec_voltage_24": "on",
@@ -47,7 +47,7 @@ def test_optional_efficiency_is_scaled_when_given():
 
 def test_battery_percentages_become_fractions():
     specs = build_item("battery", BATTERY, set())["specs"]
-    assert (specs["max_dod"], specs["efficiency"], specs["chemistry"]) == (0.8, 0.95, "lifepo4")
+    assert (specs["max_dod"], specs["round_trip_efficiency"], specs["chemistry"]) == (0.8, 0.95, "lifepo4")
 
 
 def test_controller_voltage_table():
