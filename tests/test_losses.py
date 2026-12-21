@@ -86,6 +86,12 @@ def test_offgrid_uses_the_loss_budget():
     assert r["pv"]["modules_needed"] == 5
 
 
+def test_offgrid_loss_budget_rejects_separately_modeled_stages():
+    for stage in ("charge_controller", "controller", "battery", "inverter"):
+        with pytest.raises(ValueError, match="array-side only"):
+            size_offgrid({**OFFGRID, "losses": {**default_losses("offgrid"), stage: 0.05}})
+
+
 def test_changing_one_loss_changes_the_sizing():
     losses = {**default_losses("offgrid"), "soiling": 0.10}
     r = size_offgrid({**OFFGRID, "losses": losses})
