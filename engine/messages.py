@@ -48,6 +48,12 @@ MESSAGES = {
     "check.inverter_continuous.bad": "Inverter continuous power ({have} W) is below the required {need:.0f} W.",
     "check.inverter_surge.ok": "Inverter surge power ({have} W) covers start-up peaks ({need:.0f} W).",
     "check.inverter_surge.bad": "Inverter surge power ({have} W) is below the required {need:.0f} W.",
+    "check.battery_charge_current.ok": "Battery bank charge-current limit ({limit:.1f} A) covers the estimated charging current ({needed:.1f} A).",
+    "check.battery_charge_current.bad": "Battery bank charge-current limit ({limit:.1f} A) is below the estimated charging current ({needed:.1f} A).",
+    "check.battery_charge_current.unknown": "Battery maximum charge current is not specified; verify it against the estimated {needed:.1f} A charging current.",
+    "check.battery_discharge_current.ok": "Battery bank discharge-current limit ({limit:.1f} A) covers the estimated inverter demand ({needed:.1f} A).",
+    "check.battery_discharge_current.bad": "Battery bank discharge-current limit ({limit:.1f} A) is below the estimated inverter demand ({needed:.1f} A).",
+    "check.battery_discharge_current.unknown": "Battery maximum discharge current is not specified; verify it against the estimated {needed:.1f} A inverter demand.",
     # --- grid-connected compatibility checks ---
     "check.grid_string_voc_cold.ok": "String Voc when cold ({voc:.1f} V) is within the inverter limit ({limit} V).",
     "check.grid_string_voc_cold.bad": "String Voc when cold ({voc:.1f} V) exceeds the inverter limit ({limit} V).",
