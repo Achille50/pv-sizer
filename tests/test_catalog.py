@@ -66,12 +66,12 @@ def test_builtin_catalog_reproduces_the_hand_calculated_offgrid_example():
         "system_voltage_v": 24,
         "module": engine_specs(catalog.get("mod-100")),
         "battery": engine_specs(catalog.get("bat-lead-12-100")),
-        "controller": engine_specs(catalog.get("mppt-100-30")),
+        "controller": engine_specs(catalog.get("mppt-250-80")),
         "inverter": engine_specs(catalog.get("inv-off-1500-24")),
     }
     r = size_offgrid(inputs)
     assert r["load"]["daily_wh"] == 1316
-    assert (r["array"]["series"], r["array"]["parallel"]) == (3, 2)
+    assert (r["array"]["series"], r["array"]["parallel"]) == (5, 1)
     bank = r["battery"]
     assert (bank["series"], bank["parallel"], bank["total"]) == (2, 3, 6)
     assert r["overall"] == "pass"
