@@ -27,15 +27,15 @@ def ids(recommendation):
 def test_best_offgrid_combination_matches_the_hand_calculation():
     out = recommend_offgrid(OFFGRID_REQ, load_catalog())
     best = out["recommendations"][0]
-    assert ids(best) == {"module": "mod-400", "battery": "bat-lead-12-100",
+    assert ids(best) == {"module": "mod-400", "battery": "bat-lfp-24-100",
                          "controller": "mppt-100-30", "inverter": "inv-off-1500-24"}
     assert best["rank"] == 1 and best["overall"] == "pass"
     assert best["system_voltage_v"] == 24
     assert best["oversizing"]["array"] == pytest.approx(400 / 376)          # 1.0638
-    assert best["oversizing"]["battery"] == pytest.approx(7200 / 5848.889)  # 1.2310
+    assert best["oversizing"]["battery"] == pytest.approx(7200 / (1316 * 2 / (0.5 * 0.95 * 0.9)))
     assert best["oversizing"]["inverter"] == pytest.approx(1500 / 245)      # 6.1224
     assert best["data_statuses"] == ["illustrative"]
-    assert best["result"]["battery"]["total"] == 6
+    assert best["result"]["battery"]["total"] == 3
 
 
 def test_recommendations_are_sorted_by_status_then_score():
@@ -61,7 +61,7 @@ def test_the_battery_limit_is_used_when_no_depth_of_discharge_is_given():
     recs = recommend_offgrid(OFFGRID_REQ, load_catalog(), limit=1000)["recommendations"]
     lithium = next(r for r in recs if r["equipment"]["battery"]["id"] == "bat-lfp-12-100")
     assert lithium["depth_of_discharge_used"] == 0.8
-    assert lithium["result"]["battery"]["energy_wh"] == pytest.approx(1316 * 2 / (0.8 * 0.9))
+    assert lithium["result"]["battery"]["energy_wh"] == pytest.approx(1316 * 2 / (0.8 * 0.95 * 0.9))
 
 
 def test_a_requested_depth_of_discharge_caps_the_battery_limit():
@@ -69,7 +69,7 @@ def test_a_requested_depth_of_discharge_caps_the_battery_limit():
     recs = recommend_offgrid(req, load_catalog(), limit=1000)["recommendations"]
     lithium = next(r for r in recs if r["equipment"]["battery"]["id"] == "bat-lfp-12-100")
     assert lithium["depth_of_discharge_used"] == 0.5
-    assert lithium["result"]["battery"]["energy_wh"] == pytest.approx(1316 * 2 / (0.5 * 0.9))
+    assert lithium["result"]["battery"]["energy_wh"] == pytest.approx(1316 * 2 / (0.5 * 0.95 * 0.9))
 
 
 def test_limit_and_status_filter():
