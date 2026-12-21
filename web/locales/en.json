@@ -50,6 +50,7 @@
   "assumption.battery_charge_efficiency": "Battery charge efficiency",
   "assumption.battery_discharge_efficiency": "Battery discharge efficiency",
   "assumption.inverter_efficiency": "Inverter efficiency",
+  "assumption.battery_round_trip_efficiency": "Battery round-trip efficiency",
   "assumption.inverter_safety_factor": "Inverter safety factor",
   "assumption.controller_safety_factor": "Controller safety factor",
   "assumption.t_min_c": "Minimum cell temperature (°C)",
