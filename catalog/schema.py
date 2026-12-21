@@ -101,7 +101,7 @@ def _check_battery(specs, raw):
     discharge = specs.get("discharge_efficiency")
     round_trip = specs.get("round_trip_efficiency")
     if charge is not None and discharge is not None and round_trip is not None:
-        if not math.isclose(charge * discharge, round_trip, rel_tol=0.02, abs_tol=0.005):
+        if not math.isclose(charge * discharge, round_trip, rel_tol=0.005, abs_tol=0.005):
             raise UserError("err.equip_battery_efficiency_mismatch")
     if specs["voltage_v"] not in BATTERY_VOLTAGES:
         raise UserError("err.equip_battery_voltage", allowed=_join(BATTERY_VOLTAGES))
