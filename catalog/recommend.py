@@ -118,8 +118,10 @@ def recommend_offgrid(requirements, catalog, *, assumptions=None, statuses=None,
                                  "inverter": _summary(inverter)}
                     candidates.append({
                         "overall": result["overall"],
+                        # Controller oversizing is a tie-breaker, not part of the
+                        # score: its current rating is coupled to installed PV power.
                         "score": (oversizing["array"] * oversizing["battery"]
-                                * oversizing["inverter"] * oversizing["controller"]),                      
+                                * oversizing["inverter"]),
                         "item_count": result["array"]["total"] + bank["total"],
                         "ids": tuple(item["id"] for item in equipment.values()),
                         "equipment": equipment,
@@ -129,7 +131,10 @@ def recommend_offgrid(requirements, catalog, *, assumptions=None, statuses=None,
                         "data_statuses": _data_statuses(module, battery, controller, inverter),
                         "result": result,
                     })
-    return _finish(candidates, tested, rejected, limit, lambda c: (c["item_count"],))
+    return _finish(
+        candidates, tested, rejected, limit,
+        lambda c: (c["oversizing"]["controller"], c["item_count"]),
+    )
 
 
 def recommend_gridtied(requirements, catalog, *, assumptions=None, statuses=None, limit=5):
