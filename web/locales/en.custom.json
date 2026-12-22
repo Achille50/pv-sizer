@@ -21,7 +21,7 @@
   "custom.field.isc": "Short-circuit current (Isc)",
   "custom.field.imp": "Current at maximum power (Imp)",
   "custom.field.temp_coeff_voc": "Temperature coefficient of Voc",
-  "custom.field.efficiency": "Efficiency",
+  "custom.field.round_trip_efficiency": "Round-trip efficiency",
   "custom.field.voltage_v": "Nominal voltage",
   "custom.field.ah": "Capacity",
   "custom.field.max_dod": "Maximum depth of discharge",
