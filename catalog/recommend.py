@@ -34,9 +34,24 @@ def _depth_of_discharge(requested, battery):
     return limit if requested is None else min(requested, limit)
 
 
-def _finish(candidates, tested, rejected, limit, tie_break):
-    candidates.sort(key=lambda c: (STATUS_ORDER[c["overall"]], c["score"],
-                                   *tie_break(c), c["ids"]))
+def _finish(candidates, tested, rejected, limit, tie_break, *, score_tolerance=0.0):
+    best_by_status = {}
+    for candidate in candidates:
+        status = candidate["overall"]
+        best_by_status[status] = min(
+            best_by_status.get(status, candidate["score"]), candidate["score"]
+        )
+
+    def ranking_key(candidate):
+        status = candidate["overall"]
+        near_best = candidate["score"] <= best_by_status[status] * (1 + score_tolerance)
+        if near_best:
+            # Treat scores within the tolerance as equivalent; prefer practical fit.
+            return (STATUS_ORDER[status], 0, *tie_break(candidate),
+                    candidate["score"], candidate["ids"])
+        return (STATUS_ORDER[status], 1, candidate["score"], candidate["ids"])
+
+    candidates.sort(key=ranking_key)
     top = candidates[:limit]
     for position, candidate in enumerate(top, start=1):
         candidate["rank"] = position
@@ -134,6 +149,7 @@ def recommend_offgrid(requirements, catalog, *, assumptions=None, statuses=None,
     return _finish(
         candidates, tested, rejected, limit,
         lambda c: (c["oversizing"]["controller"], c["item_count"]),
+        score_tolerance=0.01,
     )
 
 
