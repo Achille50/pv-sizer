@@ -102,7 +102,7 @@ def test_user_entered_equipment_is_recommended_like_any_other():
         entry("b", "battery", "12 V 100 Ah", chemistry="lead_acid", voltage_v=12,
               ah=100, max_dod=0.5, efficiency=0.8),
         entry("c", "charge_controller", "MPPT", vmax=100, vmppt_min=30, max_pv_isc_a=25,
-              max_output_a=30, battery_voltages=[12, 24],
+              max_output_a=40, battery_voltages=[12, 24],
               max_pv_power_w={"12": 400, "24": 800}),
         entry("i", "inverter_offgrid", "1500 W", continuous_w=1500, surge_w=3000,
               dc_voltage_v=24),
@@ -111,7 +111,7 @@ def test_user_entered_equipment_is_recommended_like_any_other():
     assert len(recs) == 1
     assert ids(recs[0]) == {"module": "m", "battery": "b", "controller": "c", "inverter": "i"}
     assert recs[0]["data_statuses"] == ["user_entered"]
-    assert (recs[0]["result"]["array"]["series"], recs[0]["result"]["array"]["parallel"]) == (4, 1)
+    assert (recs[0]["result"]["array"]["series"], recs[0]["result"]["array"]["parallel"]) == (3, 2)
 
 
 # --- grid-connected ---
