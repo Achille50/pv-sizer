@@ -38,11 +38,27 @@ def test_best_offgrid_combination_matches_the_hand_calculation():
     assert best["result"]["battery"]["total"] == 2
 
 
-def test_recommendations_are_sorted_by_status_then_score():
+def test_recommendations_use_status_then_near_best_practical_fit():
     recs = recommend_offgrid(OFFGRID_REQ, load_catalog(), limit=1000)["recommendations"]
-    keys = [(STATUS_ORDER[r["overall"]], r["score"]) for r in recs]
-    assert keys == sorted(keys)
     assert [r["rank"] for r in recs] == list(range(1, len(recs) + 1))
+
+    for status in STATUS_ORDER:
+        group = [r for r in recs if r["overall"] == status]
+        if not group:
+            continue
+        best_score = min(r["score"] for r in group)
+        near_best = [r for r in group if r["score"] <= best_score * 1.01]
+        remaining = [r for r in group if r["score"] > best_score * 1.01]
+
+        assert group[:len(near_best)] == near_best
+        practical_keys = [
+            (r["oversizing"]["controller"], r["item_count"], r["score"], r["ids"])
+            for r in near_best
+        ]
+        assert practical_keys == sorted(practical_keys)
+        assert [r["score"] for r in remaining] == sorted(
+            r["score"] for r in remaining
+        )
 
 
 def test_every_recommendation_passed_the_compatibility_checks():
