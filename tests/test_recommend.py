@@ -31,7 +31,11 @@ def test_best_offgrid_combination_matches_the_hand_calculation():
                          "controller": "mppt-100-30", "inverter": "inv-off-1500-24"}
     assert best["rank"] == 1 and best["overall"] == "pass"
     assert best["system_voltage_v"] == 24
-    assert best["oversizing"]["array"] == pytest.approx(400 / 376)          # 1.0638
+    # AC load energy passes through the array PR, controller, battery charge,
+    # battery discharge and inverter efficiencies exactly once.
+    expected_required_wp = 1316 / (5.0 * 0.831349 * 0.97 * 1.0 * 0.95 * 0.90)
+    assert best["result"]["pv"]["required_wp"] == pytest.approx(expected_required_wp)
+    assert best["oversizing"]["array"] == pytest.approx(400 / expected_required_wp)
     assert best["oversizing"]["battery"] == pytest.approx(4800 / (1316 * 2 / (0.8 * 0.95 * 0.9)))
     assert best["oversizing"]["inverter"] == pytest.approx(1500 / 245)      # 6.1224
     assert best["data_statuses"] == ["illustrative"]
