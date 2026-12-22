@@ -21,7 +21,7 @@
   "custom.field.isc": "Courant de court-circuit (Isc)",
   "custom.field.imp": "Courant au point de puissance maximale (Imp)",
   "custom.field.temp_coeff_voc": "Coefficient de température de Voc",
-  "custom.field.efficiency": "Rendement",
+  "custom.field.round_trip_efficiency": "Rendement aller-retour",
   "custom.field.voltage_v": "Tension nominale",
   "custom.field.ah": "Capacité",
   "custom.field.max_dod": "Profondeur de décharge maximale",
