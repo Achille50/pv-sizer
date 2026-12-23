@@ -14,7 +14,7 @@ from web.equipment import CATALOG as APP_CATALOG, catalog_for
 CATALOG = load_catalog()
 t = translator("en")
 MANUAL = {"equipment_mode": "manual", "eq_module": "mod-100", "eq_battery": "bat-lead-12-100",
-          "eq_controller": "mppt-100-30", "eq_inverter": "inv-off-1500-24"}
+          "eq_controller": "mppt-250-80", "eq_inverter": "inv-off-1500-24"}
 
 
 def offgrid_values(**changes):
@@ -53,7 +53,7 @@ def test_automatic_offgrid_picks_the_best_catalog_combination():
     run = run_offgrid(values, build_offgrid_requirements(values, 5.0), CATALOG, t)
     selection = run["selection"]
     assert selection["mode"] == "auto"
-    assert item_ids(selection) == ["mod-400", "bat-lfp-24-100", "mppt-100-30", "inv-off-1500-24"]
+    assert item_ids(selection) == ["mod-400", "bat-lfp-24-100", "mppt-250-80", "inv-off-1500-24"]
     assert selection["dod_used"] == 0.5 and selection["system_voltage_v"] == 24
     assert selection["statuses"] == ["illustrative"]
     assert [row["rank"] for row in selection["alternatives"]] == [2, 3, 4, 5]
@@ -91,7 +91,7 @@ def test_manual_offgrid_uses_the_chosen_items():
     assert selection["mode"] == "manual" and selection["alternatives"] == []
     assert selection["qualifying"] is None
     assert item_ids(selection) == ["mod-100", "bat-lead-12-100", "mppt-100-30", "inv-off-1500-24"]
-    assert (result["array"]["series"], result["array"]["parallel"]) == (3, 2)
+    assert (result["array"]["series"], result["array"]["parallel"]) == (4, 2)
     assert result["battery"]["total"] == 6 and result["overall"] == "pass"
 
 
