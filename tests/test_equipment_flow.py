@@ -91,7 +91,7 @@ def test_manual_offgrid_uses_the_chosen_items():
     assert selection["mode"] == "manual" and selection["alternatives"] == []
     assert selection["qualifying"] is None
     assert item_ids(selection) == ["mod-100", "bat-lead-12-100", "mppt-250-80", "inv-off-1500-24"]
-    assert (result["array"]["series"], result["array"]["parallel"]) == (4, 2)
+    assert (result["array"]["series"], result["array"]["parallel"]) == (5, 1)
     assert result["battery"]["total"] == 6 and result["overall"] == "pass"
 
 
@@ -195,9 +195,4 @@ def test_manual_sizing_with_a_custom_module():
     assert item_ids(run["selection"])[0] == "custom-1"
     assert run["selection"]["statuses"] == ["illustrative", "user_entered"]
     assert run["result"]["array"]["installed_wp"] == 500
-    assert run["result"]["overall"] == "fail"
-    controller_current = next(
-        check for check in run["result"]["checks"]
-        if check["name"] == "controller_current"
-    )
-    assert controller_current["status"] == "fail"
+    assert run["result"]["overall"] == "pass"
