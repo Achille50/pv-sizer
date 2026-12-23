@@ -81,9 +81,11 @@ def test_the_offgrid_analysis_keeps_its_shape(monkeypatch):
     assert set(r["load"]) == {"daily_wh"} and set(r["pv"]) == {"required_wp", "modules_needed"}
     assert set(r["battery"]) == {"energy_wh", "capacity_ah", "series", "parallel", "total"}
     assert set(r["inverter_required"]) == {"running_w", "continuous_w", "surge_w"}
-    assert set(r["assumptions"]) == {"performance_ratio", "battery_efficiency",
-                                     "inverter_safety_factor", "controller_safety_factor",
-                                     "t_min_c", "t_hot_c", "losses"}
+    assert set(r["assumptions"]) == {"performance_ratio", "controller_efficiency",
+                                     "battery_charge_efficiency", "battery_discharge_efficiency",
+                                     "inverter_efficiency", "inverter_safety_factor",
+                                     "controller_safety_factor", "t_min_c", "t_hot_c",
+                                     "battery_round_trip_efficiency", "efficiency_sources", "losses"}
     assert all(set(c) == CHECK for c in r["checks"])
     assert set(a["selection"]) == SELECTION and all(set(i) == ITEM for i in a["selection"]["items"])
     assert set(a["cables"]) == CABLES and all(set(c) == CIRCUIT for c in a["cables"]["circuits"])
