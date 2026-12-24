@@ -27,22 +27,42 @@ def ids(recommendation):
 def test_best_offgrid_combination_matches_the_hand_calculation():
     out = recommend_offgrid(OFFGRID_REQ, load_catalog())
     best = out["recommendations"][0]
-    assert ids(best) == {"module": "mod-400", "battery": "bat-lead-12-100",
+    assert ids(best) == {"module": "mod-400", "battery": "bat-lfp-24-100",
                          "controller": "mppt-100-30", "inverter": "inv-off-1500-24"}
     assert best["rank"] == 1 and best["overall"] == "pass"
     assert best["system_voltage_v"] == 24
-    assert best["oversizing"]["array"] == pytest.approx(400 / 376)          # 1.0638
-    assert best["oversizing"]["battery"] == pytest.approx(7200 / 5848.889)  # 1.2310
+    # AC load energy passes through the array PR, controller, battery charge,
+    # battery discharge and inverter efficiencies exactly once.
+    expected_required_wp = 1316 / (5.0 * 0.831349 * 0.97 * 1.0 * 0.95 * 0.90)
+    assert best["result"]["pv"]["required_wp"] == pytest.approx(expected_required_wp)
+    assert best["oversizing"]["array"] == pytest.approx(400 / expected_required_wp)
+    assert best["oversizing"]["battery"] == pytest.approx(4800 / (1316 * 2 / (0.8 * 0.95 * 0.9)))
     assert best["oversizing"]["inverter"] == pytest.approx(1500 / 245)      # 6.1224
     assert best["data_statuses"] == ["illustrative"]
-    assert best["result"]["battery"]["total"] == 6
+    assert best["result"]["battery"]["total"] == 2
 
 
-def test_recommendations_are_sorted_by_status_then_score():
+def test_recommendations_use_status_then_near_best_practical_fit():
     recs = recommend_offgrid(OFFGRID_REQ, load_catalog(), limit=1000)["recommendations"]
-    keys = [(STATUS_ORDER[r["overall"]], r["score"]) for r in recs]
-    assert keys == sorted(keys)
     assert [r["rank"] for r in recs] == list(range(1, len(recs) + 1))
+
+    for status in STATUS_ORDER:
+        group = [r for r in recs if r["overall"] == status]
+        if not group:
+            continue
+        best_score = min(r["score"] for r in group)
+        near_best = [r for r in group if r["score"] <= best_score * 1.01]
+        remaining = [r for r in group if r["score"] > best_score * 1.01]
+
+        assert group[:len(near_best)] == near_best
+        practical_keys = [
+            (r["oversizing"]["controller"], r["item_count"], r["score"], r["ids"])
+            for r in near_best
+        ]
+        assert practical_keys == sorted(practical_keys)
+        assert [r["score"] for r in remaining] == sorted(
+            r["score"] for r in remaining
+        )
 
 
 def test_every_recommendation_passed_the_compatibility_checks():
@@ -61,7 +81,7 @@ def test_the_battery_limit_is_used_when_no_depth_of_discharge_is_given():
     recs = recommend_offgrid(OFFGRID_REQ, load_catalog(), limit=1000)["recommendations"]
     lithium = next(r for r in recs if r["equipment"]["battery"]["id"] == "bat-lfp-12-100")
     assert lithium["depth_of_discharge_used"] == 0.8
-    assert lithium["result"]["battery"]["energy_wh"] == pytest.approx(1316 * 2 / (0.8 * 0.9))
+    assert lithium["result"]["battery"]["energy_wh"] == pytest.approx(1316 * 2 / (0.8 * 0.95 * 0.9))
 
 
 def test_a_requested_depth_of_discharge_caps_the_battery_limit():
@@ -69,7 +89,7 @@ def test_a_requested_depth_of_discharge_caps_the_battery_limit():
     recs = recommend_offgrid(req, load_catalog(), limit=1000)["recommendations"]
     lithium = next(r for r in recs if r["equipment"]["battery"]["id"] == "bat-lfp-12-100")
     assert lithium["depth_of_discharge_used"] == 0.5
-    assert lithium["result"]["battery"]["energy_wh"] == pytest.approx(1316 * 2 / (0.5 * 0.9))
+    assert lithium["result"]["battery"]["energy_wh"] == pytest.approx(1316 * 2 / (0.5 * 0.95 * 0.9))
 
 
 def test_limit_and_status_filter():
@@ -102,7 +122,7 @@ def test_user_entered_equipment_is_recommended_like_any_other():
         entry("b", "battery", "12 V 100 Ah", chemistry="lead_acid", voltage_v=12,
               ah=100, max_dod=0.5, efficiency=0.8),
         entry("c", "charge_controller", "MPPT", vmax=100, vmppt_min=30, max_pv_isc_a=25,
-              max_output_a=30, battery_voltages=[12, 24],
+              max_output_a=40, battery_voltages=[12, 24],
               max_pv_power_w={"12": 400, "24": 800}),
         entry("i", "inverter_offgrid", "1500 W", continuous_w=1500, surge_w=3000,
               dc_voltage_v=24),
@@ -111,7 +131,7 @@ def test_user_entered_equipment_is_recommended_like_any_other():
     assert len(recs) == 1
     assert ids(recs[0]) == {"module": "m", "battery": "b", "controller": "c", "inverter": "i"}
     assert recs[0]["data_statuses"] == ["user_entered"]
-    assert (recs[0]["result"]["array"]["series"], recs[0]["result"]["array"]["parallel"]) == (4, 1)
+    assert (recs[0]["result"]["array"]["series"], recs[0]["result"]["array"]["parallel"]) == (3, 2)
 
 
 # --- grid-connected ---

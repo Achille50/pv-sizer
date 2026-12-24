@@ -19,7 +19,7 @@ def _check(name, ok, params, bad_status="fail", base=None):
     return _result(name, "pass" if ok else bad_status, key, params)
 
 
-def check_offgrid(array, controller, inverter, required, system_voltage_v):
+def check_offgrid(array, controller, inverter, battery, battery_bank, required, system_voltage_v):
     """Compatibility checks for an off-grid system.
 
     array: output of array_configuration()
@@ -66,6 +66,29 @@ def check_offgrid(array, controller, inverter, required, system_voltage_v):
                inverter["surge_w"] >= required["inverter_surge_w"],
                {"have": inverter["surge_w"], "need": required["inverter_surge_w"]}),
     ]
+
+    parallel = battery_bank["parallel"]
+    charge_limit = battery.get("max_charge_a")
+    if charge_limit is None:
+        results.append(_result("battery_charge_current", "warn",
+            "check.battery_charge_current.unknown",
+            {"needed": required["controller_current_a"]}))
+    else:
+        bank_limit = charge_limit * parallel
+        results.append(_check("battery_charge_current",
+            bank_limit >= required["controller_current_a"],
+            {"limit": bank_limit, "needed": required["controller_current_a"]}))
+
+    discharge_limit = battery.get("max_discharge_a")
+    if discharge_limit is None:
+        results.append(_result("battery_discharge_current", "warn",
+            "check.battery_discharge_current.unknown",
+            {"needed": required["battery_discharge_current_a"]}))
+    else:
+        bank_limit = discharge_limit * parallel
+        results.append(_check("battery_discharge_current",
+            bank_limit >= required["battery_discharge_current_a"],
+            {"limit": bank_limit, "needed": required["battery_discharge_current_a"]}))
     return results
 
 

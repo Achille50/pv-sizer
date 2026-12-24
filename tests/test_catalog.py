@@ -14,7 +14,7 @@ MODULE = {"id": "m1", "category": "pv_module", "name": "100 Wp", "data_status": 
                     "temp_coeff_voc": -0.003}}
 BATTERY = {"id": "b1", "category": "battery", "name": "12 V 100 Ah", "data_status": "user_entered",
            "specs": {"chemistry": "lead_acid", "voltage_v": 12, "ah": 100,
-                     "max_dod": 0.5, "efficiency": 0.8}}
+                     "max_dod": 0.5, "round_trip_efficiency": 0.8, "max_charge_a": 30, "max_discharge_a": 50}}
 CONTROLLER = {"id": "c1", "category": "charge_controller", "name": "MPPT", "data_status": "user_entered",
               "specs": {"vmax": 100, "vmppt_min": 30, "max_pv_isc_a": 25, "max_output_a": 30,
                         "battery_voltages": [12, 24], "max_pv_power_w": {"12": 400, "24": 800}}}
@@ -66,12 +66,12 @@ def test_builtin_catalog_reproduces_the_hand_calculated_offgrid_example():
         "system_voltage_v": 24,
         "module": engine_specs(catalog.get("mod-100")),
         "battery": engine_specs(catalog.get("bat-lead-12-100")),
-        "controller": engine_specs(catalog.get("mppt-100-30")),
+        "controller": engine_specs(catalog.get("mppt-250-80")),
         "inverter": engine_specs(catalog.get("inv-off-1500-24")),
     }
     r = size_offgrid(inputs)
     assert r["load"]["daily_wh"] == 1316
-    assert (r["array"]["series"], r["array"]["parallel"]) == (4, 1)
+    assert (r["array"]["series"], r["array"]["parallel"]) == (5, 1)
     bank = r["battery"]
     assert (bank["series"], bank["parallel"], bank["total"]) == (2, 3, 6)
     assert r["overall"] == "pass"
@@ -127,6 +127,23 @@ def test_invalid_entries_give_a_translatable_error(item, key):
     with pytest.raises(UserError) as info:
         normalize_item(item)
     assert info.value.key == key
+
+
+def test_legacy_battery_efficiency_is_migrated_as_round_trip_efficiency():
+    legacy = copy.deepcopy(BATTERY)
+    legacy["specs"]["efficiency"] = legacy["specs"].pop("round_trip_efficiency")
+    normalized = normalize_item(legacy)
+    assert normalized["specs"]["round_trip_efficiency"] == 0.8
+    assert "efficiency" not in normalized["specs"]
+
+
+def test_battery_efficiency_components_must_match_round_trip_value():
+    item = copy.deepcopy(BATTERY)
+    item["specs"].update({"charge_efficiency": 0.9, "discharge_efficiency": 0.9,
+                          "round_trip_efficiency": 0.8})
+    with pytest.raises(UserError) as info:
+        normalize_item(item)
+    assert info.value.key == "err.equip_battery_efficiency_mismatch"
 
 
 def test_valid_entries_of_every_category_are_accepted():

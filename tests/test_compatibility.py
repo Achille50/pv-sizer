@@ -5,14 +5,18 @@ ARRAY = {"installed_wp": 600, "string_voc_cold_v": 68.97,
          "string_vmp_hot_v": 47.52, "array_isc_a": 12}
 CONTROLLER = {"vmax": 100, "vmppt_min": 30, "max_pv_isc_a": 30,
               "max_pv_power_w": {12: 400, 24: 800}, "max_output_a": 40}
-INVERTER = {"continuous_w": 500, "surge_w": 1000, "dc_voltage_v": 24}
+INVERTER = {"continuous_w": 500, "surge_w": 1000, "dc_voltage_v": 24, "efficiency": 0.90}
+BATTERY = {"max_charge_a": 15, "max_discharge_a": 15}
+BATTERY_BANK = {"parallel": 3}
 REQUIRED = {"inverter_continuous_w": 245, "inverter_surge_w": 496,
             "controller_current_a": 31.25}
 
 
 def run(**changes):
     parts = {"array": ARRAY, "controller": CONTROLLER, "inverter": INVERTER,
-             "required": REQUIRED, "system_voltage_v": 24}
+             "battery": BATTERY, "battery_bank": BATTERY_BANK,
+             "required": {**REQUIRED, "battery_discharge_current_a": 245 / (24 * 0.90)},
+             "system_voltage_v": 24}
     parts.update(changes)
     return check_offgrid(**parts)
 
@@ -23,7 +27,7 @@ def status_of(results, name):
 
 def test_all_checks_pass():
     results = run()
-    assert len(results) == 8
+    assert len(results) == 10
     assert overall_status(results) == "pass"
 
 
@@ -73,3 +77,25 @@ def test_failed_check_uses_the_bad_key():
     results = run(array=dict(ARRAY, string_voc_cold_v=120))
     failed = next(r for r in results if r["name"] == "string_voc_cold")
     assert failed["key"] == "check.string_voc_cold.bad"
+
+def test_battery_charge_current_limit_is_checked_per_parallel_string():
+    results = run(battery={"max_charge_a": 5, "max_discharge_a": 15})
+    assert status_of(results, "battery_charge_current") == "fail"
+
+
+def test_battery_discharge_current_limit_is_checked_per_parallel_string():
+    results = run(battery={"max_charge_a": 15, "max_discharge_a": 2})
+    assert status_of(results, "battery_discharge_current") == "fail"
+
+
+def test_missing_battery_current_limits_are_warnings_not_unlimited_passes():
+    results = run(battery={})
+    assert status_of(results, "battery_charge_current") == "warn"
+    assert status_of(results, "battery_discharge_current") == "warn"
+    assert overall_status(results) == "warn"
+
+
+def test_parallel_batteries_scale_current_limits():
+    results = run(battery={"max_charge_a": 11, "max_discharge_a": 11})
+    assert status_of(results, "battery_charge_current") == "pass"
+    assert status_of(results, "battery_discharge_current") == "pass"

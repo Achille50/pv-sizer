@@ -416,14 +416,14 @@ def test_default_loss_budget_is_shown_in_the_results(monkeypatch):
     r = TestClient(app).post("/offgrid", data=LOCATION)
     assert r.status_code == 200
     assert "Performance losses" in r.text and "Soiling" in r.text
-    assert "0.689" in r.text    # 0.92 x 0.97 x 0.98 x 0.98 x 0.97 x 0.90 x 0.95 x 0.97
+    assert "0.831" in r.text    # Array-side losses only; conversion stages are modeled separately.
 
 
 def test_edited_losses_change_the_result(monkeypatch):
     use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
     r = engineering_client().post("/offgrid", data={**LOCATION, "loss_soiling": "10"})
     assert r.status_code == 200
-    assert "0.640" in r.text    # 0.689479 x 0.90 / 0.97
+    assert "0.771" in r.text    # 0.831349 x 0.90 / 0.97
 
 
 def test_bad_loss_input_shows_translated_errors(monkeypatch):
@@ -449,7 +449,7 @@ def test_french_loss_budget(monkeypatch):
     french = TestClient(app)
     french.get("/lang/fr", follow_redirects=True)
     r = french.post("/offgrid", data=LOCATION)
-    assert "Pertes de performance" in r.text and "0,689" in r.text
+    assert "Pertes de performance" in r.text and "0,831" in r.text
 
 def test_cable_sizing_is_shown_in_the_offgrid_results(monkeypatch):
     use_providers(monkeypatch, fake_provider("PVGIS", synthetic_pvgis()))
@@ -863,3 +863,17 @@ def test_form_pages_are_well_formed_and_their_buttons_are_never_hidden():
         assert inspector.stack == [], (name, [tag for tag, _ in inspector.stack])
         assert inspector.hidden_buttons == 0, name
         assert html.count('type="submit"') >= 2, name
+
+def test_validation_error_points_to_the_invalid_grid_field():
+    r = TestClient(app).post("/grid", data={**GRID_VALID, "export_allowed": ""})
+    assert r.status_code == 400
+    assert 'class="error error-summary"' in r.text
+    assert 'data-error-target="export_allowed"' in r.text
+
+
+def test_validation_error_points_to_the_correct_appliance_row():
+    data = {**VALID, "row_hours": ["5", "25", "8", "", "", ""]}
+    r = TestClient(app).post("/offgrid", data=data)
+    assert r.status_code == 400
+    assert 'data-error-target="row_hours"' in r.text
+    assert 'data-error-index="1"' in r.text

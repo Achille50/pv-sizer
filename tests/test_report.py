@@ -76,7 +76,7 @@ def test_offgrid_pdf_is_a_valid_multi_page_document(monkeypatch):
 def test_offgrid_pdf_contains_the_main_results(monkeypatch):
     text = pdf_text_of(build_report(make_ctx(monkeypatch)))
     for expected in ("Preliminary PV system sizing report", "Clinic", "PVGIS", "SARAH-3",
-                     "1316", "382 Wp", "0.689", "Protection devices", "Cable sizing",
+                     "1316", "382 Wp", "0.831", "Protection devices", "Cable sizing",
                      "Performance losses", "References", "Illustrative sample data"):
         assert expected in text, expected
 
@@ -90,7 +90,7 @@ def test_grid_pdf_contains_the_main_results(monkeypatch):
 
 def test_french_pdf_uses_french_text_and_decimal_commas(monkeypatch):
     text = pdf_text_of(build_report(make_ctx(monkeypatch, lang="fr")))
-    for expected in ("Rapport préliminaire", "Dispositifs de protection", "0,689",
+    for expected in ("Rapport préliminaire", "Dispositifs de protection", "0,831",
                      "Dimensionnement des câbles"):
         assert expected in text, expected
 
@@ -116,7 +116,7 @@ def test_csv_rows_carry_the_key_results(monkeypatch):
     rows = export_rows(make_ctx(monkeypatch))
     data = lookup(rows)
     assert data[("summary", "daily_energy_wh")] == ("1316", "Wh/day")
-    assert data[("summary", "performance_ratio")][0] == "0.689479"
+    assert data[("summary", "performance_ratio")][0] == "0.831349"
     assert data[("summary", "system_voltage_v")] == ("24", "V")
     assert data[("solar", "provider")][0] == "PVGIS"
     assert data[("cables", "battery_inverter_section_mm2")] == ("25", "mm2")

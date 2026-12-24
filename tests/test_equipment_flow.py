@@ -14,7 +14,7 @@ from web.equipment import CATALOG as APP_CATALOG, catalog_for
 CATALOG = load_catalog()
 t = translator("en")
 MANUAL = {"equipment_mode": "manual", "eq_module": "mod-100", "eq_battery": "bat-lead-12-100",
-          "eq_controller": "mppt-100-30", "eq_inverter": "inv-off-1500-24"}
+          "eq_controller": "mppt-250-80", "eq_inverter": "inv-off-1500-24"}
 
 
 def offgrid_values(**changes):
@@ -63,8 +63,8 @@ def test_automatic_offgrid_picks_the_best_catalog_combination():
 def test_blank_depth_of_discharge_uses_each_batterys_own_limit():
     values = offgrid_values(depth_of_discharge="")
     run = run_offgrid(values, build_offgrid_requirements(values, 5.0), CATALOG, t)
-    assert "bat-lead-12-100" in item_ids(run["selection"])
-    assert run["selection"]["dod_used"] == 0.5
+    assert item_ids(run["selection"])[1] == "bat-lfp-24-100"
+    assert run["selection"]["dod_used"] == 0.8
 
 
 def test_a_voltage_choice_restricts_the_candidates():
@@ -90,8 +90,8 @@ def test_manual_offgrid_uses_the_chosen_items():
     selection, result = run["selection"], run["result"]
     assert selection["mode"] == "manual" and selection["alternatives"] == []
     assert selection["qualifying"] is None
-    assert item_ids(selection) == ["mod-100", "bat-lead-12-100", "mppt-100-30", "inv-off-1500-24"]
-    assert (result["array"]["series"], result["array"]["parallel"]) == (4, 1)
+    assert item_ids(selection) == ["mod-100", "bat-lead-12-100", "mppt-250-80", "inv-off-1500-24"]
+    assert (result["array"]["series"], result["array"]["parallel"]) == (5, 1)
     assert result["battery"]["total"] == 6 and result["overall"] == "pass"
 
 
@@ -194,4 +194,5 @@ def test_manual_sizing_with_a_custom_module():
     run = run_offgrid(values, requirements, catalog_for(values, strict=True), t)
     assert item_ids(run["selection"])[0] == "custom-1"
     assert run["selection"]["statuses"] == ["illustrative", "user_entered"]
-    assert run["result"]["array"]["installed_wp"] == 400 and run["result"]["overall"] == "pass"
+    assert run["result"]["array"]["installed_wp"] == 500
+    assert run["result"]["overall"] == "pass"
