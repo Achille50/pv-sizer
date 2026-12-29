@@ -20,9 +20,17 @@ def test_rejects_percent_instead_of_fraction():
 
 def test_series_limits():
     lim = series_limits(MODULE, CONTROLLER)
-    assert lim["vmp_hot_v"] == pytest.approx(15.84, abs=0.01)
+    assert lim["vmp_hot_v"] == pytest.approx(15.12, abs=0.01)
+    assert lim["temp_coeff_vmp_source"] == "conservative_assumption"
     assert lim["min_series"] == 2
     assert lim["max_series"] == 4
+
+
+def test_manufacturer_vmp_coefficient_is_used_when_available():
+    module = {**MODULE, "temp_coeff_vmp": -0.0045}
+    lim = series_limits(module, CONTROLLER)
+    assert lim["vmp_hot_v"] == pytest.approx(13.95, abs=0.01)
+    assert lim["temp_coeff_vmp_source"] == "equipment_entry"
 
 
 def test_configuration_for_5_modules():
