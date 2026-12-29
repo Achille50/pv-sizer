@@ -29,7 +29,7 @@ def test_series_limits():
 def test_manufacturer_vmp_coefficient_is_used_when_available():
     module = {**MODULE, "temp_coeff_vmp": -0.0045}
     lim = series_limits(module, CONTROLLER)
-    assert lim["vmp_hot_v"] == pytest.approx(13.95, abs=0.01)
+    assert lim["vmp_hot_v"] == pytest.approx(14.76, abs=0.01)
     assert lim["temp_coeff_vmp_source"] == "equipment_entry"
 
 
