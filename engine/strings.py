@@ -25,9 +25,11 @@ def series_limits(module, controller, t_min_c=10, t_hot_c=65):
     """
     if controller["vmax"] <= 0 or controller["vmppt_min"] <= 0:
         raise ValueError("Controller voltage limits must be > 0")
-    coeff = module["temp_coeff_voc"]
-    voc_cold = voc_at_temperature(module["voc"], coeff, t_min_c)
-    vmp_hot = module["vmp"] * (1 + coeff * (t_hot_c - 25))
+    voc_coeff = module["temp_coeff_voc"]
+    # Conservative fallback when manufacturer Vmp temperature data is absent.
+    vmp_coeff = module.get("temp_coeff_vmp", -0.004)
+    voc_cold = voc_at_temperature(module["voc"], voc_coeff, t_min_c)
+    vmp_hot = module["vmp"] * (1 + vmp_coeff * (t_hot_c - 25))
     if vmp_hot <= 0:
         raise ValueError("Vmp at hot temperature is not positive; check inputs")
     max_series = math.floor(round(controller["vmax"] / voc_cold, 6))
@@ -35,6 +37,8 @@ def series_limits(module, controller, t_min_c=10, t_hot_c=65):
     return {
         "voc_cold_v": voc_cold,
         "vmp_hot_v": vmp_hot,
+        "temp_coeff_vmp_used": vmp_coeff,
+        "temp_coeff_vmp_source": "equipment_entry" if "temp_coeff_vmp" in module else "conservative_assumption",
         "min_series": min_series,
         "max_series": max_series,
     }
@@ -61,5 +65,7 @@ def array_configuration(modules_needed, module, controller, t_min_c=10, t_hot_c=
         "installed_wp": total * module["wp"],
         "string_voc_cold_v": series * lim["voc_cold_v"],
         "string_vmp_hot_v": series * lim["vmp_hot_v"],
+        "temp_coeff_vmp_used": lim["temp_coeff_vmp_used"],
+        "temp_coeff_vmp_source": lim["temp_coeff_vmp_source"],
         "array_isc_a": parallel * module["isc"],
     }
