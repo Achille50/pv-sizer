@@ -40,6 +40,11 @@ def test_module_values_are_converted():
     assert "efficiency" not in specs                                 # optional, left blank
 
 
+def test_optional_vmp_temperature_coefficient_is_scaled_when_given():
+    item = build_item("pv_module", {**MODULE, "spec_temp_coeff_vmp": "-0.40"}, set())
+    assert item["specs"]["temp_coeff_vmp"] == pytest.approx(-0.004)
+
+
 def test_optional_efficiency_is_scaled_when_given():
     item = build_item("pv_module", {**MODULE, "spec_efficiency": "20,5"}, set())
     assert item["specs"]["efficiency"] == pytest.approx(0.205)
