@@ -17,7 +17,7 @@ INPUTS = {
                "temp_coeff_voc": -0.003},
     "battery": {"voltage_v": 12, "ah": 100, "max_charge_a": 30, "max_discharge_a": 50},
     "controller": {"vmax": 100, "vmppt_min": 30, "max_pv_isc_a": 30,
-                   "max_pv_power_w": {12: 400, 24: 800}, "max_output_a": 40},
+                   "max_pv_power_w": {12: 400, 24: 800}, "battery_voltages": [12, 24], "max_output_a": 40},
     "inverter": {"continuous_w": 500, "surge_w": 1000, "dc_voltage_v": 24},
 }
 
@@ -53,6 +53,14 @@ def test_missing_input_is_named():
     incomplete = {k: v for k, v in INPUTS.items() if k != "battery"}
     with pytest.raises(ValueError, match="battery"):
         size_offgrid(incomplete)
+
+
+def test_incompatible_battery_voltage_has_a_translatable_error():
+    from engine.errors import UserError
+    inputs = {**INPUTS, "battery": {**INPUTS["battery"], "voltage_v": 5}}
+    with pytest.raises(UserError) as info:
+        size_offgrid(inputs)
+    assert info.value.key == "err.equip_battery_voltage_mismatch"
 
 
 def test_small_inverter_makes_overall_fail():
