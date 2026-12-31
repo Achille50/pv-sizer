@@ -68,4 +68,5 @@ def array_configuration(modules_needed, module, controller, t_min_c=10, t_hot_c=
         "temp_coeff_vmp_used": lim["temp_coeff_vmp_used"],
         "temp_coeff_vmp_source": lim["temp_coeff_vmp_source"],
         "array_isc_a": parallel * module["isc"],
+        "array_imp_a": parallel * module["imp"],
     }
