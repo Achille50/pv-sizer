@@ -34,7 +34,18 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
     imp = array["array_imp_a"]
     wp = array["installed_wp"]
 
-    results = [
+    supported_voltages = controller.get("battery_voltages")
+    if supported_voltages is None:
+        results = [_result("controller_battery_voltage", "warn",
+                           "check.controller_battery_voltage.unknown",
+                           {"voltage": system_voltage_v})]
+    else:
+        results = [_check("controller_battery_voltage",
+                          system_voltage_v in supported_voltages,
+                          {"voltage": system_voltage_v,
+                           "supported": ", ".join(str(v) for v in supported_voltages)})]
+
+    results += [
         _check("string_voc_cold", voc <= controller["vmax"],
                {"voc": voc, "limit": controller["vmax"]}),
         _check("string_vmp_hot", vmp >= controller["vmppt_min"],
