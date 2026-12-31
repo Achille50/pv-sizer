@@ -26,7 +26,8 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
     controller: vmax, vmppt_min, max_pv_isc_a, optional max_pv_imp_a, max_output_a,
                 max_pv_power_w (dict: battery voltage -> W)
     inverter: continuous_w, surge_w, dc_voltage_v
-    required: inverter_continuous_w, inverter_surge_w, controller_current_a
+    required: inverter_continuous_w, inverter_surge_w, controller_current_a,
+              controller_available_charge_current_a
     """
     voc = array["string_voc_cold_v"]
     vmp = array["string_vmp_hot_v"]
