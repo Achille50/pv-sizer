@@ -24,6 +24,7 @@ FORM_FIELDS = {
     ),
     "charge_controller": (
         ("vmax", "V", 1, True), ("vmppt_min", "V", 1, True),
+        ("vmppt_max", "V", 1, False),
         ("max_pv_isc_a", "A", 1, True), ("max_pv_imp_a", "A", 1, False),
         ("max_output_a", "A", 1, True),
     ),
