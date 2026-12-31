@@ -68,6 +68,7 @@
   "assumption.t_min_c": "Température minimale des cellules (°C)",
   "assumption.t_hot_c": "Température des cellules par temps chaud (°C)",
   "custom.field.max_pv_imp_a": "Courant maximal de fonctionnement PV en entrée",
+  "custom.field.vmppt_max": "Tension maximale de fonctionnement MPPT",
   "check.array_imp.ok": "Le courant de fonctionnement du champ PV (Imp, {imp:.1f} A) respecte la limite de courant d’entrée du régulateur ({limit} A).",
   "check.array_imp.bad": "Le courant de fonctionnement du champ PV (Imp, {imp:.1f} A) dépasse la limite de courant d’entrée du régulateur ({limit} A). Réduisez le nombre de chaînes en parallèle.",
   "check.array_imp.unknown": "Le courant maximal de fonctionnement PV en entrée du régulateur n’est pas indiqué ; vérifiez-le par rapport au courant de fonctionnement du champ de {imp:.1f} A.",
@@ -82,5 +83,8 @@
   "check.controller_current.bad": "Le courant nominal de sortie du régulateur ({rating} A) est inférieur au courant de dimensionnement ({needed:.1f} A) ; la sortie peut être limitée et une partie de l’énergie PV écrêtée.",
   "check.controller_battery_voltage.ok": "Le régulateur prend en charge le parc batteries de {voltage} V.",
   "check.controller_battery_voltage.bad": "Le régulateur ne prend pas en charge le parc batteries de {voltage} V (tensions prises en charge : {supported} V).",
-  "check.controller_battery_voltage.unknown": "Les tensions de batterie prises en charge par le régulateur ne sont pas indiquées ; vérifiez sa compatibilité avec le système de {voltage} V."
+  "check.controller_battery_voltage.unknown": "Les tensions de batterie prises en charge par le régulateur ne sont pas indiquées ; vérifiez sa compatibilité avec le système de {voltage} V.",
+  "check.string_vmp_cold.ok": "La tension Vmp de la chaîne à froid ({vmp:.1f} V) respecte la tension maximale de fonctionnement MPPT ({limit} V).",
+  "check.string_vmp_cold.bad": "La tension Vmp de la chaîne à froid ({vmp:.1f} V) dépasse la tension maximale de fonctionnement MPPT ({limit} V). Réduisez le nombre de modules en série.",
+  "check.string_vmp_cold.unknown": "La tension maximale de fonctionnement MPPT du régulateur n’est pas indiquée ; vérifiez-la par rapport à la tension Vmp à froid de {vmp:.1f} V."
 }
