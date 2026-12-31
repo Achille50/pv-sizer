@@ -91,6 +91,8 @@ def test_ids_are_unique_and_reuse_gaps():
     ("battery", {**BATTERY, "spec_chemistry": ""}, "err.equip_chemistry", None),
     ("charge_controller", {**CONTROLLER, "spec_voltage_12": "", "spec_voltage_24": ""},
      "err.equip_voltage_list", None),
+    ("charge_controller", {**CONTROLLER, "spec_vmppt_max": "25"},
+     "err.equip_mppt_window", None),
     ("charge_controller", {**CONTROLLER, "spec_pvpower_24": ""}, "err.equip_power_table", None),
     ("inverter_offgrid", {**INV_OFF, "spec_surge_w": "500"},
      "err.equip_surge_below_continuous", None),
