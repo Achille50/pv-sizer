@@ -159,10 +159,18 @@ def size_offgrid(inputs):
         array["installed_wp"], p["system_voltage_v"], p["controller_safety_factor"]
     )
 
+    # Controller sizing current includes the design safety factor. The battery
+    # charge-current check instead uses estimated available output, capped by
+    # the controller rating; the safety factor is not actual charging current.
+    estimated_charge_current_a = min(
+        array["installed_wp"] * controller_efficiency / p["system_voltage_v"],
+        p["controller"]["max_output_a"],
+    )
     required = {
         "inverter_continuous_w": inv_req["continuous_w"],
         "inverter_surge_w": inv_req["surge_w"],
         "controller_current_a": controller_a,
+        "controller_available_charge_current_a": estimated_charge_current_a,
         "battery_discharge_current_a": inv_req["continuous_w"] / (
             p["system_voltage_v"] * inverter_efficiency
         ),
