@@ -11,6 +11,7 @@ from engine.inverter import inverter_requirements
 from engine.charge_controller import mppt_min_current_a
 from engine.strings import array_configuration
 from engine.compatibility import check_offgrid, overall_status
+from engine.errors import UserError
 from engine.validation import validate_offgrid
 from engine.losses import performance_ratio_from_losses
 
@@ -40,6 +41,12 @@ def size_offgrid(inputs):
     if missing:
         raise ValueError(f"Missing inputs: {', '.join(missing)}")
     validate_offgrid(inputs)
+    system_voltage = inputs["system_voltage_v"]
+    battery_voltage = inputs["battery"].get("voltage_v")
+    if (isinstance(battery_voltage, (int, float))
+            and (battery_voltage <= 0 or system_voltage % battery_voltage != 0)):
+        raise UserError("err.equip_battery_voltage_mismatch",
+                        cell=battery_voltage, voltage=system_voltage)
     p = {**DEFAULTS, **inputs}  # new dict: the caller's inputs are not modified
     if "losses" in inputs:
         if "performance_ratio" in inputs:
