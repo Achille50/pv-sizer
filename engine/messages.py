@@ -31,6 +31,9 @@ MESSAGES = {
     "err.consumption_zero": "Total annual consumption must be greater than 0",
     "err.unexpected": "The inputs could not be processed ({detail})",
     # --- off-grid compatibility checks ---
+    "check.controller_battery_voltage.ok": "Controller supports the {voltage} V battery system.",
+    "check.controller_battery_voltage.bad": "Controller does not support the {voltage} V battery system (supported: {supported} V).",
+    "check.controller_battery_voltage.unknown": "The controller's supported battery voltages are not specified; verify compatibility with the {voltage} V system.",
     "check.string_voc_cold.ok": "String Voc when cold ({voc:.1f} V) is within the controller limit ({limit} V).",
     "check.string_voc_cold.bad": "String Voc when cold ({voc:.1f} V) exceeds the controller limit ({limit} V). Use fewer modules in series.",
     "check.string_vmp_hot.ok": "String Vmp when hot ({vmp:.1f} V) is above the minimum MPPT voltage ({limit} V).",
