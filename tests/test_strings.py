@@ -1,7 +1,7 @@
 import pytest
 from engine.strings import voc_at_temperature, series_limits, array_configuration
 
-MODULE = {"wp": 100, "voc": 22.0, "vmp": 18.0, "isc": 6.0, "temp_coeff_voc": -0.003}
+MODULE = {"wp": 100, "voc": 22.0, "vmp": 18.0, "isc": 6.0, "imp": 5.55, "temp_coeff_voc": -0.003}
 CONTROLLER = {"vmax": 100, "vmppt_min": 30}
 
 
