@@ -63,6 +63,24 @@ def test_incompatible_battery_voltage_has_a_translatable_error():
     assert info.value.key == "err.equip_battery_voltage_mismatch"
 
 
+
+def test_battery_charge_estimate_is_capped_by_controller_output_rating():
+    inputs = {
+        **INPUTS,
+        "controller": {**INPUTS["controller"], "max_output_a": 20},
+        "battery": {**INPUTS["battery"], "max_charge_a": 10},
+    }
+    result = size_offgrid(inputs)
+    controller_check = next(
+        check for check in result["checks"] if check["name"] == "controller_current"
+    )
+    battery_check = next(
+        check for check in result["checks"] if check["name"] == "battery_charge_current"
+    )
+    assert controller_check["status"] == "warn"
+    assert battery_check["status"] == "pass"
+    assert battery_check["params"]["needed"] == pytest.approx(20)
+
 def test_small_inverter_makes_overall_fail():
     small = {**INPUTS, "inverter": {**INPUTS["inverter"], "continuous_w": 200}}
     assert size_offgrid(small)["overall"] == "fail"
