@@ -9,7 +9,7 @@ MODULE = {"name": "Panel 250", "spec_wp": "250", "spec_voc": "37,8", "spec_vmp":
           "spec_isc": "8,9", "spec_imp": "8,1", "spec_temp_coeff_voc": "-0.29"}
 BATTERY = {"name": "LFP 12", "spec_voltage_v": "12", "spec_ah": "100", "spec_max_dod": "80",
            "spec_round_trip_efficiency": "95", "spec_chemistry": "lifepo4"}
-CONTROLLER = {"name": "MPPT 100/30", "spec_vmax": "100", "spec_vmppt_min": "30",
+CONTROLLER = {"name": "MPPT 100/30", "spec_vmax": "100", "spec_vmppt_min": "30", "spec_vmppt_max": "80",
               "spec_max_pv_isc_a": "25", "spec_max_pv_imp_a": "20", "spec_max_output_a": "30",
               "spec_voltage_12": "on", "spec_voltage_24": "on",
               "spec_pvpower_12": "400", "spec_pvpower_24": "800"}
@@ -60,6 +60,7 @@ def test_controller_voltage_table():
     assert specs["battery_voltages"] == [12, 24]
     assert specs["max_pv_power_w"] == {12: 400.0, 24: 800.0}
     assert specs["max_pv_imp_a"] == 20
+    assert specs["vmppt_max"] == 80
 
 
 def test_inverters():
