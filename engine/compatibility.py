@@ -23,7 +23,7 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
     """Compatibility checks for an off-grid system.
 
     array: output of array_configuration()
-    controller: vmax, vmppt_min, max_pv_isc_a, max_output_a,
+    controller: vmax, vmppt_min, max_pv_isc_a, optional max_pv_imp_a, max_output_a,
                 max_pv_power_w (dict: battery voltage -> W)
     inverter: continuous_w, surge_w, dc_voltage_v
     required: inverter_continuous_w, inverter_surge_w, controller_current_a
@@ -31,6 +31,7 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
     voc = array["string_voc_cold_v"]
     vmp = array["string_vmp_hot_v"]
     isc = array["array_isc_a"]
+    imp = array["array_imp_a"]
     wp = array["installed_wp"]
 
     results = [
@@ -41,6 +42,13 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
         _check("array_isc", isc <= controller["max_pv_isc_a"],
                {"isc": isc, "limit": controller["max_pv_isc_a"]}),
     ]
+    max_pv_imp = controller.get("max_pv_imp_a")
+    if max_pv_imp is None:
+        results.append(_result("array_imp", "warn", "check.array_imp.unknown",
+                               {"imp": imp}))
+    else:
+        results.append(_check("array_imp", imp <= max_pv_imp,
+                              {"imp": imp, "limit": max_pv_imp}))
 
     power_limits = controller["max_pv_power_w"]
     if system_voltage_v not in power_limits:
