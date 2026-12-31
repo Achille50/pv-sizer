@@ -34,7 +34,8 @@ NUMERIC = {
     "charge_controller": {   # MPPT controllers only
         "required": {"vmax": (5, 1000), "vmppt_min": (5, 1000),
                      "max_pv_isc_a": (1, 500), "max_output_a": (1, 500)},
-        "optional": {"efficiency": (0.5, 1), "max_pv_imp_a": (0.1, 500)},
+        "optional": {"efficiency": (0.5, 1), "max_pv_imp_a": (0.1, 500),
+                     "vmppt_max": (5, 1000)},
     },
     "inverter_offgrid": {
         "required": {"continuous_w": (50, 100000), "surge_w": (50, 200000),
@@ -110,6 +111,9 @@ def _check_battery(specs, raw):
 
 def _check_charge_controller(specs, raw):
     if specs["vmppt_min"] >= specs["vmax"]:
+        raise UserError("err.equip_mppt_window")
+    mppt_max = specs.get("vmppt_max")
+    if mppt_max is not None and not specs["vmppt_min"] < mppt_max <= specs["vmax"]:
         raise UserError("err.equip_mppt_window")
     voltages = raw.get("battery_voltages")
     if (not isinstance(voltages, list) or not voltages
