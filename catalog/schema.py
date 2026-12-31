@@ -34,7 +34,7 @@ NUMERIC = {
     "charge_controller": {   # MPPT controllers only
         "required": {"vmax": (5, 1000), "vmppt_min": (5, 1000),
                      "max_pv_isc_a": (1, 500), "max_output_a": (1, 500)},
-        "optional": {"efficiency": (0.5, 1)},
+        "optional": {"efficiency": (0.5, 1), "max_pv_imp_a": (0.1, 500)},
     },
     "inverter_offgrid": {
         "required": {"continuous_w": (50, 100000), "surge_w": (50, 200000),
