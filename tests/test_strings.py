@@ -39,6 +39,7 @@ def test_configuration_for_5_modules():
     assert cfg["installed_wp"] == 600
     assert cfg["string_voc_cold_v"] == pytest.approx(68.97, abs=0.01)
     assert cfg["array_isc_a"] == 12
+    assert cfg["array_imp_a"] == pytest.approx(11.1)
 
 
 def test_min_series_forces_oversizing():
