@@ -28,7 +28,7 @@ OFFGRID_RESULT = {"assumptions", "load", "pv", "array", "battery", "inverter_req
 GRID_RESULT = {"assumptions", "consumption", "specific_yield_kwh_per_kwp", "pv", "array",
                "dc_ac_ratio", "production_kwh", "balance", "checks", "overall"}
 ARRAY = {"series", "parallel", "total", "installed_wp", "string_voc_cold_v",
-         "string_vmp_hot_v", "array_isc_a", "temp_coeff_vmp_used",
+         "string_vmp_hot_v", "array_isc_a", "array_imp_a", "temp_coeff_vmp_used",
          "temp_coeff_vmp_source"}
 CHECK = {"name", "status", "key", "params", "message"}
 SELECTION = {"mode", "items", "statuses", "qualifying", "alternatives", "dod_used",
