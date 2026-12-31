@@ -46,6 +46,7 @@
   "results.assumptions": "Assumptions used",
   "results.change_inputs": "Change inputs",
   "custom.field.max_pv_imp_a": "Maximum PV operating input current",
+  "custom.field.vmppt_max": "Maximum MPPT operating voltage",
   "assumption.performance_ratio": "Performance ratio",
   "assumption.controller_efficiency": "Charge-controller efficiency",
   "assumption.battery_charge_efficiency": "Battery charge efficiency",
