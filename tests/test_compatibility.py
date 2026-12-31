@@ -9,7 +9,8 @@ INVERTER = {"continuous_w": 500, "surge_w": 1000, "dc_voltage_v": 24, "efficienc
 BATTERY = {"max_charge_a": 15, "max_discharge_a": 15}
 BATTERY_BANK = {"parallel": 3}
 REQUIRED = {"inverter_continuous_w": 245, "inverter_surge_w": 496,
-            "controller_current_a": 31.25}
+            "controller_current_a": 31.25,
+            "controller_available_charge_current_a": 600 * 0.97 / 24}
 
 
 def run(**changes):
@@ -104,6 +105,33 @@ def test_failed_check_uses_the_bad_key():
     results = run(array=dict(ARRAY, string_voc_cold_v=120))
     failed = next(r for r in results if r["name"] == "string_voc_cold")
     assert failed["key"] == "check.string_voc_cold.bad"
+
+
+def test_controller_output_current_shortfall_warns_about_clipping():
+    results = run(controller=dict(CONTROLLER, max_output_a=25))
+    assert status_of(results, "controller_current") == "warn"
+    assert overall_status(results) == "warn"
+
+
+def test_controller_output_current_at_required_rating_passes():
+    results = run(controller=dict(CONTROLLER, max_output_a=31.25))
+    assert status_of(results, "controller_current") == "pass"
+
+
+def test_battery_charge_current_uses_available_current_not_sizing_margin():
+    # 25 A bank limit exceeds the estimated 24.25 A output, even though the
+    # controller sizing current includes a 1.25 safety factor (31.25 A).
+    results = run(battery={"max_charge_a": 25 / 3, "max_discharge_a": 15})
+    assert status_of(results, "battery_charge_current") == "pass"
+
+
+def test_series_batteries_do_not_multiply_charge_current_limit():
+    results = run(
+        battery={"max_charge_a": 12, "max_discharge_a": 15},
+        battery_bank={"series": 3, "parallel": 1},
+    )
+    assert status_of(results, "battery_charge_current") == "fail"
+
 
 def test_battery_charge_current_limit_is_checked_per_parallel_string():
     results = run(battery={"max_charge_a": 5, "max_discharge_a": 15})
