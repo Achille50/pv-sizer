@@ -46,7 +46,7 @@ MESSAGES = {
     "check.controller_power.bad": "Array power ({wp} Wp) is above the controller rating ({limit} W at {voltage} V). Output may be clipped.",
     "check.controller_power.unsupported": "This controller does not support a {voltage} V battery system.",
     "check.controller_current.ok": "Controller output rating ({rating} A) covers the required current ({needed:.1f} A).",
-    "check.controller_current.bad": "Controller output rating ({rating} A) is below the required current ({needed:.1f} A). Choose a larger controller.",
+    "check.controller_current.bad": "Controller output rating ({rating} A) is below the design current ({needed:.1f} A); output may be limited and PV energy clipped.",
     "check.inverter_dc_voltage.ok": "Inverter DC voltage matches the {voltage} V system.",
     "check.inverter_dc_voltage.bad": "Inverter DC voltage ({inverter} V) does not match the {voltage} V system.",
     "check.inverter_continuous.ok": "Inverter continuous power ({have} W) covers the load ({need:.0f} W).",
