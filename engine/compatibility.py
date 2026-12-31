@@ -31,6 +31,7 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
     """
     voc = array["string_voc_cold_v"]
     vmp = array["string_vmp_hot_v"]
+    vmp_cold = array["string_vmp_cold_v"]
     isc = array["array_isc_a"]
     imp = array["array_imp_a"]
     wp = array["installed_wp"]
@@ -54,6 +55,15 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
         _check("array_isc", isc <= controller["max_pv_isc_a"],
                {"isc": isc, "limit": controller["max_pv_isc_a"]}),
     ]
+    mppt_max = controller.get("vmppt_max")
+    if mppt_max is None:
+        results.append(_result("string_vmp_cold", "warn",
+                               "check.string_vmp_cold.unknown",
+                               {"vmp": vmp_cold}))
+    else:
+        results.append(_check("string_vmp_cold", vmp_cold <= mppt_max,
+                              {"vmp": vmp_cold, "limit": mppt_max}))
+
     max_pv_imp = controller.get("max_pv_imp_a")
     if max_pv_imp is None:
         results.append(_result("array_imp", "warn", "check.array_imp.unknown",
