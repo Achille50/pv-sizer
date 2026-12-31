@@ -19,9 +19,9 @@ def voc_at_temperature(voc_stc_v, temp_coeff_per_c, cell_temp_c):
 def series_limits(module, controller, t_min_c=10, t_hot_c=65):
     """Allowed number of modules in series for one string.
 
-    module: dict with voc, vmp, temp_coeff_voc
+    module: dict with voc, vmp, temp_coeff_voc, and optional temp_coeff_vmp
     controller: dict with vmax (max PV input V), vmppt_min (min MPPT V)
-    Approximation: Vmp is assumed to follow the Voc temperature coefficient.
+    If temp_coeff_vmp is absent, use the documented -0.4%/°C fallback assumption.
     """
     if controller["vmax"] <= 0 or controller["vmppt_min"] <= 0:
         raise ValueError("Controller voltage limits must be > 0")
