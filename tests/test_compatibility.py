@@ -2,8 +2,8 @@ from engine.compatibility import check_offgrid, overall_status
 from engine.messages import MESSAGES
 
 ARRAY = {"installed_wp": 600, "string_voc_cold_v": 68.97,
-         "string_vmp_hot_v": 47.52, "array_isc_a": 12}
-CONTROLLER = {"vmax": 100, "vmppt_min": 30, "max_pv_isc_a": 30,
+         "string_vmp_hot_v": 47.52, "array_isc_a": 12, "array_imp_a": 11.1}
+CONTROLLER = {"vmax": 100, "vmppt_min": 30, "max_pv_isc_a": 30, "max_pv_imp_a": 20,
               "max_pv_power_w": {12: 400, 24: 800}, "max_output_a": 40}
 INVERTER = {"continuous_w": 500, "surge_w": 1000, "dc_voltage_v": 24, "efficiency": 0.90}
 BATTERY = {"max_charge_a": 15, "max_discharge_a": 15}
@@ -27,7 +27,7 @@ def status_of(results, name):
 
 def test_all_checks_pass():
     results = run()
-    assert len(results) == 10
+    assert len(results) == 11
     assert overall_status(results) == "pass"
 
 
@@ -45,6 +45,22 @@ def test_vmp_too_low_fails():
 def test_isc_too_high_fails():
     results = run(array=dict(ARRAY, array_isc_a=35))
     assert status_of(results, "array_isc") == "fail"
+
+
+def test_operating_current_over_controller_limit_fails():
+    results = run(array=dict(ARRAY, array_imp_a=21))
+    assert status_of(results, "array_imp") == "fail"
+
+
+def test_operating_current_equal_to_controller_limit_passes():
+    results = run(array=dict(ARRAY, array_imp_a=20))
+    assert status_of(results, "array_imp") == "pass"
+
+
+def test_missing_operating_current_limit_is_a_warning():
+    results = run(controller={k: v for k, v in CONTROLLER.items() if k != "max_pv_imp_a"})
+    assert status_of(results, "array_imp") == "warn"
+    assert overall_status(results) == "warn"
 
 
 def test_array_power_over_controller_rating_is_warning():
