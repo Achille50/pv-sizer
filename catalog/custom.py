@@ -24,7 +24,8 @@ FORM_FIELDS = {
     ),
     "charge_controller": (
         ("vmax", "V", 1, True), ("vmppt_min", "V", 1, True),
-        ("max_pv_isc_a", "A", 1, True), ("max_output_a", "A", 1, True),
+        ("max_pv_isc_a", "A", 1, True), ("max_pv_imp_a", "A", 1, False),
+        ("max_output_a", "A", 1, True),
     ),
     "inverter_offgrid": (("continuous_w", "W", 1, True), ("surge_w", "W", 1, True)),
     "inverter_grid": (
