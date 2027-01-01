@@ -10,7 +10,8 @@ INPUTS = {
     "module": {"wp": 400, "voc": 49.0, "vmp": 41.0, "isc": 10.0, "imp": 9.76,
                "temp_coeff_voc": -0.003},
     "inverter": {"ac_power_w": 3000, "vmax_dc": 600, "mppt_min_v": 120,
-                 "mppt_max_v": 500, "max_input_current_a": 15},
+                 "mppt_max_v": 500, "max_input_current_a": 15,
+                 "max_short_circuit_current_a": 20, "n_mppt": 1},
     "self_consumption_fraction": 0.5,
     "export_allowed": True,
 }
@@ -81,12 +82,34 @@ def test_cold_string_vmp_above_inverter_mppt_maximum_fails():
     assert check["key"] == "check.grid_string_vmp_cold.bad"
 
 
-def test_inverter_input_current_too_low_fails():
+def test_inverter_operating_current_too_low_fails():
     weak = {**INPUTS, "inverter": {**INPUTS["inverter"], "max_input_current_a": 8}}
     r = size_gridtied(weak)
-    status = next(c["status"] for c in r["checks"] if c["name"] == "array_isc")
+    status = next(c["status"] for c in r["checks"] if c["name"] == "grid_array_imp")
     assert status == "fail"
     assert r["overall"] == "fail"
+
+
+def test_inverter_short_circuit_current_is_checked_separately():
+    weak = {**INPUTS, "inverter": {**INPUTS["inverter"], "max_short_circuit_current_a": 9}}
+    r = size_gridtied(weak)
+    status = next(c["status"] for c in r["checks"] if c["name"] == "grid_array_isc")
+    assert status == "fail"
+
+
+def test_missing_inverter_short_circuit_rating_warns():
+    inv = {k: v for k, v in INPUTS["inverter"].items() if k != "max_short_circuit_current_a"}
+    r = size_gridtied({**INPUTS, "inverter": inv})
+    check = next(c for c in r["checks"] if c["name"] == "grid_array_isc")
+    assert check["status"] == "warn"
+    assert check["key"] == "check.grid_array_isc.unknown"
+
+
+def test_multi_mppt_current_limits_warn_until_strings_are_allocated():
+    inv = {**INPUTS["inverter"], "n_mppt": 2}
+    r = size_gridtied({**INPUTS, "inverter": inv})
+    assert next(c["status"] for c in r["checks"] if c["name"] == "grid_array_imp") == "warn"
+    assert next(c["status"] for c in r["checks"] if c["name"] == "grid_array_isc") == "warn"
 
 
 def test_inputs_are_not_modified():
@@ -96,6 +119,7 @@ def test_inputs_are_not_modified():
 
 def test_grid_checks_have_their_own_message_keys():
     keys = {c["key"] for c in size_gridtied(INPUTS)["checks"]}
+    assert "check.grid_array_imp.ok" in keys
     assert "check.grid_array_isc.ok" in keys
     assert "check.dc_ac_ratio.ok" in keys
 
