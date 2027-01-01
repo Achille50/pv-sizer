@@ -34,6 +34,7 @@ FORM_FIELDS = {
         ("mppt_min_v", "V", 1, True), ("mppt_max_v", "V", 1, False),
         ("max_input_current_a", "A", 1, True),
         ("max_short_circuit_current_a", "A", 1, False),
+        ("n_mppt", "MPPT", 1, False),
     ),
 }
 
