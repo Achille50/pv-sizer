@@ -58,6 +58,12 @@ def test_no_export_gives_warning():
     assert r["overall"] == "warn"
 
 
+def test_array_configuration_respects_inverter_mppt_maximum():
+    inputs = {**INPUTS, "inverter": {**INPUTS["inverter"], "mppt_max_v": 250}}
+    result = size_gridtied(inputs)
+    assert result["array"]["string_vmp_cold_v"] <= 250
+
+
 def test_missing_inverter_mppt_maximum_warns():
     inv = {k: v for k, v in INPUTS["inverter"].items() if k != "mppt_max_v"}
     result = size_gridtied({**INPUTS, "inverter": inv})
