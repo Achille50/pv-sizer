@@ -132,12 +132,16 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
 def check_gridtied(array, inverter, balance):
     """Checks for a grid-connected system.
 
-    inverter: ac_power_w, vmax_dc, mppt_min_v, optional mppt_max_v, max_input_current_a
+    inverter: ac_power_w, vmax_dc, mppt_min_v, max_input_current_a (operating),
+              optional max_short_circuit_current_a, n_mppt, mppt_max_v.
+    Current ratings are specified per MPPT; this engine currently models one
+    aggregate PV array and cannot distribute strings across multiple MPPTs.
     balance: output of energy_balance()
     """
     voc = array["string_voc_cold_v"]
     vmp = array["string_vmp_hot_v"]
     isc = array["array_isc_a"]
+    imp = array["array_imp_a"]
     vmp_cold = array["string_vmp_cold_v"]
     ratio = array["installed_wp"] / inverter["ac_power_w"]
     low, high = DC_AC_RATIO_RANGE
@@ -147,12 +151,33 @@ def check_gridtied(array, inverter, balance):
                {"voc": voc, "limit": inverter["vmax_dc"]}, base="grid_string_voc_cold"),
         _check("string_vmp_hot", vmp >= inverter["mppt_min_v"],
                {"vmp": vmp, "limit": inverter["mppt_min_v"]}, base="grid_string_vmp_hot"),
-        _check("array_isc", isc <= inverter["max_input_current_a"],
-               {"isc": isc, "limit": inverter["max_input_current_a"]}, base="grid_array_isc"),
         _check("dc_ac_ratio", low <= ratio <= high,
                {"ratio": ratio, "low": low, "high": high}, bad_status="warn"),
         _check("export_surplus", lost <= 1e-9, {"lost": lost}, bad_status="warn"),
     ]
+    n_mppt = inverter.get("n_mppt")
+    if n_mppt != 1:
+        reason = "The inverter MPPT count is missing or greater than one; PV strings are not allocated to individual MPPTs, so per-MPPT current limits cannot be checked."
+        results.append(_result("grid_array_imp", "warn", "check.grid_array_imp.unknown",
+                               {"imp": imp, "reason": reason}))
+        results.append(_result("grid_array_isc", "warn", "check.grid_array_isc.unknown",
+                               {"isc": isc, "reason": reason}))
+    else:
+        max_input = inverter.get("max_input_current_a")
+        if max_input is None:
+            results.append(_result("grid_array_imp", "warn", "check.grid_array_imp.unknown",
+                                   {"imp": imp, "reason": "The inverter maximum operating input current is not specified."}))
+        else:
+            results.append(_check("grid_array_imp", imp <= max_input,
+                                  {"imp": imp, "limit": max_input}))
+        max_isc = inverter.get("max_short_circuit_current_a")
+        if max_isc is None:
+            results.append(_result("grid_array_isc", "warn", "check.grid_array_isc.unknown",
+                                   {"isc": isc, "reason": "The inverter maximum PV short-circuit current is not specified."}))
+        else:
+            results.append(_check("grid_array_isc", isc <= max_isc,
+                                  {"isc": isc, "limit": max_isc}))
+
     mppt_max = inverter.get("mppt_max_v")
     if mppt_max is None:
         results.append(_result("grid_string_vmp_cold", "warn", "check.grid_string_vmp_cold.unknown", {"vmp": vmp_cold}))
