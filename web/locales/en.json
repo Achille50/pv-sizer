@@ -71,6 +71,7 @@
   "custom.field.mppt_max_v": "Maximum MPPT operating voltage (V)",
   "custom.field.max_input_current_a": "Maximum input operating current per MPPT (A)",
   "custom.field.max_short_circuit_current_a": "Maximum PV short-circuit current per MPPT (A)",
+  "custom.field.n_mppt": "Number of MPPT trackers",
   "check.grid_string_vmp_cold.ok": "String Vmp when cold ({vmp:.1f} V) is within the inverter maximum MPPT operating voltage ({limit} V).",
   "check.grid_string_vmp_cold.bad": "String Vmp when cold ({vmp:.1f} V) exceeds the inverter maximum MPPT operating voltage ({limit} V). Use fewer modules in series.",
   "check.grid_string_vmp_cold.unknown": "The inverter maximum MPPT operating voltage is not specified; verify it against cold-condition string Vmp of {vmp:.1f} V."
