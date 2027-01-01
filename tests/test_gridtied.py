@@ -2,6 +2,7 @@ import copy
 import pytest
 from engine.gridtied import size_gridtied, energy_balance
 from engine.errors import UserError
+from engine.compatibility import check_gridtied
 
 INPUTS = {
     "monthly_consumption_kwh": [300] * 12,
@@ -9,7 +10,7 @@ INPUTS = {
     "module": {"wp": 400, "voc": 49.0, "vmp": 41.0, "isc": 10.0,
                "temp_coeff_voc": -0.003},
     "inverter": {"ac_power_w": 3000, "vmax_dc": 600, "mppt_min_v": 120,
-                 "max_input_current_a": 15},
+                 "mppt_max_v": 500, "max_input_current_a": 15},
     "self_consumption_fraction": 0.5,
     "export_allowed": True,
 }
@@ -55,6 +56,23 @@ def test_missing_export_assumption_is_named():
 def test_no_export_gives_warning():
     r = size_gridtied({**INPUTS, "export_allowed": False})
     assert r["overall"] == "warn"
+
+
+def test_missing_inverter_mppt_maximum_warns():
+    inv = {k: v for k, v in INPUTS["inverter"].items() if k != "mppt_max_v"}
+    result = size_gridtied({**INPUTS, "inverter": inv})
+    check = next(c for c in result["checks"] if c["name"] == "grid_string_vmp_cold")
+    assert check["status"] == "warn"
+    assert check["key"] == "check.grid_string_vmp_cold.unknown"
+
+
+def test_cold_string_vmp_above_inverter_mppt_maximum_fails():
+    result = size_gridtied(INPUTS)
+    array = {**result["array"], "string_vmp_cold_v": 510}
+    check = next(c for c in check_gridtied(array, INPUTS["inverter"], result["balance"])
+                 if c["name"] == "grid_string_vmp_cold")
+    assert check["status"] == "fail"
+    assert check["key"] == "check.grid_string_vmp_cold.bad"
 
 
 def test_inverter_input_current_too_low_fails():
