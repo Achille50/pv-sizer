@@ -67,5 +67,9 @@
   "assumption.inverter_safety_factor": "Inverter safety factor",
   "assumption.controller_safety_factor": "Controller safety factor",
   "assumption.t_min_c": "Minimum cell temperature (°C)",
-  "assumption.t_hot_c": "Hot cell temperature (°C)"
+  "assumption.t_hot_c": "Hot cell temperature (°C)",
+  "custom.field.mppt_max_v": "Maximum MPPT operating voltage (V)",
+  "check.grid_string_vmp_cold.ok": "String Vmp when cold ({vmp:.1f} V) is within the inverter maximum MPPT operating voltage ({limit} V).",
+  "check.grid_string_vmp_cold.bad": "String Vmp when cold ({vmp:.1f} V) exceeds the inverter maximum MPPT operating voltage ({limit} V). Use fewer modules in series.",
+  "check.grid_string_vmp_cold.unknown": "The inverter maximum MPPT operating voltage is not specified; verify it against cold-condition string Vmp of {vmp:.1f} V."
 }
