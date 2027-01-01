@@ -45,7 +45,7 @@ NUMERIC = {
     "inverter_grid": {
         "required": {"ac_power_w": (100, 1000000), "vmax_dc": (50, 1500),
                      "mppt_min_v": (10, 1500), "max_input_current_a": (1, 500)},
-        "optional": {"efficiency": (0.5, 1), "n_mppt": (1, 12)},
+        "optional": {"efficiency": (0.5, 1), "n_mppt": (1, 12), "mppt_max_v": (10, 1500)},
     },
 }
 
@@ -138,7 +138,9 @@ def _check_inverter_offgrid(specs, raw):
 
 
 def _check_inverter_grid(specs, raw):
-    if specs["mppt_min_v"] >= specs["vmax_dc"]:
+    mppt_max = specs.get("mppt_max_v")
+    if (specs["mppt_min_v"] >= specs["vmax_dc"]
+            or (mppt_max is not None and not specs["mppt_min_v"] < mppt_max <= specs["vmax_dc"])):
         raise UserError("err.equip_mppt_window")
 
 
