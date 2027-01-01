@@ -132,16 +132,17 @@ def check_offgrid(array, controller, inverter, battery, battery_bank, required, 
 def check_gridtied(array, inverter, balance):
     """Checks for a grid-connected system.
 
-    inverter: ac_power_w, vmax_dc, mppt_min_v, max_input_current_a
+    inverter: ac_power_w, vmax_dc, mppt_min_v, optional mppt_max_v, max_input_current_a
     balance: output of energy_balance()
     """
     voc = array["string_voc_cold_v"]
     vmp = array["string_vmp_hot_v"]
     isc = array["array_isc_a"]
+    vmp_cold = array["string_vmp_cold_v"]
     ratio = array["installed_wp"] / inverter["ac_power_w"]
     low, high = DC_AC_RATIO_RANGE
     lost = balance["annual"]["not_exported_kwh"]
-    return [
+    results = [
         _check("string_voc_cold", voc <= inverter["vmax_dc"],
                {"voc": voc, "limit": inverter["vmax_dc"]}, base="grid_string_voc_cold"),
         _check("string_vmp_hot", vmp >= inverter["mppt_min_v"],
@@ -152,6 +153,12 @@ def check_gridtied(array, inverter, balance):
                {"ratio": ratio, "low": low, "high": high}, bad_status="warn"),
         _check("export_surplus", lost <= 1e-9, {"lost": lost}, bad_status="warn"),
     ]
+    mppt_max = inverter.get("mppt_max_v")
+    if mppt_max is None:
+        results.append(_result("grid_string_vmp_cold", "warn", "check.grid_string_vmp_cold.unknown", {"vmp": vmp_cold}))
+    else:
+        results.append(_check("grid_string_vmp_cold", vmp_cold <= mppt_max, {"vmp": vmp_cold, "limit": mppt_max}))
+    return results
 
 
 def overall_status(results):
