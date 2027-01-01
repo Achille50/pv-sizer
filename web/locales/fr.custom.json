@@ -41,7 +41,7 @@
   "custom.field.ac_power_w": "Puissance alternative nominale",
   "custom.field.vmax_dc": "Tension d'entrée continue maximale",
   "custom.field.mppt_min_v": "Tension MPPT minimale",
-  "custom.field.max_input_current_a": "Courant d'entrée continu maximal",
+  "custom.field.max_input_current_a": "Courant maximal de fonctionnement en entrée par MPPT",
   "err.equip_custom_invalid": "Les données d'équipement personnalisé ne sont pas valides",
   "err.equip_custom_limit": "Vous pouvez ajouter au plus {limit} équipements personnalisés",
   "err.equip_choose_category": "Choisissez d'abord le type d'équipement"
