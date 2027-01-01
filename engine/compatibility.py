@@ -157,23 +157,22 @@ def check_gridtied(array, inverter, balance):
     ]
     n_mppt = inverter.get("n_mppt")
     if n_mppt != 1:
-        reason = "The inverter MPPT count is missing or greater than one; PV strings are not allocated to individual MPPTs, so per-MPPT current limits cannot be checked."
         results.append(_result("grid_array_imp", "warn", "check.grid_array_imp.unknown",
-                               {"imp": imp, "reason": reason}))
+                               {"imp": imp}))
         results.append(_result("grid_array_isc", "warn", "check.grid_array_isc.unknown",
-                               {"isc": isc, "reason": reason}))
+                               {"isc": isc}))
     else:
         max_input = inverter.get("max_input_current_a")
         if max_input is None:
             results.append(_result("grid_array_imp", "warn", "check.grid_array_imp.unknown",
-                                   {"imp": imp, "reason": "The inverter maximum operating input current is not specified."}))
+                                   {"imp": imp}))
         else:
             results.append(_check("grid_array_imp", imp <= max_input,
                                   {"imp": imp, "limit": max_input}))
         max_isc = inverter.get("max_short_circuit_current_a")
         if max_isc is None:
             results.append(_result("grid_array_isc", "warn", "check.grid_array_isc.unknown",
-                                   {"isc": isc, "reason": "The inverter maximum PV short-circuit current is not specified."}))
+                                   {"isc": isc}))
         else:
             results.append(_check("grid_array_isc", isc <= max_isc,
                                   {"isc": isc, "limit": max_isc}))
