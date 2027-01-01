@@ -45,7 +45,8 @@ NUMERIC = {
     "inverter_grid": {
         "required": {"ac_power_w": (100, 1000000), "vmax_dc": (50, 1500),
                      "mppt_min_v": (10, 1500), "max_input_current_a": (1, 500)},
-        "optional": {"efficiency": (0.5, 1), "n_mppt": (1, 12), "mppt_max_v": (10, 1500)},
+        "optional": {"efficiency": (0.5, 1), "n_mppt": (1, 12), "mppt_max_v": (10, 1500),
+                     "max_short_circuit_current_a": (0.1, 500)},
     },
 }
 
