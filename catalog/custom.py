@@ -33,6 +33,7 @@ FORM_FIELDS = {
         ("ac_power_w", "W", 1, True), ("vmax_dc", "V", 1, True),
         ("mppt_min_v", "V", 1, True), ("mppt_max_v", "V", 1, False),
         ("max_input_current_a", "A", 1, True),
+        ("max_short_circuit_current_a", "A", 1, False),
     ),
 }
 
