@@ -90,7 +90,10 @@ def test_builtin_catalog_reproduces_the_hand_calculated_grid_example():
     r = size_gridtied(inputs)
     assert r["array"]["installed_wp"] == 2800
     assert r["balance"]["annual"]["production_kwh"] == pytest.approx(4088)
-    assert r["overall"] == "pass"
+    # The illustrative inverter omits its maximum MPPT operating voltage.
+    assert r["overall"] == "warn"
+    assert any(c["name"] == "grid_string_vmp_cold" and c["status"] == "warn"
+               for c in r["checks"])
 
 
 def test_engine_specs_returns_a_copy():
