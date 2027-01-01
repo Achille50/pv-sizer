@@ -7,7 +7,7 @@ from engine.compatibility import check_gridtied
 INPUTS = {
     "monthly_consumption_kwh": [300] * 12,
     "monthly_psh": [5.0] * 12,
-    "module": {"wp": 400, "voc": 49.0, "vmp": 41.0, "isc": 10.0,
+    "module": {"wp": 400, "voc": 49.0, "vmp": 41.0, "isc": 10.0, "imp": 9.76,
                "temp_coeff_voc": -0.003},
     "inverter": {"ac_power_w": 3000, "vmax_dc": 600, "mppt_min_v": 120,
                  "mppt_max_v": 500, "max_input_current_a": 15},
