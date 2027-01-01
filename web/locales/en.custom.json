@@ -41,5 +41,5 @@
   "custom.field.ac_power_w": "Rated AC power",
   "custom.field.vmax_dc": "Maximum DC input voltage",
   "custom.field.mppt_min_v": "Minimum MPPT voltage",
-  "custom.field.max_input_current_a": "Maximum DC input current"
+  "custom.field.max_input_current_a": "Maximum input operating current per MPPT"
 }
