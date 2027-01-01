@@ -21,7 +21,7 @@ CONTROLLER = {"id": "c1", "category": "charge_controller", "name": "MPPT", "data
 INV_OFF = {"id": "i1", "category": "inverter_offgrid", "name": "1500 W", "data_status": "user_entered",
            "specs": {"continuous_w": 1500, "surge_w": 3000, "dc_voltage_v": 24}}
 INV_GRID = {"id": "g1", "category": "inverter_grid", "name": "3 kW", "data_status": "user_entered",
-            "specs": {"ac_power_w": 3000, "vmax_dc": 600, "mppt_min_v": 120, "max_input_current_a": 15}}
+            "specs": {"ac_power_w": 3000, "vmax_dc": 600, "mppt_min_v": 120, "max_input_current_a": 15, "n_mppt": 1}}
 
 
 def spec(base, **changes):
@@ -93,6 +93,8 @@ def test_builtin_catalog_reproduces_the_hand_calculated_grid_example():
     # The illustrative inverter omits its maximum MPPT operating voltage.
     assert r["overall"] == "warn"
     assert any(c["name"] == "grid_string_vmp_cold" and c["status"] == "warn"
+               for c in r["checks"])
+    assert any(c["name"] == "grid_array_isc" and c["status"] == "warn"
                for c in r["checks"])
 
 
