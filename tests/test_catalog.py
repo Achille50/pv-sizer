@@ -74,7 +74,9 @@ def test_builtin_catalog_reproduces_the_hand_calculated_offgrid_example():
     assert (r["array"]["series"], r["array"]["parallel"]) == (5, 1)
     bank = r["battery"]
     assert (bank["series"], bank["parallel"], bank["total"]) == (2, 3, 6)
-    assert r["overall"] == "pass"
+    # The illustrative controller omits its maximum PV operating-current rating.
+    assert r["overall"] == "warn"
+    assert any(c["name"] == "array_imp" and c["status"] == "warn" for c in r["checks"])
 
 
 def test_builtin_catalog_reproduces_the_hand_calculated_grid_example():
