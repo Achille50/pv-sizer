@@ -16,7 +16,8 @@ CONTROLLER = {"name": "MPPT 100/30", "spec_vmax": "100", "spec_vmppt_min": "30",
 INV_OFF = {"name": "1 kW", "spec_continuous_w": "1000", "spec_surge_w": "2000",
            "spec_dc_voltage_v": "24"}
 INV_GRID = {"name": "3 kW", "spec_ac_power_w": "3000", "spec_vmax_dc": "600",
-            "spec_mppt_min_v": "120", "spec_mppt_max_v": "500", "spec_max_input_current_a": "15"}
+            "spec_mppt_min_v": "120", "spec_mppt_max_v": "500", "spec_max_input_current_a": "15",
+            "spec_max_short_circuit_current_a": "20", "spec_n_mppt": "1"}
 
 
 def error_of(call):
@@ -67,6 +68,9 @@ def test_inverters():
     assert build_item("inverter_offgrid", INV_OFF, set())["specs"]["dc_voltage_v"] == 24
     specs = build_item("inverter_grid", INV_GRID, set())["specs"]
     assert specs["ac_power_w"] == 3000 and specs["mppt_max_v"] == 500
+    assert specs["max_input_current_a"] == 15
+    assert specs["max_short_circuit_current_a"] == 20
+    assert specs["n_mppt"] == 1
 
 
 def test_reference_fields_are_kept_but_status_stays_user_entered():
