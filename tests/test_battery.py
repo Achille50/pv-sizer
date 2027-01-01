@@ -30,3 +30,24 @@ def test_rejects_zero_dod():
 def test_rejects_incompatible_voltages():
     with pytest.raises(ValueError):
         battery_configuration(100, 12, 5, 100)
+
+
+def test_config_exact_capacity_boundary_does_not_add_extra_string():
+    cfg = battery_configuration(200, 24, 12, 100)
+    assert cfg == {"series": 2, "parallel": 2, "total": 4}
+
+
+def test_config_capacity_just_above_boundary_adds_string():
+    cfg = battery_configuration(200.00004, 24, 12, 100)
+    assert cfg == {"series": 2, "parallel": 3, "total": 6}
+
+
+def test_config_rejects_unsupported_system_voltage():
+    with pytest.raises(ValueError, match="System voltage"):
+        battery_configuration(100, 13, 12, 100)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_config_rejects_non_finite_values(value):
+    with pytest.raises(ValueError, match="finite"):
+        battery_configuration(value, 24, 12, 100)

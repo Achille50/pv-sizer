@@ -166,7 +166,7 @@ def test_bad_loss_text_names_the_loss():
 
 def test_an_out_of_range_loss_is_rejected():
     with pytest.raises(UserError) as info:
-        build_losses({**DEFAULT_VALUES, "loss_inverter": "60"}, "offgrid")
+        build_losses({**DEFAULT_VALUES, "loss_soiling": "60"}, "offgrid")
     assert info.value.key == "err.loss_range"
 
 def test_default_form_values_give_the_default_cable_settings():

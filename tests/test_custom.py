@@ -8,15 +8,16 @@ from engine.errors import UserError
 MODULE = {"name": "Panel 250", "spec_wp": "250", "spec_voc": "37,8", "spec_vmp": "31",
           "spec_isc": "8,9", "spec_imp": "8,1", "spec_temp_coeff_voc": "-0.29"}
 BATTERY = {"name": "LFP 12", "spec_voltage_v": "12", "spec_ah": "100", "spec_max_dod": "80",
-           "spec_efficiency": "95", "spec_chemistry": "lifepo4"}
-CONTROLLER = {"name": "MPPT 100/30", "spec_vmax": "100", "spec_vmppt_min": "30",
-              "spec_max_pv_isc_a": "25", "spec_max_output_a": "30",
+           "spec_round_trip_efficiency": "95", "spec_chemistry": "lifepo4"}
+CONTROLLER = {"name": "MPPT 100/30", "spec_vmax": "100", "spec_vmppt_min": "30", "spec_vmppt_max": "80",
+              "spec_max_pv_isc_a": "25", "spec_max_pv_imp_a": "20", "spec_max_output_a": "30",
               "spec_voltage_12": "on", "spec_voltage_24": "on",
               "spec_pvpower_12": "400", "spec_pvpower_24": "800"}
 INV_OFF = {"name": "1 kW", "spec_continuous_w": "1000", "spec_surge_w": "2000",
            "spec_dc_voltage_v": "24"}
 INV_GRID = {"name": "3 kW", "spec_ac_power_w": "3000", "spec_vmax_dc": "600",
-            "spec_mppt_min_v": "120", "spec_max_input_current_a": "15"}
+            "spec_mppt_min_v": "120", "spec_mppt_max_v": "500", "spec_max_input_current_a": "15",
+            "spec_max_short_circuit_current_a": "20", "spec_n_mppt": "1"}
 
 
 def error_of(call):
@@ -40,6 +41,11 @@ def test_module_values_are_converted():
     assert "efficiency" not in specs                                 # optional, left blank
 
 
+def test_optional_vmp_temperature_coefficient_is_scaled_when_given():
+    item = build_item("pv_module", {**MODULE, "spec_temp_coeff_vmp": "-0.40"}, set())
+    assert item["specs"]["temp_coeff_vmp"] == pytest.approx(-0.004)
+
+
 def test_optional_efficiency_is_scaled_when_given():
     item = build_item("pv_module", {**MODULE, "spec_efficiency": "20,5"}, set())
     assert item["specs"]["efficiency"] == pytest.approx(0.205)
@@ -47,18 +53,24 @@ def test_optional_efficiency_is_scaled_when_given():
 
 def test_battery_percentages_become_fractions():
     specs = build_item("battery", BATTERY, set())["specs"]
-    assert (specs["max_dod"], specs["efficiency"], specs["chemistry"]) == (0.8, 0.95, "lifepo4")
+    assert (specs["max_dod"], specs["round_trip_efficiency"], specs["chemistry"]) == (0.8, 0.95, "lifepo4")
 
 
 def test_controller_voltage_table():
     specs = build_item("charge_controller", CONTROLLER, set())["specs"]
     assert specs["battery_voltages"] == [12, 24]
     assert specs["max_pv_power_w"] == {12: 400.0, 24: 800.0}
+    assert specs["max_pv_imp_a"] == 20
+    assert specs["vmppt_max"] == 80
 
 
 def test_inverters():
     assert build_item("inverter_offgrid", INV_OFF, set())["specs"]["dc_voltage_v"] == 24
-    assert build_item("inverter_grid", INV_GRID, set())["specs"]["ac_power_w"] == 3000
+    specs = build_item("inverter_grid", INV_GRID, set())["specs"]
+    assert specs["ac_power_w"] == 3000 and specs["mppt_max_v"] == 500
+    assert specs["max_input_current_a"] == 15
+    assert specs["max_short_circuit_current_a"] == 20
+    assert specs["n_mppt"] == 1
 
 
 def test_reference_fields_are_kept_but_status_stays_user_entered():
@@ -84,9 +96,13 @@ def test_ids_are_unique_and_reuse_gaps():
     ("battery", {**BATTERY, "spec_chemistry": ""}, "err.equip_chemistry", None),
     ("charge_controller", {**CONTROLLER, "spec_voltage_12": "", "spec_voltage_24": ""},
      "err.equip_voltage_list", None),
+    ("charge_controller", {**CONTROLLER, "spec_vmppt_max": "25"},
+     "err.equip_mppt_window", None),
     ("charge_controller", {**CONTROLLER, "spec_pvpower_24": ""}, "err.equip_power_table", None),
     ("inverter_offgrid", {**INV_OFF, "spec_surge_w": "500"},
      "err.equip_surge_below_continuous", None),
+    ("inverter_grid", {**INV_GRID, "spec_mppt_max_v": "100"}, "err.equip_mppt_window", None),
+    ("inverter_grid", {**INV_GRID, "spec_mppt_max_v": "700"}, "err.equip_mppt_window", None),
 ])
 def test_invalid_form_values_give_translatable_errors(category, fields, key, field):
     error = error_of(lambda: build_item(category, fields, set()))

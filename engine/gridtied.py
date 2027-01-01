@@ -3,7 +3,6 @@ from engine.pv_array import modules_needed
 from engine.strings import array_configuration
 from engine.compatibility import check_gridtied, overall_status
 from engine.validation import validate_gridtied
-from engine.validation import validate_gridtied
 from engine.losses import performance_ratio_from_losses
 
 DEFAULTS = {
@@ -47,7 +46,7 @@ def energy_balance(production_kwh, consumption_kwh, self_consumption_fraction, e
     total_prod = sum(production_kwh)
     total_cons = sum(consumption_kwh)
     return {
-        "consumption_kwh": list(consumption_kwh),   # <- add this line
+        "consumption_kwh": list(consumption_kwh),
         "self_consumed_kwh": self_used,
         "imported_kwh": imported,
         "exported_kwh": exported,
@@ -85,6 +84,8 @@ def size_gridtied(inputs):
 
     # array_configuration expects 'vmax' and 'vmppt_min'; map the inverter's names
     limits = {"vmax": inv["vmax_dc"], "vmppt_min": inv["mppt_min_v"]}
+    if inv.get("mppt_max_v") is not None:
+        limits["vmppt_max"] = inv["mppt_max_v"]
     array = array_configuration(n_needed, p["module"], limits, p["t_min_c"], p["t_hot_c"])
 
     production = monthly_production_kwh(

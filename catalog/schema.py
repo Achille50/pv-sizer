@@ -18,19 +18,24 @@ NUMERIC = {
     "pv_module": {
         "required": {"wp": (1, 1000), "voc": (1, 150), "vmp": (1, 150),
                      "isc": (0.1, 40), "imp": (0.1, 40),
-                     "temp_coeff_voc": (-0.01, -0.0001)},   # fraction per deg C
-        "optional": {"efficiency": (0.05, 0.30), "max_series_fuse_a": (1, 40)},
+                     "temp_coeff_voc": (-0.01, -0.0001)},
+        "optional": {"temp_coeff_vmp": (-0.01, -0.0001),  # fraction per deg C
+                     "efficiency": (0.05, 0.30), "max_series_fuse_a": (1, 40)},
     },
     "battery": {
         "required": {"voltage_v": (1, 60), "ah": (1, 5000),
-                     "max_dod": (0.1, 1), "efficiency": (0.5, 1)},
+                     "max_dod": (0.1, 1)},
         "optional": {"voltage_actual_v": (1, 60), "max_charge_a": (0.1, 5000),
-                     "max_discharge_a": (0.1, 5000)},
+                     "max_discharge_a": (0.1, 5000),
+                     "charge_efficiency": (0.5, 1),
+                     "discharge_efficiency": (0.5, 1),
+                     "round_trip_efficiency": (0.5, 1)},
     },
     "charge_controller": {   # MPPT controllers only
         "required": {"vmax": (5, 1000), "vmppt_min": (5, 1000),
                      "max_pv_isc_a": (1, 500), "max_output_a": (1, 500)},
-        "optional": {"efficiency": (0.5, 1)},
+        "optional": {"efficiency": (0.5, 1), "max_pv_imp_a": (0.1, 500),
+                     "vmppt_max": (5, 1000)},
     },
     "inverter_offgrid": {
         "required": {"continuous_w": (50, 100000), "surge_w": (50, 200000),
@@ -40,7 +45,8 @@ NUMERIC = {
     "inverter_grid": {
         "required": {"ac_power_w": (100, 1000000), "vmax_dc": (50, 1500),
                      "mppt_min_v": (10, 1500), "max_input_current_a": (1, 500)},
-        "optional": {"efficiency": (0.5, 1), "n_mppt": (1, 12)},
+        "optional": {"efficiency": (0.5, 1), "n_mppt": (1, 12), "mppt_max_v": (10, 1500),
+                     "max_short_circuit_current_a": (0.1, 500)},
     },
 }
 
@@ -94,12 +100,21 @@ def _check_battery(specs, raw):
     if raw.get("chemistry") not in CHEMISTRIES:
         raise UserError("err.equip_chemistry", allowed=_join(CHEMISTRIES))
     specs["chemistry"] = raw["chemistry"]
+    charge = specs.get("charge_efficiency")
+    discharge = specs.get("discharge_efficiency")
+    round_trip = specs.get("round_trip_efficiency")
+    if charge is not None and discharge is not None and round_trip is not None:
+        if not math.isclose(charge * discharge, round_trip, rel_tol=0.005, abs_tol=0.005):
+            raise UserError("err.equip_battery_efficiency_mismatch")
     if specs["voltage_v"] not in BATTERY_VOLTAGES:
         raise UserError("err.equip_battery_voltage", allowed=_join(BATTERY_VOLTAGES))
 
 
 def _check_charge_controller(specs, raw):
     if specs["vmppt_min"] >= specs["vmax"]:
+        raise UserError("err.equip_mppt_window")
+    mppt_max = specs.get("vmppt_max")
+    if mppt_max is not None and not specs["vmppt_min"] < mppt_max <= specs["vmax"]:
         raise UserError("err.equip_mppt_window")
     voltages = raw.get("battery_voltages")
     if (not isinstance(voltages, list) or not voltages
@@ -124,7 +139,9 @@ def _check_inverter_offgrid(specs, raw):
 
 
 def _check_inverter_grid(specs, raw):
-    if specs["mppt_min_v"] >= specs["vmax_dc"]:
+    mppt_max = specs.get("mppt_max_v")
+    if (specs["mppt_min_v"] >= specs["vmax_dc"]
+            or (mppt_max is not None and not specs["mppt_min_v"] < mppt_max <= specs["vmax_dc"])):
         raise UserError("err.equip_mppt_window")
 
 
@@ -141,6 +158,11 @@ def _normalize_specs(category, raw):
     if not isinstance(raw, dict):
         raise UserError("err.equip_field_missing", field="specs")
     rules = NUMERIC[category]
+    raw = dict(raw)
+    if category == "battery" and "efficiency" in raw:
+        if "round_trip_efficiency" in raw:
+            raise UserError("err.equip_field_unknown", field="efficiency")
+        raw["round_trip_efficiency"] = raw.pop("efficiency")
     allowed = set(rules["required"]) | set(rules["optional"]) | EXTRA_KEYS.get(category, set())
     unknown = sorted(str(k) for k in set(raw) - allowed)
     if unknown:

@@ -5,15 +5,13 @@ from engine.errors import UserError
 MAX_LOSS = 0.5                  # one line above 50 % is almost certainly a typing mistake
 MIN_PERFORMANCE_RATIO = 0.3     # below this the budget is outside any realistic design
 
-# Planning assumptions (editable): the fraction of energy lost at each stage.
+# Array-side planning losses only. Controller, battery and inverter efficiencies
+# are modeled separately in the off-grid energy-flow calculation.
 OFFGRID_LOSSES = {
     "temperature": 0.08,
     "soiling": 0.03,
     "mismatch": 0.02,
     "dc_wiring": 0.02,
-    "charge_controller": 0.03,
-    "battery": 0.10,    # assumes all the energy passes through the battery (conservative)
-    "inverter": 0.05,
     "other": 0.03,      # availability, ageing, shading
 }
 GRID_LOSSES = {

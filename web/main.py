@@ -65,6 +65,101 @@ def get_mode(request):
     return mode if mode in MODES else DEFAULT_MODE
 
 
+def _validation_target(exc, values=None):
+    """Return (form field name, repeated-field index) for actionable input errors."""
+    if not isinstance(exc, UserError):
+        return None, None
+
+    key = exc.key
+    params = exc.params
+
+    direct = {
+        "err.autonomy_nan": "autonomy_days",
+        "err.autonomy_positive": "autonomy_days",
+        "err.dod_nan": "depth_of_discharge",
+        "err.dod_range": "depth_of_discharge",
+        "err.voltage_nan": "system_voltage_v",
+        "err.voltage_allowed": "system_voltage_v",
+        "err.export_required": "export_allowed",
+        "err.self_consumption_nan": "self_consumption",
+        "err.self_consumption_range": "self_consumption",
+        "err.consumption_zero": "consumption",
+        "err.location_required": "latitude",
+        "err.lat_nan": "latitude",
+        "err.lon_nan": "longitude",
+        "err.coordinates_range": "latitude",
+        "err.tilt_nan": "tilt",
+        "err.orientation_nan": "orientation",
+        "err.surface_range": "tilt",
+        "err.string_layout_impossible": "eq_module",
+        "err.equip_battery_voltage_mismatch": "eq_battery",
+    }
+    if key in direct:
+        return direct[key], (0 if key == "err.consumption_zero" else None)
+
+    row_fields = {
+        "err.row_watts_nan": "row_watts",
+        "err.row_hours_nan": "row_hours",
+        "err.row_quantity_nan": "row_quantity",
+        "err.row_quantity_whole": "row_quantity",
+        "err.row_surge_nan": "row_surge",
+        "err.watts_positive": "row_watts",
+        "err.hours_range": "row_hours",
+        "err.quantity_min": "row_quantity",
+        "err.surge_min": "row_surge",
+    }
+    if key in row_fields:
+        if params.get("row") is not None:
+            try:
+                return row_fields[key], max(0, int(params["row"]) - 1)
+            except (TypeError, ValueError):
+                return row_fields[key], 0
+        if values and params.get("name"):
+            for index, row in enumerate(values.get("rows", [])):
+                if str(row.get("name", "")).strip() == str(params["name"]):
+                    return row_fields[key], index
+        return row_fields[key], 0
+    if key == "err.no_appliances":
+        return "row_name", 0
+
+    month_fields = {
+        "err.consumption_nan": "consumption",
+        "err.consumption_negative": "consumption",
+        "err.psh_month_nan": "psh",
+        "err.psh_month_range": "psh",
+    }
+    if key in month_fields:
+        try:
+            return month_fields[key], MONTHS.index(params.get("month"))
+        except ValueError:
+            return month_fields[key], 0
+
+    if key.startswith("err." + "loss_") and params.get("loss"):
+        return "loss_" + str(params["loss"]), None
+    if key.startswith("err." + "cable_"):
+        circuit = params.get("circuit")
+        if circuit:
+            suffix = "length" if "length" in key else "drop"
+            return "cable_" + suffix + "_" + str(circuit), None
+        if "density" in key:
+            return "cable_density", None
+        if "ac_voltage" in key:
+            return "cable_ac_voltage", None
+    if key == "err.equip_not_selected":
+        category = params.get("category")
+        return {
+            "pv_module": "eq_module",
+            "battery": "eq_battery",
+            "charge_controller": "eq_controller",
+            "inverter_offgrid": "eq_inverter",
+            "inverter_grid": "eq_inverter",
+        }.get(category), None
+    if key.startswith("err." + "equip_field_") and params.get("field"):
+        return "spec_" + str(params["field"]), None
+
+    return None, None
+
+
 def render(request, name, context=None, status_code=200):
     """Render a template with the language tools available as t(), n() and g()."""
     lang = get_language(request)
@@ -212,7 +307,9 @@ async def offgrid(request: Request):
         analysis = await analyze("offgrid", values, lang)
     except (ValueError, ArithmeticError) as exc:
         error = translate_error(lang, exc)
-        return render(request, "form.html", {"values": values, "error": error}, 400)
+        target, index = _validation_target(exc, values)
+        return render(request, "form.html", {"values": values, "error": error,
+                      "error_target": target, "error_index": index}, 400)
     return render(request, "results.html", _results_context(analysis))
 
 
@@ -226,7 +323,9 @@ async def grid(request: Request):
     except (ValueError, ArithmeticError) as exc:
         error = translate_error(lang, exc)
         return render(request, "grid_form.html",
-                      {"values": values, "months": MONTHS, "error": error}, 400)
+                      {"values": values, "months": MONTHS, "error": error,
+                       "error_target": _validation_target(exc, values)[0],
+                       "error_index": _validation_target(exc, values)[1]}, 400)
     return render(request, "grid_results.html", _results_context(analysis))
 
 

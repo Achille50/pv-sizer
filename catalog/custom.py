@@ -14,21 +14,27 @@ FORM_FIELDS = {
     "pv_module": (
         ("wp", "W", 1, True), ("voc", "V", 1, True), ("vmp", "V", 1, True),
         ("isc", "A", 1, True), ("imp", "A", 1, True),
-        ("temp_coeff_voc", "%/°C", 100, True), ("efficiency", "%", 100, False),
+        ("temp_coeff_voc", "%/°C", 100, True),
+        ("temp_coeff_vmp", "%/°C", 100, False), ("efficiency", "%", 100, False),
         ("max_series_fuse_a", "A", 1, False),
     ),
     "battery": (
         ("voltage_v", "V", 1, True), ("ah", "Ah", 1, True),
-        ("max_dod", "%", 100, True), ("efficiency", "%", 100, True),
+        ("max_dod", "%", 100, True), ("round_trip_efficiency", "%", 100, True),
     ),
     "charge_controller": (
         ("vmax", "V", 1, True), ("vmppt_min", "V", 1, True),
-        ("max_pv_isc_a", "A", 1, True), ("max_output_a", "A", 1, True),
+        ("vmppt_max", "V", 1, False),
+        ("max_pv_isc_a", "A", 1, True), ("max_pv_imp_a", "A", 1, False),
+        ("max_output_a", "A", 1, True),
     ),
     "inverter_offgrid": (("continuous_w", "W", 1, True), ("surge_w", "W", 1, True)),
     "inverter_grid": (
         ("ac_power_w", "W", 1, True), ("vmax_dc", "V", 1, True),
-        ("mppt_min_v", "V", 1, True), ("max_input_current_a", "A", 1, True),
+        ("mppt_min_v", "V", 1, True), ("mppt_max_v", "V", 1, False),
+        ("max_input_current_a", "A", 1, True),
+        ("max_short_circuit_current_a", "A", 1, False),
+        ("n_mppt", "MPPT", 1, False),
     ),
 }
 
