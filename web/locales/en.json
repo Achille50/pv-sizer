@@ -69,7 +69,6 @@
   "assumption.t_min_c": "Minimum cell temperature (°C)",
   "assumption.t_hot_c": "Hot cell temperature (°C)",
   "custom.field.mppt_max_v": "Maximum MPPT operating voltage (V)",
-  "custom.field.max_input_current_a": "Maximum input operating current per MPPT (A)",
   "custom.field.max_short_circuit_current_a": "Maximum PV short-circuit current per MPPT (A)",
   "custom.field.n_mppt": "Number of MPPT trackers",
   "check.grid_string_vmp_cold.ok": "String Vmp when cold ({vmp:.1f} V) is within the inverter maximum MPPT operating voltage ({limit} V).",
