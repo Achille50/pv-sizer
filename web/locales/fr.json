@@ -69,6 +69,8 @@
   "assumption.t_hot_c": "Température des cellules par temps chaud (°C)",
   "custom.field.max_pv_imp_a": "Courant maximal de fonctionnement PV en entrée",
   "custom.field.vmppt_max": "Tension maximale de fonctionnement MPPT",
+  "custom.field.max_input_current_a": "Courant maximal de fonctionnement en entrée par MPPT (A)",
+  "custom.field.max_short_circuit_current_a": "Courant maximal de court-circuit PV par MPPT (A)",
   "check.array_imp.ok": "Le courant de fonctionnement du champ PV (Imp, {imp:.1f} A) respecte la limite de courant d’entrée du régulateur ({limit} A).",
   "check.array_imp.bad": "Le courant de fonctionnement du champ PV (Imp, {imp:.1f} A) dépasse la limite de courant d’entrée du régulateur ({limit} A). Réduisez le nombre de chaînes en parallèle.",
   "check.array_imp.unknown": "Le courant maximal de fonctionnement PV en entrée du régulateur n’est pas indiqué ; vérifiez-le par rapport au courant de fonctionnement du champ de {imp:.1f} A.",
