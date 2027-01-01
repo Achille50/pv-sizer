@@ -86,5 +86,9 @@
   "check.controller_battery_voltage.unknown": "Les tensions de batterie prises en charge par le régulateur ne sont pas indiquées ; vérifiez sa compatibilité avec le système de {voltage} V.",
   "check.string_vmp_cold.ok": "La tension Vmp de la chaîne à froid ({vmp:.1f} V) respecte la tension maximale de fonctionnement MPPT ({limit} V).",
   "check.string_vmp_cold.bad": "La tension Vmp de la chaîne à froid ({vmp:.1f} V) dépasse la tension maximale de fonctionnement MPPT ({limit} V). Réduisez le nombre de modules en série.",
-  "check.string_vmp_cold.unknown": "La tension maximale de fonctionnement MPPT du régulateur n’est pas indiquée ; vérifiez-la par rapport à la tension Vmp à froid de {vmp:.1f} V."
+  "check.string_vmp_cold.unknown": "La tension maximale de fonctionnement MPPT du régulateur n’est pas indiquée ; vérifiez-la par rapport à la tension Vmp à froid de {vmp:.1f} V.",
+  "custom.field.mppt_max_v": "Tension maximale de fonctionnement MPPT (V)",
+  "check.grid_string_vmp_cold.ok": "La tension Vmp de la chaîne à froid ({vmp:.1f} V) respecte la tension maximale de fonctionnement MPPT de l’onduleur ({limit} V).",
+  "check.grid_string_vmp_cold.bad": "La tension Vmp de la chaîne à froid ({vmp:.1f} V) dépasse la tension maximale de fonctionnement MPPT de l’onduleur ({limit} V). Réduisez le nombre de modules en série.",
+  "check.grid_string_vmp_cold.unknown": "La tension maximale de fonctionnement MPPT de l’onduleur n’est pas indiquée ; vérifiez-la par rapport à la tension Vmp à froid de {vmp:.1f} V."
 }
